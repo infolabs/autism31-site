@@ -930,7 +930,7 @@ class Command(BaseCommand):
             defaults={
                 "title": "БРОО «Синяя птица» — Новости и отчёты",
                 "path": "/feeds/main.xml",
-                "adapter_key": "rss2",
+                "adapter_key": "rss2_media",
                 "data_mart": own_dm,
                 "limit": 40,
                 "is_active": True,

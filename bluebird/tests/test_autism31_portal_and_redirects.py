@@ -403,6 +403,79 @@ def test_search_modal_and_search_page_render_bluebird_example_queries(client):
     assert "электронный документооборот ОСК" not in search_html
 
 
+@pytest.mark.django_db
+def test_double_underscore_thumbnails_rss_feed_and_legacy_link_repairs(client):
+    import io
+    from django.test import RequestFactory
+    from PIL import Image as PilImage
+    from filer.models import Image as FilerImage
+    from easy_thumbnails.files import get_thumbnailer
+    from bluebird.media_gate import ope_media_gate
+    from bluebird.models import ContentBlock, Publication
+
+    call_command("setup_autism31_portal", "--skip-network")
+
+    # 1. RSS feed /feeds/main.xml returns 200 OK XML
+    feed_resp = client.get("/feeds/main.xml")
+    assert feed_resp.status_code == 200
+    assert b"<rss" in feed_resp.content
+
+    # 2. ope_media_gate allows easy_thumbnails derivative when original filename itself contains "__"
+    folder, _ = Folder.objects.get_or_create(name="test-double-underscore")
+    buf = io.BytesIO()
+    PilImage.new("RGB", (800, 600), (40, 80, 160)).save(buf, format="WEBP")
+    orig_name = "95d42e3cde_fit-in1280x800filters_no_upscale__f5925_18.webp"
+    f_img = FilerImage.objects.create(
+        folder=folder,
+        original_filename=orig_name,
+        file=ContentFile(buf.getvalue(), name=orig_name),
+    )
+    pub = Publication.objects.create(
+        title="Декабрь 2025 в Синей птице",
+        section_path="/otchety/",
+        status="published",
+        active=True,
+    )
+    ContentBlock.objects.create(
+        entity=pub,
+        position=0,
+        block_type="figure",
+        data={"file_id": f_img.pk, "align": "wide", "caption": "", "alt": "", "author": ""},
+    )
+    ContentBlock.objects.create(
+        entity=pub,
+        position=1,
+        block_type="rich_text",
+        data={
+            "html": (
+                '<p><a href="/kontakty">Контакты</a> · '
+                '<a href="/sites/default/files/2025/05/godovoy_otchet_broo_sinyaya_ptica_za_2024_god.pdf">Отчёт</a></p>'
+            )
+        },
+    )
+    thumb = get_thumbnailer(f_img).get_thumbnail({"size": (1600, 1200)})
+    thumb_url = thumb.url
+    assert "__" in f_img.file.name
+    assert thumb_url.startswith("/media/filer_public_thumbnails/")
+    req = RequestFactory().get(thumb_url, HTTP_X_OPE_MEDIA_GATE="1")
+    gate_resp = ope_media_gate(req, relpath=thumb_url.removeprefix("/media/"))
+    assert gate_resp.status_code == 200
+    assert gate_resp["X-Accel-Redirect"].startswith("/_internal_media/filer_public_thumbnails/")
+
+    # 3. fix_portal_links_and_assets rewrites legacy hrefs and registers 301 LegacyRedirects
+    call_command("fix_portal_links_and_assets")
+    pub_resp = client.get(pub.get_detail_url())
+    assert pub_resp.status_code == 200
+    body = pub_resp.content.decode("utf-8")
+    assert 'href="/o-nas/kontakty/"' in body
+    assert 'href="/otchety/50.html"' in body
+
+    r_redir = client.get("/kontakty")
+    assert r_redir.status_code == 301
+    assert r_redir["Location"].endswith("/o-nas/kontakty/")
+
+
+
 
 
 

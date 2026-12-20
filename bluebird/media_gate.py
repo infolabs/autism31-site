@@ -35,12 +35,23 @@ _ALLOWED_RELPATH_RE = re.compile(
 def _extract_original_filer_relpath(relpath: str) -> str:
     if relpath.startswith("filer_public_thumbnails/"):
         stripped = relpath.removeprefix("filer_public_thumbnails/")
-        return stripped.split("__", 1)[0]
+        if "__" not in stripped:
+            return stripped
+        media_root = Path(settings.MEDIA_ROOT)
+        parts = stripped.split("__")
+        for idx in range(len(parts) - 1, 0, -1):
+            candidate = "__".join(parts[:idx])
+            try:
+                if (media_root / candidate).is_file():
+                    return candidate
+            except OSError:
+                continue
+        return stripped.rsplit("__", 1)[0]
     return relpath
 
 
 def _is_public_live_asset(relpath: str) -> bool:
-    cache_key = "ope:mediagate:bb:v2:" + hashlib.sha1(relpath.encode("utf-8")).hexdigest()
+    cache_key = "ope:mediagate:bb:v3:" + hashlib.sha1(relpath.encode("utf-8")).hexdigest()
     cached = cache.get(cache_key)
     if cached is not None:
         return bool(cached)
