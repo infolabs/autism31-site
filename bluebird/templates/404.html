@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="mk-page-header">
+  <div class="container">
+    <h1 class="mk-page-header__title">Страница не найдена (404)</h1>
+    <p class="mk-page-header__lead">Возможно, материал был перемещён. Воспользуйтесь умным поиском или вернитесь на главную страницу.</p>
+  </div>
+</section>
+<div class="container mk-section">
+  <div style="display:flex;gap:12px;flex-wrap:wrap;">
+    <a href="/" class="bb-btn bb-btn--primary">На главную</a>
+    <a href="/search/" class="bb-btn bb-btn--outline">Поиск по сайту</a>
+    <a href="/roditelyam/konsultaciya/" class="bb-btn bb-btn--outline">Получить помощь</a>
+  </div>
+</div>
+{% endblock %}

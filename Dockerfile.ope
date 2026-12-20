@@ -1,0 +1,43 @@
+# Multi-stage native arm64/amd64 OPE production image for autism31.ru (Bluebird UI)
+# Build context: parent directory containing ./django-edw, ./edw-publisher, ./autism31-site
+
+FROM node:22-bookworm-slim AS edw-frontend
+WORKDIR /build/django-edw/frontend
+COPY django-edw/frontend/package.json ./package.json
+RUN npm install --legacy-peer-deps --no-audit --no-fund
+COPY django-edw/frontend/ ./
+RUN npm test && npm run build /build/django-edw/backend/edw/static/edw/js/bundle.js
+
+FROM python:3.12-slim-bookworm
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      git ca-certificates curl libjpeg62-turbo zlib1g libmagic1 gettext \
+ && update-ca-certificates \
+ && groupadd -g 1000 appuser \
+ && useradd -u 1000 -g appuser -m -s /bin/bash appuser \
+ && rm -rf /var/lib/apt/lists/*
+
+ENV SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+
+COPY autism31-site/requirements.txt /tmp/requirements.txt
+RUN pip install -r /tmp/requirements.txt
+
+COPY django-edw/backend /opt/django-edw/backend
+COPY django-edw/mcp /opt/django-edw/mcp
+COPY --from=edw-frontend /build/django-edw/backend/edw/static/edw/js/bundle.js /opt/django-edw/backend/edw/static/edw/js/bundle.js
+COPY edw-publisher/src /opt/edw-publisher/src
+COPY autism31-site /opt/app
+
+RUN chmod +x /opt/app/deploy/ope/entrypoint.sh \
+ && mkdir -p /app/socket /app/static /app/media \
+ && chown -R appuser:appuser /opt/app /app
+
+WORKDIR /opt/app
+ENV PYTHONPATH=/opt/app:/opt/edw-publisher/src:/opt/django-edw/backend:/opt/django-edw/mcp
+
+ENTRYPOINT ["/opt/app/deploy/ope/entrypoint.sh"]

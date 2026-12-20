@@ -1,0 +1,137 @@
+"""Automated tests for БРОО «Синяя птица» (autism31-site) Bluebird UI, Zero-PII form, and WP LegacyRedirect matrix."""
+from __future__ import annotations
+
+import pytest
+from django.core.files.base import ContentFile
+from django.core.management import call_command
+from django.test import override_settings
+from filer.models import File as FilerFile, Folder
+
+from edw_publisher.wordpress_importer import decompile_wordpress_html, register_legacy_redirect
+
+from bluebird.models import DataMart, FormDefinition, LegacyRedirect, Page, Person
+
+
+@pytest.mark.django_db
+def test_setup_autism31_portal_ia_datamarts_a11y_and_zero_pii_form(client):
+    call_command("setup_autism31_portal", "--skip-network")
+
+    # 1. Core 6 sections + /help/ exist
+    for expected_path in (
+        "/",
+        "/roditelyam/",
+        "/roditelyam/konsultaciya/",
+        "/proekty/",
+        "/otchety/",
+        "/o-nas/",
+        "/o-nas/komanda/",
+        "/news/",
+        "/help/",
+    ):
+        assert Page.objects.filter(path=expected_path, is_published=True, active=True).exists(), expected_path
+
+    # 2. All DataMarts & Team Person records exist
+    for dm_slug in ("bluebird-projects", "bluebird-reports", "bluebird-team", "bluebird-news", "bluebird-own-highlights"):
+        assert DataMart.objects.filter(slug=dm_slug, active=True).exists(), dm_slug
+    assert Person.objects.filter(is_published=True, is_service_agent=False).count() >= 5
+
+    # 3. Zero-PII 152-FZ consultation form invariants
+    form = FormDefinition.objects.get(slug="consultation_intake")
+    assert form.purge_after_delivery is True
+    assert form.require_consent is True
+    assert form.require_pow is True
+    assert form.ai_triage_enabled is True
+
+    # 4. Home page renders Bluebird UI + GOST R 52872 accessibility bar + staging X-Robots-Tag
+    with override_settings(EDW_PUBLISHER_ALLOW_INDEX=False):
+        resp = client.get("/")
+    assert resp.status_code == 200
+    assert resp["X-Robots-Tag"] == "noindex, nofollow, noarchive"
+    body = resp.content.decode("utf-8")
+    assert 'id="bb-a11y-panel"' in body
+    assert 'data-a11y-theme="bw"' in body
+    assert "Синяя птица" in body
+
+    # 5. /help/ renders QR tabs and 1-click copy requisites without WooCommerce
+    help_resp = client.get("/help/")
+    assert help_resp.status_code == 200
+    help_html = help_resp.content.decode("utf-8")
+    assert 'data-qr-tab="sber"' in help_html
+    assert 'data-qr-tab="vtb"' in help_html
+    assert "data-copy-text=" in help_html
+
+    # 6. /roditelyam/konsultaciya/ embeds the Zero-PII form
+    kons_resp = client.get("/roditelyam/konsultaciya/")
+    assert kons_resp.status_code == 200
+    assert "consultation_intake" in kons_resp.content.decode("utf-8")
+
+
+@pytest.mark.django_db
+def test_legacy_redirect_matrix_trailing_slash_wp_query_and_pdf_files(client):
+    call_command("setup_autism31_portal", "--skip-network")
+
+    kons_page = Page.objects.get(path="/roditelyam/konsultaciya/")
+    help_page = Page.objects.get(path="/help/")
+
+    # Register N -> 1 WooCommerce redirects & WP page ID redirect
+    for wc_path in ("/shop/", "/checkout/", "/product/pozhertvovanie/"):
+        register_legacy_redirect(wc_path, target_entity=help_page, note="WC retirement")
+    register_legacy_redirect(
+        "/pervichnaya-konsultaciya/",
+        target_entity=kons_page,
+        legacy_source_id="wp:page:63",
+        note="WP page #63",
+    )
+
+    # Register a legacy /wp-content/uploads/...pdf document redirect
+    folder, _ = Folder.objects.get_or_create(name="Test Docs")
+    pdf_file = FilerFile(folder=folder, original_filename="ustav_2025.pdf", name="Устав БРОО Синяя птица")
+    pdf_file.file.save("ustav_2025.pdf", ContentFile(b"%PDF-1.4\n%test\n"), save=True)
+    register_legacy_redirect(
+        "/wp-content/uploads/2024/05/ustav_2025.pdf",
+        target_file_id=pdf_file.pk,
+        note="WP PDF upload",
+    )
+
+    # 1. N -> 1 WooCommerce -> /help/
+    for wc_req in ("/shop/", "/shop", "/checkout/", "/product/pozhertvovanie"):
+        r = client.get(wc_req)
+        assert r.status_code == 301
+        assert r["Location"] == "/help/"
+
+    # 2. Trailing-slash insensitivity & /?p=63 query ID lookup
+    r_path = client.get("/pervichnaya-konsultaciya")
+    assert r_path.status_code == 301
+    assert r_path["Location"] == "/roditelyam/konsultaciya/"
+
+    r_qp = client.get("/?p=63")
+    assert r_qp.status_code == 301
+    assert r_qp["Location"] == "/roditelyam/konsultaciya/"
+
+    # 3. Direct /wp-content/uploads/...pdf -> Filer URL + hits_count incremented
+    r_pdf = client.get("/wp-content/uploads/2024/05/ustav_2025.pdf")
+    assert r_pdf.status_code == 301
+    assert r_pdf["Location"].endswith("ustav_2025.pdf")
+    redir_row = LegacyRedirect.objects.get(old_path="/wp-content/uploads/2024/05/ustav_2025.pdf")
+    assert redir_row.hits_count >= 1
+
+
+def test_elementor_html_decompiler_strips_bloat_and_extracts_lead():
+    sample_elementor = """
+    <div class="elementor elementor-15"><style>.elementor-15{color:red}</style>
+      <div class="e-con-inner">
+        <p>Белгородская региональная общественная организация «Синяя птица» помогает детям с РАС и их семьям с 2015 года.</p>
+        <ul>
+          <li>Бесплатные первичные консультации для родителей и маршруты ранней помощи</li>
+          <li>Инклюзивные творческие мастерские и адаптивная физкультура</li>
+        </ul>
+      </div>
+    </div>
+    """
+    blocks, lead, facts = decompile_wordpress_html(sample_elementor, base_url="https://autism31.ru")
+    assert any(bt == "rich_text" for bt, _ in blocks)
+    rich_html = dict(blocks)["rich_text"]["html"]
+    assert "elementor-15" not in rich_html
+    assert "<style>" not in rich_html
+    assert "Синяя птица" in lead
+    assert len(facts) >= 2

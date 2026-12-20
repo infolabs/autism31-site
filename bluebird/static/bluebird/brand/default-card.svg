@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EEF1FC"/>
+      <stop offset="100%" stop-color="#F7F4F2"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <circle cx="400" cy="275" r="118" fill="#202C9C" opacity="0.08"/>
+  <path d="M350 302c22-40 62-66 112-68-14 22-18 40-12 58 14-8 30-10 46-6-18 24-44 40-78 44-16 18-38 28-68 28 10-14 14-26 12-38-12 4-24 2-36-6 8-6 16-10 24-12z" fill="#202C9C" opacity="0.82"/>
+  <circle cx="436" cy="252" r="5" fill="#DA4117"/>
+  <text x="400" y="446" text-anchor="middle" font-family="sans-serif" font-size="24" font-weight="600" fill="#202C9C" opacity="0.72">Синяя птица</text>
+</svg>

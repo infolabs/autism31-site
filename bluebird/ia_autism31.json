@@ -1,0 +1,528 @@
+{
+  "site_title": "БРОО «Синяя птица» — помощь детям с РАС и ментальными нарушениями",
+  "default_post_section": "/news/",
+  "category_term_root": "publication-genre",
+  "taxonomy_terms": [
+    {
+      "root_slug": "publication-origin",
+      "root_name": "Источник материала",
+      "rule": "XOR",
+      "children": [
+        {
+          "slug": "own",
+          "name": "Материалы «Синей птицы»",
+          "description": "Собственные новости, события, программы и публичные отчёты БРОО «Синяя птица»."
+        },
+        {
+          "slug": "external-digest",
+          "name": "Архивный дайджест инклюзивного образования",
+          "description": "Информационный архив внешних публикаций об аутизме, ОВЗ и инклюзивном образовании."
+        }
+      ]
+    },
+    {
+      "root_slug": "publication-genre",
+      "root_name": "Тип материала",
+      "rule": "OR",
+      "children": [
+        {
+          "slug": "news",
+          "name": "Новости и события"
+        },
+        {
+          "slug": "program-project",
+          "name": "Программы и грантовые проекты"
+        },
+        {
+          "slug": "monthly-report",
+          "name": "Ежемесячные отчёты"
+        },
+        {
+          "slug": "annual-report",
+          "name": "Годовые публичные отчёты"
+        },
+        {
+          "slug": "financial-report",
+          "name": "Финансовые отчёты о пожертвованиях"
+        },
+        {
+          "slug": "minjust-report",
+          "name": "Отчёты в Минюст России"
+        }
+      ]
+    },
+    {
+      "root_slug": "help-direction",
+      "root_name": "Направление программы",
+      "rule": "OR",
+      "children": [
+        {
+          "slug": "creative-studios",
+          "name": "Инклюзивные студии и мастерские"
+        },
+        {
+          "slug": "family-resource",
+          "name": "Ресурсный центр и поддержка семей"
+        },
+        {
+          "slug": "mentors-volunteers",
+          "name": "Школа наставников и стажировки"
+        },
+        {
+          "slug": "photo-stories",
+          "name": "Фотопроекты и истории семей"
+        }
+      ]
+    }
+  ],
+  "category_map": {
+    "news": {
+      "section_path": "/news/",
+      "redirect_url": "/news/",
+      "terms": [
+        {"root_slug": "publication-origin", "root_name": "Источник материала", "rule": "XOR", "slug": "own", "name": "Материалы «Синей птицы»"},
+        {"root_slug": "publication-genre", "root_name": "Тип материала", "rule": "OR", "slug": "news", "name": "Новости и события"}
+      ]
+    },
+    "bez-rubriki": {
+      "section_path": "/news/",
+      "redirect_url": "/news/",
+      "terms": [
+        {"root_slug": "publication-origin", "root_name": "Источник материала", "rule": "XOR", "slug": "own", "name": "Материалы «Синей птицы»"},
+        {"root_slug": "publication-genre", "root_name": "Тип материала", "rule": "OR", "slug": "news", "name": "Новости и события"}
+      ]
+    },
+    "ezhemesyachnye-otchety": {
+      "section_path": "/otchety/",
+      "redirect_url": "/otchety/",
+      "terms": [
+        {"root_slug": "publication-origin", "root_name": "Источник материала", "rule": "XOR", "slug": "own", "name": "Материалы «Синей птицы»"},
+        {"root_slug": "publication-genre", "root_name": "Тип материала", "rule": "OR", "slug": "monthly-report", "name": "Ежемесячные отчёты"}
+      ]
+    },
+    "vneshnie-novosti": {
+      "section_path": "/news/",
+      "redirect_url": "/news/",
+      "terms": [
+        {"root_slug": "publication-origin", "root_name": "Источник материала", "rule": "XOR", "slug": "external-digest", "name": "Архивный дайджест инклюзивного образования"}
+      ]
+    },
+    "massmedia": {
+      "section_path": "/o-nas/smi/",
+      "redirect_url": "/o-nas/smi/",
+      "terms": [
+        {"root_slug": "publication-origin", "root_name": "Источник материала", "rule": "XOR", "slug": "own", "name": "Материалы «Синей птицы»"}
+      ]
+    },
+    "spasibo31": {
+      "section_path": "/proekty/spasibo/",
+      "redirect_url": "/proekty/spasibo/",
+      "terms": [
+        {"root_slug": "publication-origin", "root_name": "Источник материала", "rule": "XOR", "slug": "own", "name": "Материалы «Синей птицы»"},
+        {"root_slug": "help-direction", "root_name": "Направление программы", "rule": "OR", "slug": "photo-stories", "name": "Фотопроекты и истории семей"}
+      ]
+    }
+  },
+  "skeleton_pages": [
+    {
+      "path": "/roditelyam/",
+      "parent_path": "/",
+      "slug": "roditelyam",
+      "title": "Родителям и семьям",
+      "menu_title": "Родителям",
+      "lead": "Маршруты ранней помощи, запись на бесплатную первичную консультацию, государственные коррекционные занятия и родительское сообщество.",
+      "position": 10,
+      "in_navigation": true
+    },
+    {
+      "path": "/roditelyam/konsultaciya/",
+      "parent_path": "/roditelyam/",
+      "slug": "konsultaciya",
+      "title": "Бесплатная первичная консультация",
+      "menu_title": "Запись на консультацию",
+      "lead": "Первичная навигационная встреча со специалистом «Синей птицы» для семей, воспитывающих детей с РАС и ментальными нарушениями.",
+      "position": 10,
+      "in_navigation": true
+    },
+    {
+      "path": "/roditelyam/marshruty-pomoshhi/",
+      "parent_path": "/roditelyam/",
+      "slug": "marshruty-pomoshhi",
+      "title": "Маршруты помощи семье",
+      "menu_title": "Маршруты помощи",
+      "position": 20,
+      "in_navigation": true
+    },
+    {
+      "path": "/roditelyam/gos-zanyatiya/",
+      "parent_path": "/roditelyam/",
+      "slug": "gos-zanyatiya",
+      "title": "Бесплатные коррекционные занятия в госучреждениях",
+      "menu_title": "Занятия в госучреждениях",
+      "position": 30,
+      "in_navigation": true
+    },
+    {
+      "path": "/roditelyam/soobshchestvo/",
+      "parent_path": "/roditelyam/",
+      "slug": "soobshchestvo",
+      "title": "Родительское со-общение",
+      "menu_title": "Родительское сообщество",
+      "position": 40,
+      "in_navigation": true
+    },
+    {
+      "path": "/roditelyam/poleznye-ssylki/",
+      "parent_path": "/roditelyam/",
+      "slug": "poleznye-ssylki",
+      "title": "Полезные ссылки и ресурсы",
+      "menu_title": "Полезные ссылки",
+      "position": 50,
+      "in_navigation": true
+    },
+    {
+      "path": "/proekty/",
+      "parent_path": "/",
+      "slug": "proekty",
+      "title": "Программы, мастерские и проекты",
+      "menu_title": "Программы и проекты",
+      "lead": "Инклюзивные творческие студии, ресурсный центр поддержки семей, школа наставников-волонтёров и фотопроекты «Синей птицы».",
+      "position": 20,
+      "in_navigation": true
+    },
+    {
+      "path": "/proekty/spasibo/",
+      "parent_path": "/proekty/",
+      "slug": "spasibo",
+      "title": "Спецпроект «Спасибо за тебя»",
+      "menu_title": "Спецпроект «Спасибо за тебя»",
+      "position": 10,
+      "in_navigation": true
+    },
+    {
+      "path": "/otchety/",
+      "parent_path": "/",
+      "slug": "otchety",
+      "title": "Отчёты и официальные документы",
+      "menu_title": "Отчёты и документы",
+      "lead": "100% прозрачность работы НКО: ежемесячные отчёты о поступлениях и расходах, публичные годовые отчёты («Золотой стандарт» и рейтинг RAEX), отчётность в Минюст и уставные документы.",
+      "position": 30,
+      "in_navigation": true
+    },
+    {
+      "path": "/otchety/dokumenty/",
+      "parent_path": "/otchety/",
+      "slug": "dokumenty",
+      "title": "Уставные и регистрационные документы",
+      "menu_title": "Устав и свидетельства",
+      "position": 10,
+      "in_navigation": true
+    },
+    {
+      "path": "/otchety/rekvizity/",
+      "parent_path": "/otchety/",
+      "slug": "rekvizity",
+      "title": "Реквизиты организации",
+      "menu_title": "Реквизиты",
+      "position": 20,
+      "in_navigation": true
+    },
+    {
+      "path": "/otchety/oferta/",
+      "parent_path": "/otchety/",
+      "slug": "oferta",
+      "title": "Публичная оферта договора пожертвования",
+      "menu_title": "Публичная оферта",
+      "position": 30,
+      "in_navigation": true
+    },
+    {
+      "path": "/otchety/usloviya-pozhertvovanij/",
+      "parent_path": "/otchety/",
+      "slug": "usloviya-pozhertvovanij",
+      "title": "Условия сервиса сбора пожертвований",
+      "menu_title": "Условия пожертвований",
+      "position": 40,
+      "in_navigation": false
+    },
+    {
+      "path": "/otchety/personal-data/",
+      "parent_path": "/otchety/",
+      "slug": "personal-data",
+      "title": "Политика и условия обработки персональных данных",
+      "menu_title": "Персональные данные (152-ФЗ)",
+      "position": 50,
+      "in_navigation": true
+    },
+    {
+      "path": "/o-nas/",
+      "parent_path": "/",
+      "slug": "o-nas",
+      "title": "О «Синей птице»",
+      "menu_title": "О нас",
+      "lead": "Белгородская региональная общественная организация помощи детям с расстройствами аутистического спектра и другими ментальными нарушениями: с 2015 года объединяем родителей, педагогов, психологов и волонтёров.",
+      "position": 40,
+      "in_navigation": true
+    },
+    {
+      "path": "/o-nas/istoriya/",
+      "parent_path": "/o-nas/",
+      "slug": "istoriya",
+      "title": "История организации (2015–2025)",
+      "menu_title": "История",
+      "position": 10,
+      "in_navigation": true
+    },
+    {
+      "path": "/o-nas/komanda/",
+      "parent_path": "/o-nas/",
+      "slug": "komanda",
+      "title": "Наша команда и специалисты",
+      "menu_title": "Команда и специалисты",
+      "lead": "Педагоги, логопеды, дефектологи, детские и семейные психологи, мастера инклюзивных студий и координаторы проектов семейного центра «Синяя птица».",
+      "position": 20,
+      "in_navigation": true
+    },
+    {
+      "path": "/o-nas/partnery/",
+      "parent_path": "/o-nas/",
+      "slug": "partnery",
+      "title": "Наши партнёры",
+      "menu_title": "Партнёры",
+      "position": 30,
+      "in_navigation": true
+    },
+    {
+      "path": "/o-nas/partneram/",
+      "parent_path": "/o-nas/",
+      "slug": "partneram",
+      "title": "Корпоративным партнёрам и благотворителям",
+      "menu_title": "Партнёрам",
+      "position": 35,
+      "in_navigation": true
+    },
+    {
+      "path": "/o-nas/smi/",
+      "parent_path": "/o-nas/",
+      "slug": "smi",
+      "title": "СМИ о нас",
+      "menu_title": "СМИ о нас",
+      "position": 40,
+      "in_navigation": true
+    },
+    {
+      "path": "/o-nas/otzyvy/",
+      "parent_path": "/o-nas/",
+      "slug": "otzyvy",
+      "title": "Отзывы родителей и партнёров",
+      "menu_title": "Отзывы о нас",
+      "position": 45,
+      "in_navigation": true
+    },
+    {
+      "path": "/o-nas/kontakty/",
+      "parent_path": "/o-nas/",
+      "slug": "kontakty",
+      "title": "Контакты семейного центра",
+      "menu_title": "Контакты",
+      "position": 50,
+      "in_navigation": true
+    },
+    {
+      "path": "/news/",
+      "parent_path": "/",
+      "slug": "news",
+      "title": "Новости и события",
+      "menu_title": "Новости",
+      "lead": "События семейного центра «Синяя птица», анонсы занятий, итоги грантовых программ и информационный архив по инклюзивному образованию.",
+      "position": 50,
+      "in_navigation": true
+    },
+    {
+      "path": "/help/",
+      "parent_path": "/",
+      "slug": "help",
+      "title": "Как помочь детям и программам «Синей птицы»",
+      "menu_title": "Помочь",
+      "layout_key": "help",
+      "position": 60,
+      "in_navigation": false
+    },
+    {
+      "path": "/help/spasibo/",
+      "parent_path": "/help/",
+      "slug": "spasibo",
+      "title": "Спасибо за вашу поддержку!",
+      "menu_title": "Спасибо",
+      "position": 10,
+      "in_navigation": false
+    }
+  ],
+  "page_rules": {
+    "/": {"target_path": "/", "preserve_custom_blocks": true},
+    "/roditelyam/": {"target_path": "/roditelyam/"},
+    "/pervichnaya-konsultaciya/": {"target_path": "/roditelyam/konsultaciya/"},
+    "/roditelyam/marshruty-pomoshhi/": {"target_path": "/roditelyam/marshruty-pomoshhi/"},
+    "/roditelyam/informacziya-dlya-roditelej/": {"target_path": "/roditelyam/gos-zanyatiya/"},
+    "/roditelskoe-so-obshchenie/": {"target_path": "/roditelyam/soobshchestvo/"},
+    "/links/": {"target_path": "/roditelyam/poleznye-ssylki/"},
+
+    "/sinyaya-pticza-eto/proekty/": {"action": "redirect_only", "target_url": "/proekty/"},
+    "/fotoproekty/": {"action": "redirect_only", "target_url": "/proekty/"},
+    "/fotoproekty/spasibo/": {"target_path": "/proekty/spasibo/"},
+    "/specproekt-spasibo-za-tebya/": {"action": "redirect_only", "target_url": "/proekty/spasibo/"},
+
+    "/inklyuzivnaya-tvorcheskaya-studiya-sinyaya-ptica/": {
+      "action": "publication",
+      "section_path": "/proekty/",
+      "term_slugs": ["own", "program-project", "creative-studios"]
+    },
+    "/inklyuzivnaya-tvorcheskaya-studiya-sinyaya-ptica-v-2019/": {
+      "action": "publication",
+      "section_path": "/proekty/",
+      "term_slugs": ["own", "program-project", "creative-studios"]
+    },
+    "/proekt-inklyuzivnoy-studii-teatralnogo-tvorchestva-sinyaya-ptica/": {
+      "action": "publication",
+      "section_path": "/proekty/",
+      "term_slugs": ["own", "program-project", "creative-studios"]
+    },
+    "/resursnyy-centr-dlya-roditeley-detey-s-mentalnymi-narusheniyami/": {
+      "action": "publication",
+      "section_path": "/proekty/",
+      "term_slugs": ["own", "program-project", "family-resource"]
+    },
+    "/resursnyy-centr-podderzhki-tvorchestva-dosuga-i-poleznoy-zanyatosti-dlya-detey-s-mentalnymi/": {
+      "action": "publication",
+      "section_path": "/proekty/",
+      "term_slugs": ["own", "program-project", "family-resource"]
+    },
+    "/shkola-nastavnikov-volonterov-dlya-detey-s-mentalnymi-narusheniyami/": {
+      "action": "publication",
+      "section_path": "/proekty/",
+      "term_slugs": ["own", "program-project", "mentors-volunteers"]
+    },
+    "/shkola-nastavnikov-volonterov-dlya-pomoshchi-detyam-s-autizmom-iili-invalidnostyu-g-belgorod/": {
+      "action": "publication",
+      "section_path": "/proekty/",
+      "term_slugs": ["own", "program-project", "mentors-volunteers"]
+    },
+    "/stazhirovka-v-inklyuzivnyh-masterskih-prostye-veshchi-g-sankt-peterburg/": {
+      "action": "publication",
+      "section_path": "/proekty/",
+      "term_slugs": ["own", "program-project", "mentors-volunteers"]
+    },
+    "/fotoproekty/fotoproekt-obnimaya-krylyami/": {
+      "action": "publication",
+      "section_path": "/proekty/",
+      "term_slugs": ["own", "program-project", "photo-stories"]
+    },
+    "/fotoproekty/spasibo/ekaterina-nemczeva/": {
+      "action": "publication",
+      "section_path": "/proekty/spasibo/",
+      "term_slugs": ["own", "program-project", "photo-stories"]
+    },
+    "/fotoproekty/spasibo/larisa-markova/": {
+      "action": "publication",
+      "section_path": "/proekty/spasibo/",
+      "term_slugs": ["own", "program-project", "photo-stories"]
+    },
+    "/fotoproekty/spasibo/lyudmila-shvedova/": {
+      "action": "publication",
+      "section_path": "/proekty/spasibo/",
+      "term_slugs": ["own", "program-project", "photo-stories"]
+    },
+    "/fotoproekty/spasibo/spasibo-galina-romanyuk/": {
+      "action": "publication",
+      "section_path": "/proekty/spasibo/",
+      "term_slugs": ["own", "program-project", "photo-stories"]
+    },
+    "/fotoproekty/spasibo/spasibo-galina-vyrodova/": {
+      "action": "publication",
+      "section_path": "/proekty/spasibo/",
+      "term_slugs": ["own", "program-project", "photo-stories"]
+    },
+    "/fotoproekty/spasibo/spasibo-viktoriya-korban/": {
+      "action": "publication",
+      "section_path": "/proekty/spasibo/",
+      "term_slugs": ["own", "program-project", "photo-stories"]
+    },
+    "/fotoproekty/spasibo/spasibo-viktoriya-zaprovskaya/": {
+      "action": "publication",
+      "section_path": "/proekty/spasibo/",
+      "term_slugs": ["own", "program-project", "photo-stories"]
+    },
+    "/fotoproekty/spasibo/spasibo_olga-dimchenko/": {
+      "action": "publication",
+      "section_path": "/proekty/spasibo/",
+      "term_slugs": ["own", "program-project", "photo-stories"]
+    },
+    "/fotoproekty/spasibo/vladislava-mohoreva/": {
+      "action": "publication",
+      "section_path": "/proekty/spasibo/",
+      "term_slugs": ["own", "program-project", "photo-stories"]
+    },
+
+    "/dokumenty-i-otchety/": {"target_path": "/otchety/", "preserve_custom_blocks": true},
+    "/dokumenty-i-otchety/ezhemesyachnye-otchety/": {"action": "redirect_only", "target_url": "/otchety/"},
+    "/dokumenty-i-otchety/otchety-o-deyatelnosti/": {"action": "redirect_only", "target_url": "/otchety/"},
+    "/dokumenty-i-otchety/otchety-o-deyatelnosti/godovoj-publichnyj-otchet-2024-god/": {
+      "action": "publication",
+      "section_path": "/otchety/",
+      "term_slugs": ["own", "annual-report"]
+    },
+    "/dokumenty-i-otchety/otchety-o-deyatelnosti/godovoj-publichnyj-otchet-2023-god/": {
+      "action": "publication",
+      "section_path": "/otchety/",
+      "term_slugs": ["own", "annual-report"]
+    },
+    "/dokumenty-i-otchety/otchety-o-deyatelnosti/otchety-o-pozhertvovaniyah-i-celevyh-postupleniyah-v-2015-2019-godah/": {
+      "action": "publication",
+      "section_path": "/otchety/",
+      "term_slugs": ["own", "financial-report"]
+    },
+    "/podrobnye-otchety-o-rashodovanii-denezhnyh-sredstv/": {
+      "action": "publication",
+      "section_path": "/otchety/",
+      "term_slugs": ["own", "financial-report"]
+    },
+    "/dokumenty-i-otchety/otchety-v-upravlenie-minyusta-rossii/": {
+      "action": "publication",
+      "section_path": "/otchety/",
+      "term_slugs": ["own", "minjust-report"]
+    },
+    "/dokumenty-i-otchety/oficialnye-dokumenty/": {"target_path": "/otchety/dokumenty/"},
+    "/dokumenty-i-otchety/oficialnye-dokumenty/ustav-broo-sinyaya-ptica/": {"target_path": "/otchety/dokumenty/ustav/", "in_navigation": false},
+    "/dokumenty-i-otchety/oficialnye-dokumenty/svidetelstva-o-registraczii/": {"target_path": "/otchety/dokumenty/svidetelstva/", "in_navigation": false},
+    "/dokumenty-i-otchety/oficialnye-dokumenty/polozhenie-o-prieme-v-chleny-organizacii/": {"target_path": "/otchety/dokumenty/chlenstvo/", "in_navigation": false},
+    "/dokumenty-i-otchety/rekvizity/": {"target_path": "/otchety/rekvizity/"},
+    "/dokumenty-i-otchety/oficialnye-dokumenty/publichnaya-oferta-dogovora-pozhertvovaniya-ili-dobrovolnogo-vznosa/": {"target_path": "/otchety/oferta/"},
+    "/donation-service-terms/": {"target_path": "/otchety/usloviya-pozhertvovanij/", "in_navigation": false},
+    "/personal-data-usage-terms/": {"target_path": "/otchety/personal-data/"},
+
+    "/sinyaya-pticza-eto/": {"action": "redirect_only", "target_url": "/o-nas/"},
+    "/sinyaya-pticza-eto/about/": {"target_path": "/o-nas/"},
+    "/sinyaya-pticza-eto/__trashed/": {"target_path": "/o-nas/istoriya/"},
+    "/sinyaya-pticza-eto/nasha-komanda/": {"target_path": "/o-nas/komanda/", "preserve_custom_blocks": true},
+    "/sinyaya-pticza-eto/smi/": {"target_path": "/o-nas/smi/"},
+    "/otzyvy-o-nashej-rabote/": {"target_path": "/o-nas/otzyvy/"},
+    "/nashi-partnery/": {"target_path": "/o-nas/partnery/"},
+    "/partneram/": {"target_path": "/o-nas/partneram/"},
+    "/sinyaya-pticza-eto/contacts/": {"target_path": "/o-nas/kontakty/"},
+
+    "/news/": {"target_path": "/news/", "preserve_custom_blocks": true},
+    "/help/": {"target_path": "/help/", "in_navigation": false},
+    "/spasibo/": {"target_path": "/help/spasibo/", "in_navigation": false},
+    "/thank-you-for-your-donation/": {"action": "redirect_only", "target_url": "/help/spasibo/"},
+    "/sorry-donation-failure/": {"action": "redirect_only", "target_url": "/help/"},
+    "/shop/": {"action": "redirect_only", "target_url": "/help/"},
+    "/checkout/": {"action": "redirect_only", "target_url": "/help/"},
+    "/my-account/": {"action": "redirect_only", "target_url": "/help/"}
+  },
+  "extra_redirects": {
+    "/cart/": "/help/",
+    "/product/pozhertvovanie/": "/help/",
+    "/feed/": "/feeds/main.xml",
+    "/comments/feed/": "/feeds/main.xml"
+  }
+}

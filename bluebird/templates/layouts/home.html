@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load publisher_tags %}
+
+{% block body_class %}home-page{% endblock %}
+
+{% block content %}
+<section class="bb-hero">
+  <div class="container bb-hero__grid">
+    <div>
+      <span class="bb-hero__badge">С 2015 года рядом с семьями Белгородской области</span>
+      <h1 class="bb-hero__title">Делаем детство детей с РАС и ментальными нарушениями тёплым, полным друзей и открытий</h1>
+      <p class="bb-hero__lead">
+        {{ page.lead|default:"Бесплатные первичные консультации для родителей, маршруты ранней помощи, инклюзивные творческие мастерские, ресурсный центр и школа наставников-волонтёров." }}
+      </p>
+      <div class="bb-hero__ctas">
+        <a href="/roditelyam/konsultaciya/" class="bb-btn bb-btn--primary">Записаться на консультацию</a>
+        <a href="/help/" class="bb-btn bb-btn--accent">Поддержать «Синюю птицу»</a>
+        <a href="/roditelyam/marshruty-pomoshhi/" class="bb-btn bb-btn--outline">Маршруты помощи</a>
+      </div>
+    </div>
+
+    <div class="bb-hero__cards">
+      <div class="bb-stat-card">
+        <div class="bb-stat-card__num">580+ семей</div>
+        <div class="bb-stat-card__lbl">получают регулярную поддержку и маршруты помощи</div>
+      </div>
+      <div class="bb-stat-card">
+        <div class="bb-stat-card__num">32 проекта</div>
+        <div class="bb-stat-card__lbl">реализовано с 2015 года · Золотой стандарт отчётности</div>
+      </div>
+      <div class="bb-stat-card">
+        <div class="bb-stat-card__num">17 видов</div>
+        <div class="bb-stat-card__lbl">коррекционных, творческих и АФК-занятий для детей</div>
+      </div>
+      <div class="bb-stat-card">
+        <div class="bb-stat-card__num">455 м²</div>
+        <div class="bb-stat-card__lbl">доступный семейный центр в центре Белгорода</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="content mk-section">
+  {% render_blocks blocks %}
+</div>
+{% endblock %}

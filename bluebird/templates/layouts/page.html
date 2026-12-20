@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load publisher_tags %}
+
+{% block body_class %}page{% endblock %}
+
+{% block content %}
+{% if not page.is_home and page.layout_key != 'bez-hlebnyh-kroshek' %}
+<section class="mk-page-header">
+  <div class="container">
+    {% include "partials/breadcrumbs.html" %}
+    <h1 class="mk-page-header__title">{{ page.title }}</h1>
+    {% if page.lead %}<p class="mk-page-header__lead">{{ page.lead }}</p>{% endif %}
+  </div>
+</section>
+{% endif %}
+
+<div class="content{% if not page.is_home and page.layout_key != 'bez-hlebnyh-kroshek' %} mk-section{% endif %}">
+  {% render_blocks blocks %}
+</div>
+{% endblock %}

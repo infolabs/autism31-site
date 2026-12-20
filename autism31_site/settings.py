@@ -1,0 +1,290 @@
+"""Settings of the БРОО «Синяя птица» (autism31.ru) NGO portal on django-edw 0.2.0 + edw-publisher."""
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+
+def _secret(name: str, default: str = "") -> str:
+    path = os.environ.get(f"{name}_FILE")
+    if path and os.path.exists(path):
+        return Path(path).read_text().strip()
+    val = os.environ.get(name, "")
+    if val:
+        return val
+    local_file = BASE_DIR / "dev" / "secrets" / name.lower()
+    if local_file.is_file():
+        return local_file.read_text().strip()
+    return default
+
+
+def _env_bool(name: str, default: bool = False) -> bool:
+    raw = os.environ.get(name)
+    if raw is None:
+        return default
+    return raw.strip().lower() in ("1", "true", "yes", "on")
+
+
+DEBUG = os.environ.get("DJANGO_DEBUG", "0") == "1"
+SECRET_KEY = _secret("DJANGO_SECRET_KEY", "dev-only-bluebird-not-secret" if DEBUG else "")
+ALLOWED_HOSTS = [h for h in os.environ.get("DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost").split(",") if h]
+CSRF_TRUSTED_ORIGINS = [o for o in os.environ.get("DJANGO_CSRF_TRUSTED", "http://127.0.0.1:8020").split(",") if o]
+
+USE_X_FORWARDED_HOST = os.environ.get("USE_X_FORWARDED_HOST", "1") == "1"
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+if os.environ.get("DJANGO_HTTPS_ONLY", "0") == "1":
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_SSL_REDIRECT = True
+
+EDW_APP_LABEL = "bluebird"
+SITE_ID = 1
+EDW_PUBLISHER_ALLOW_INDEX = _env_bool("EDW_PUBLISHER_ALLOW_INDEX", False)
+
+INSTALLED_APPS = [
+    "django.contrib.admin",
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
+    "django.contrib.sites",
+    "django.contrib.sitemaps",
+    "django.contrib.postgres",
+    "polymorphic",
+    "rest_framework",
+    "django_filters",
+    "mptt",
+    "django_mptt_admin",
+    "easy_thumbnails",
+    "filer",
+    "post_office",
+    "classytags",
+    "bluebird.apps.BluebirdConfig",
+    "edw",
+    "edw_publisher",
+]
+
+MIDDLEWARE = [
+    "django.middleware.security.SecurityMiddleware",
+    "bluebird.middleware.StagingIndexingGuardMiddleware",
+    "edw_publisher.telemetry.TelemetryMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.common.CommonMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
+]
+
+ROOT_URLCONF = "autism31_site.urls"
+WSGI_APPLICATION = "autism31_site.wsgi.application"
+
+TEMPLATES = [{
+    "BACKEND": "django.template.backends.django.DjangoTemplates",
+    "DIRS": [BASE_DIR / "bluebird" / "templates"],
+    "APP_DIRS": True,
+    "OPTIONS": {"context_processors": [
+        "django.template.context_processors.request",
+        "django.contrib.auth.context_processors.auth",
+        "django.contrib.messages.context_processors.messages",
+        "bluebird.context_processors.ngo_portal_context",
+    ]},
+}]
+
+DATABASES = {
+    "default": {
+        "ENGINE": "django.db.backends.postgresql",
+        "HOST": os.environ.get("DB_HOST", "127.0.0.1"),
+        "PORT": os.environ.get("DB_PORT", "5432"),
+        "NAME": os.environ.get("DB_NAME", "autism31"),
+        "USER": os.environ.get("DB_USER", "autism31"),
+        "PASSWORD": _secret("DB_PASSWORD"),
+        "CONN_MAX_AGE": 60,
+    },
+}
+
+CACHES = {
+    "default": {
+        "BACKEND": "django_redis.cache.RedisCache",
+        "LOCATION": os.environ.get("REDIS_URL", "redis://127.0.0.1:6379/2"),
+        "OPTIONS": {"CLIENT_CLASS": "django_redis.client.DefaultClient", "IGNORE_EXCEPTIONS": True},
+        "KEY_PREFIX": "autism31",
+    },
+}
+SESSION_ENGINE = "django.contrib.sessions.backends.cached_db"
+
+LANGUAGE_CODE = "ru"
+TIME_ZONE = "Europe/Moscow"
+USE_I18N = True
+USE_TZ = True
+
+STATIC_URL = "/static/"
+STATIC_ROOT = Path(os.environ.get("STATIC_ROOT", BASE_DIR / "staticfiles"))
+STATICFILES_DIRS = [BASE_DIR / "bluebird" / "static"]
+MEDIA_URL = "/media/"
+MEDIA_ROOT = Path(os.environ.get("MEDIA_ROOT", BASE_DIR / "media"))
+DEFAULT_AUTO_FIELD = "django.db.models.AutoField"
+FILE_UPLOAD_PERMISSIONS = 0o644
+DATA_UPLOAD_MAX_MEMORY_SIZE = 28 * 1024 * 1024
+
+FILER_ENABLE_PERMISSIONS = False
+THUMBNAIL_HIGH_RESOLUTION = True
+THUMBNAIL_PRESERVE_EXTENSIONS = ("png", "gif", "webp")
+THUMBNAIL_QUALITY = 85
+THUMBNAIL_PROCESSORS = (
+    "easy_thumbnails.processors.colorspace",
+    "easy_thumbnails.processors.autocrop",
+    "filer.thumbnail_processors.scale_and_crop_with_subject_location",
+    "easy_thumbnails.processors.filters",
+)
+
+EMAIL_HOST = os.environ.get("EMAIL_HOST", "").strip()
+EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587") or "587")
+EMAIL_USE_TLS = _env_bool("EMAIL_USE_TLS", True)
+EMAIL_USE_SSL = _env_bool("EMAIL_USE_SSL", False)
+EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "").strip()
+EMAIL_HOST_PASSWORD = _secret("EMAIL_HOST_PASSWORD")
+EMAIL_TIMEOUT = int(os.environ.get("EMAIL_TIMEOUT", "10") or "10")
+EMAIL_BACKEND = os.environ.get(
+    "EMAIL_BACKEND",
+    "django.core.mail.backends.smtp.EmailBackend"
+    if EMAIL_HOST
+    else "django.core.mail.backends.console.EmailBackend",
+)
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "noreply@autism31.ru").strip()
+DEFAULT_TO_EMAIL = os.environ.get("DEFAULT_TO_EMAIL", "autism-31@yandex.ru").strip()
+SERVER_EMAIL = os.environ.get("SERVER_EMAIL", DEFAULT_FROM_EMAIL).strip()
+
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework.authentication.SessionAuthentication",
+        "rest_framework.authentication.BasicAuthentication",
+    ],
+    "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.AllowAny"],
+    "DEFAULT_FILTER_BACKENDS": ["edw.rest.filters.backends.EDWFilterBackend"],
+    "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.LimitOffsetPagination",
+    "PAGE_SIZE": 12,
+}
+EDW_REST_PAGINATION = {"entity_default_limit": 12, "entity_max_limit": 100}
+
+EDW_REST = {
+    "read_only": True,
+    "resource_read_only": {
+        "data_mart": False,
+        "term": False,
+    },
+    "resource_permission_classes": {
+        "data_mart": ("rest_framework.permissions.DjangoModelPermissionsOrAnonReadOnly",),
+        "term": ("rest_framework.permissions.DjangoModelPermissionsOrAnonReadOnly",),
+    },
+    "write_backend": {
+        "data_mart": "bluebird.policy.PublisherEdwWriteBackend",
+        "term": "bluebird.policy.PublisherEdwWriteBackend",
+    },
+    "enable_rebuild_urls": False,
+    "entity_queryset_filter": "bluebird.policy.filter_public_entities",
+    "attachments_access_mode": "public",
+    "allowed_entity_models": ("publication", "person"),
+}
+
+EDW_PUBLISHER = {
+    "PAGE_MODEL": "bluebird.Page",
+    "PUBLICATION_MODEL": "bluebird.Publication",
+    "PERSON_MODEL": "bluebird.Person",
+    "LAYOUT_MODEL": "bluebird.LayoutTemplate",
+    "BLOCK_MODEL": "bluebird.ContentBlock",
+    "SITE_SETTINGS_MODEL": "bluebird.SiteSettings",
+    "FEED_MODEL": "bluebird.SyndicationFeed",
+    "AI_JOB_MODEL": "bluebird.AIJob",
+    "AI_TRACE_MODEL": "bluebird.AIDecisionTrace",
+    "AI_MODEL_ARTIFACT_MODEL": "bluebird.AIModelArtifact",
+    "EDITORIAL_EVENT_MODEL": "bluebird.EditorialEvent",
+    "TELEMETRY_MODEL": "bluebird.TelemetryRollup",
+    "EXTERNAL_SYNC_MODEL": "bluebird.ExternalPublicationSync",
+    "POLL_MODEL": "bluebird.Poll",
+    "POLL_OPTION_MODEL": "bluebird.PollOption",
+    "POLL_VOTE_MODEL": "bluebird.PollVote",
+    "FORM_DEFINITION_MODEL": "bluebird.FormDefinition",
+    "FORM_FIELD_MODEL": "bluebird.FormField",
+    "FORM_SUBMISSION_MODEL": "bluebird.FormSubmission",
+    "REVISION_MODEL": "bluebird.ContentRevision",
+    "KNOWLEDGE_CHUNK_MODEL": "bluebird.KnowledgeChunk",
+    "LEGACY_REDIRECT_MODEL": "bluebird.LegacyRedirect",
+    "SITE_NAME": "БРОО «Синяя птица»",
+    "SITE_URL": os.environ.get("SITE_URL", "https://autism31.infolabs.ru"),
+    "ADMIN_FAVICON_URL": "/static/bluebird/brand/logo-bluebird.svg",
+    "ADMIN_LOGO_URL": "/static/bluebird/brand/logo-bluebird.svg",
+    "ADMIN_BRAND_BADGE": "Синяя птица",
+    "TEMPLATE_DIRS_PREFIX": "layouts",
+    "ALLOW_DB_TEMPLATES": _env_bool("ALLOW_DB_TEMPLATES", True),
+    "ARTICLE_TYPE": "Article",
+    "AI": {
+        "decision_chain": [c for c in os.environ.get("AI_CHAIN", "pull_worker,stub").split(",") if c],
+        "laya_url": os.environ.get("LAYA_URL", "http://127.0.0.1:8911"),
+        "jev_enabled": False,
+        "tag_roots": ["publication-origin", "publication-genre", "help-direction"],
+        "person_tag_roots": ["person-group", "person-competency"],
+        "worker_token": _secret("AI_WORKER_TOKEN"),
+    },
+    "MCP_PUBLISH_POLICY": os.environ.get("MCP_PUBLISH_POLICY", "draft_only"),
+    "DESIGN_SYSTEM": {
+        "theme_name": "bluebird-ui",
+        "tokens": {
+            "brand_primary": "#202C9C",
+            "brand_accent": "#DA4117",
+            "surface_warm": "#F7F4F2",
+            "surface_card": "#FFFFFF",
+            "text_primary": "#111111",
+            "text_muted": "#525866",
+            "border_subtle": "#E5E2DC",
+        },
+        "allowed_css_classes": [
+            "container", "row", "g-4", "col-lg-8", "col-lg-4", "col-md-6",
+            "bb-card", "bb-badge", "bb-btn", "bb-btn--primary", "bb-btn--accent",
+            "bb-requisites", "table-responsive",
+        ],
+        "icon_library": "Inline SVG / Semantic badges",
+        "notes": (
+            "Используйте типизированные блоки feature_cards, file_attachments (для PDF-отчётов), "
+            "gallery, metrics_kpi, faq, step_timeline и datamart_embed вместо сырого HTML в rich_text."
+        ),
+    },
+    "FEEDBACK": {
+        "recipients": [
+            e.strip()
+            for e in os.environ.get("FEEDBACK_RECIPIENTS", DEFAULT_TO_EMAIL).split(",")
+            if e.strip()
+        ]
+    },
+    "FORMS": {
+        "min_fill_seconds": int(os.environ.get("FORMS_MIN_FILL_SECONDS", "3")),
+        "pow_required": _env_bool("FORMS_POW_REQUIRED", True),
+        "pow_difficulty_bits": int(os.environ.get("FORMS_POW_BITS", "12")),
+        "rate_limit_per_hour": int(os.environ.get("FORMS_RATE_LIMIT_PER_HOUR", "15")),
+    },
+    "KNOWLEDGE": {
+        "enabled": _env_bool("KNOWLEDGE_ENABLED", True),
+        "mode": os.environ.get("KNOWLEDGE_MODE", "auto"),
+        "public_ui": _env_bool("KNOWLEDGE_PUBLIC_UI", True),
+        "embedding_backend": os.environ.get("KNOWLEDGE_EMBED_BACKEND", "http"),
+        "embedding_preset": os.environ.get("KNOWLEDGE_EMBED_PRESET", "pro"),
+        "embedding_url": os.environ.get("KNOWLEDGE_EMBED_URL", "http://127.0.0.1:8915"),
+        "embedding_model_name": os.environ.get("KNOWLEDGE_MODEL_NAME", "qwen3-embedding-0.6b-int8"),
+        "embedding_dim": int(os.environ.get("KNOWLEDGE_EMBED_DIM", "1024") or "1024"),
+    },
+}
+
+# Optional YooKassa extension hook (off by default on initial launch; QR + 1-click bank transfer active)
+YOOKASSA_ENABLED = _env_bool("YOOKASSA_ENABLED", False)
+YOOKASSA_SHOP_ID = os.environ.get("YOOKASSA_SHOP_ID", "").strip()
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {"console": {"class": "logging.StreamHandler"}},
+    "root": {"handlers": ["console"], "level": "WARNING"},
+    "loggers": {"edw_publisher": {"level": "INFO"}},
+}

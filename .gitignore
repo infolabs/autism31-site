@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+.env
+*.env
+dev/secrets/
+secrets/
+.wp_cache/
+media/
+staticfiles/
+.trail/
+graft/
+.DS_Store

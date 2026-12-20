@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% load publisher_tags %}
+
+{% block body_class %}help-page{% endblock %}
+
+{% block content %}
+<section class="mk-page-header">
+  <div class="container">
+    {% include "partials/breadcrumbs.html" %}
+    <h1 class="mk-page-header__title">{{ page.title|default:"Как помочь детям и программам «Синей птицы»" }}</h1>
+    <p class="mk-page-header__lead">
+      Каждое пожертвование направляется на занятия в инклюзивных мастерских, ресурсную поддержку педагогов и бесплатные консультации для семей. Все поступления отражаются в ежемесячных публичных отчётах.
+    </p>
+  </div>
+</section>
+
+<div class="container mk-section">
+  <div class="bb-donate-grid mb-4">
+    <div class="bb-card">
+      <h2 style="margin:0 0 8px;font-size:1.3rem;color:var(--bb-primary);">Мгновенный перевод по QR-коду банка / СБП</h2>
+      <p style="margin:0 0 16px;font-size:0.94rem;color:var(--bb-muted);">
+        Откройте мобильное приложение вашего банка (Сбербанк, ВТБ, Т-Банк, Альфа-Банк, Совкомбанк), выберите оплату по QR-коду и наведите камеру — все реквизиты организации заполнятся автоматически без комиссии.
+      </p>
+
+      <div class="bb-qr-tabs" role="tablist" aria-label="Выбор QR-кода банка">
+        <button type="button" class="bb-qr-tab is-active" data-qr-tab="sber">QR Сбербанк / СБП</button>
+        <button type="button" class="bb-qr-tab" data-qr-tab="vtb">QR ВТБ / СБП</button>
+      </div>
+
+      <div class="bb-qr-frame" data-qr-pane="sber">
+        <img src="/wp-content/uploads/2024/05/large_qr-kod.jpg" alt="QR-код для благотворительного пожертвования (Сбербанк / СБП)">
+        <p style="margin:10px 0 0;font-size:0.86rem;color:var(--bb-muted);">Назначение: благотворительное пожертвование на уставную деятельность</p>
+      </div>
+
+      <div class="bb-qr-frame" data-qr-pane="vtb" hidden>
+        <img src="/wp-content/uploads/2024/05/vtb_oplata_po_qr-kodu.jpg" alt="QR-код для благотворительного пожертвования (ВТБ / СБП)">
+        <p style="margin:10px 0 0;font-size:0.86rem;color:var(--bb-muted);">Оплата через СБП / ВТБ Онлайн</p>
+      </div>
+    </div>
+
+    <div class="bb-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+        <h2 style="margin:0;font-size:1.3rem;color:var(--bb-primary);">Банковские реквизиты</h2>
+        <button
+          type="button"
+          class="bb-btn bb-btn--outline"
+          style="padding:6px 14px;font-size:0.85rem;"
+          data-copy-text="{{ ngo_org_full }} | ИНН {{ ngo_requisites.inn }} | КПП {{ ngo_requisites.kpp }} | ОГРН {{ ngo_requisites.ogrn }} | Р/с {{ ngo_requisites.account }} в {{ ngo_requisites.bank }} | БИК {{ ngo_requisites.bic }} | К/с {{ ngo_requisites.corr_account }} | Назначение: Благотворительное пожертвование на уставную деятельность"
+        >
+          Скопировать все реквизиты
+        </button>
+      </div>
+
+      <table class="bb-req-table">
+        <tbody>
+          <tr>
+            <th>Получатель</th>
+            <td>{{ ngo_org_short }}</td>
+          </tr>
+          <tr>
+            <th>ИНН / КПП</th>
+            <td>
+              {{ ngo_requisites.inn }} / {{ ngo_requisites.kpp }}
+              <button type="button" class="bb-copy-btn" data-copy-text="{{ ngo_requisites.inn }}">ИНН</button>
+            </td>
+          </tr>
+          <tr>
+            <th>ОГРН / ОКПО</th>
+            <td>{{ ngo_requisites.ogrn }} / {{ ngo_requisites.okpo }}</td>
+          </tr>
+          <tr>
+            <th>Расчётный счёт</th>
+            <td>
+              {{ ngo_requisites.account }}
+              <button type="button" class="bb-copy-btn" data-copy-text="{{ ngo_requisites.account }}">Копировать</button>
+            </td>
+          </tr>
+          <tr>
+            <th>Банк</th>
+            <td>{{ ngo_requisites.bank }}</td>
+          </tr>
+          <tr>
+            <th>БИК</th>
+            <td>
+              {{ ngo_requisites.bic }}
+              <button type="button" class="bb-copy-btn" data-copy-text="{{ ngo_requisites.bic }}">БИК</button>
+            </td>
+          </tr>
+          <tr>
+            <th>Корр. счёт</th>
+            <td>{{ ngo_requisites.corr_account }}</td>
+          </tr>
+          <tr>
+            <th>Назначение платежа</th>
+            <td>
+              Благотворительное пожертвование на уставную деятельность
+              <button type="button" class="bb-copy-btn" data-copy-text="Благотворительное пожертвование на уставную деятельность">Копировать</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--bb-border);display:flex;flex-wrap:wrap;gap:10px;font-size:0.88rem;">
+        <a href="/otchety/oferta/">Публичная оферта пожертвования →</a>
+        <span>·</span>
+        <a href="/otchety/">Ежемесячные и годовые отчёты →</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="content">
+  {% render_blocks blocks %}
+</div>
+{% endblock %}

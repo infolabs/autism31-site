@@ -1,0 +1,69 @@
+name: autism31-ope
+
+services:
+  app-autism31-ope:
+    build:
+      context: ${OPE_SRC_DIR:-../src}
+      dockerfile: autism31-site/Dockerfile.ope
+    image: autism31-site-ope:latest
+    container_name: app-autism31-ope
+    restart: unless-stopped
+    env_file:
+      - ./config/ope.env
+    environment:
+      DJANGO_DEBUG: "0"
+      DB_HOST: postgres-infolabs-ope
+      DB_PORT: "5432"
+      DB_NAME: autism31
+      DB_USER: autism31
+      DB_PASSWORD_FILE: /run/secrets/autism31/db_password
+      DJANGO_SECRET_KEY_FILE: /run/secrets/autism31/django_secret_key
+      AI_WORKER_TOKEN_FILE: /run/secrets/autism31/ai_worker_token
+      EMAIL_HOST_PASSWORD_FILE: /run/secrets/autism31/email_host_password
+      REDIS_URL: redis://redis-infolabs-ope:6379/2
+      KNOWLEDGE_ENABLED: "1"
+      KNOWLEDGE_EMBED_URL: http://knowledge-infolabs-ope:8915
+      STATIC_ROOT: /app/static
+      MEDIA_ROOT: /app/media
+    volumes:
+      - ./media:/app/media
+      - ./static:/app/static
+      - ./secrets:/run/secrets/autism31:ro
+      - autism31-ope-socket:/app/socket
+    networks:
+      - infolabs-ope
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "3"
+
+  nginx-autism31-ope:
+    image: nginx:1.27-alpine
+    container_name: nginx-autism31-ope
+    restart: unless-stopped
+    depends_on:
+      - app-autism31-ope
+    ports:
+      - "8092:80"
+    volumes:
+      - ./media:/app/media:ro
+      - ./static:/app/static:ro
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - autism31-ope-socket:/app/socket
+    networks:
+      - infolabs-ope
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "3"
+
+networks:
+  infolabs-ope:
+    external: true
+    name: infolabs-ope
+
+volumes:
+  autism31-ope-socket:
+    name: autism31-ope-socket

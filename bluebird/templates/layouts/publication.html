@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% load publisher_tags %}
+
+{% block og_type %}<meta property="og:type" content="article">
+<meta property="article:published_time" content="{{ publication.date_published|date:'c' }}">
+<meta property="article:modified_time" content="{{ publication.updated_at|date:'c' }}">{% endblock %}
+
+{% block body_class %}publication{% endblock %}
+
+{% block content %}
+<section class="mk-page-header">
+  <div class="container">
+    {% include "partials/breadcrumbs.html" %}
+    <div class="mk-article-meta">
+      <span>📅 {{ publication.date_published|date:"d E Y" }}</span>
+      {% for t in about %}<span>· {{ t }}</span>{% endfor %}
+      {% if preview %}<span style="color:var(--bb-accent);font-weight:700;">Предпросмотр ({{ publication.get_status_display }})</span>{% endif %}
+    </div>
+    <h1 class="mk-article-title">{{ publication.title }}</h1>
+  </div>
+</section>
+
+<div class="container mk-section">
+  <div class="row g-4">
+    <div class="col-lg-8">
+      {% include "edw_publisher/partials/geo_capsule.html" with obj=publication %}
+      {% if publication.lead and publication.lead != publication.title %}
+        <p class="mk-article-lead mb-4">{{ publication.lead }}</p>
+      {% endif %}
+      {% render_blocks blocks %}
+    </div>
+
+    <aside class="col-lg-4">
+      <div class="mk-sidebar-widget">
+        <h3 class="mk-sidebar-widget__title">Нужна консультация или хотите помочь?</h3>
+        <p style="margin:0 0 14px;font-size:0.92rem;color:var(--bb-muted);">
+          Запишитесь на бесплатную первичную консультацию специалиста или поддержите инклюзивные программы организации.
+        </p>
+        <div style="display:grid;gap:9px;">
+          <a href="/roditelyam/konsultaciya/" class="bb-btn bb-btn--primary w-100">Записаться на консультацию</a>
+          <a href="/help/" class="bb-btn bb-btn--accent w-100">Помочь детям</a>
+        </div>
+      </div>
+
+      {% if read_also %}
+        <div class="mk-sidebar-widget">
+          <h3 class="mk-sidebar-widget__title">Читайте также</h3>
+          {% for rel in read_also %}
+            <div class="mk-related-item">
+              <a class="mk-related-item__link" href="{{ rel.get_detail_url }}">{{ rel.title }}</a>
+              <span class="mk-related-item__date">{{ rel.date_published|date:"d E Y" }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </aside>
+  </div>
+</div>
+{% endblock %}
