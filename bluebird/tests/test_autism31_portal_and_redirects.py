@@ -613,10 +613,14 @@ def test_import_smi_publications_redirect_datamart_and_http_302(client):
 
 
 @pytest.mark.django_db
-def test_bulk_s1_autotag_admin_action_and_cli_for_workers_and_parents(client):
+def test_bulk_s1_autotag_admin_action_and_cli_for_workers_and_parents(client, monkeypatch):
     from django.contrib.auth import get_user_model
     from django.urls import reverse
+    from edw_publisher.ai import backends as ai_backends
     from bluebird.models import Person, Term
+
+    # Avoid waiting on live staging pull-worker heartbeat against isolated pytest test_ DB
+    monkeypatch.setattr(ai_backends.PullWorkerBackend, "available", lambda self: False)
 
     call_command("setup_autism31_portal", "--skip-network")
     call_command("import_spasibo31", "--skip-network")
