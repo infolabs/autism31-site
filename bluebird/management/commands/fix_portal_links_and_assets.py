@@ -422,6 +422,8 @@ class Command(BaseCommand):
                     not c_blocks
                     or any(b.block_type == "figure" for b in c_blocks)
                     or any("elementor-" in str((b.data or {}).get("html") or "") for b in c_blocks)
+                    or any('edw-entity-ref">Профиль' in str((b.data or {}).get("html") or "") for b in c_blocks)
+                    or any(str((b.data or {}).get("html") or "").count("data-entity-ref=") > 2 for b in c_blocks)
                 )
                 if needs_contacts_rebuild:
                     from edw_publisher.blocks import registry as block_registry
@@ -476,7 +478,7 @@ class Command(BaseCommand):
                         "</p>"
                         '<div class="bb-contact-card__actions">'
                         '<a class="bb-btn bb-btn--primary bb-btn--sm" href="/roditelyam/konsultaciya/">Записаться на консультацию →</a>'
-                        f'<a class="bb-btn bb-btn--outline bb-btn--sm" href="{elvira_url}"{elvira_ref}>Профиль специалиста</a>'
+                        f'<a class="bb-btn bb-btn--outline bb-btn--sm" href="{elvira_url}">Профиль специалиста</a>'
                         "</div></article>"
                         '<article class="bb-contact-card bb-contact-card--accent">'
                         '<div class="bb-contact-card__head">'
@@ -493,7 +495,7 @@ class Command(BaseCommand):
                         "</p>"
                         '<div class="bb-contact-card__actions">'
                         '<a class="bb-btn bb-btn--outline bb-btn--sm" href="mailto:autism-31@yandex.ru">Написать на почту</a>'
-                        f'<a class="bb-btn bb-btn--outline bb-btn--sm" href="{olga_url}"{olga_ref}>Профиль руководителя</a>'
+                        f'<a class="bb-btn bb-btn--outline bb-btn--sm" href="{olga_url}">Профиль руководителя</a>'
                         "</div></article>"
                         "</div>"
                         '<div class="bb-contacts-venue">'
