@@ -540,6 +540,77 @@ def test_double_underscore_thumbnails_rss_feed_and_legacy_link_repairs(client):
     assert "perf-wp-theme" not in cnt_html
 
 
+@pytest.mark.django_db
+def test_import_smi_publications_redirect_datamart_and_http_302(client):
+    from django.test import RequestFactory
+    from edw.rest.serializers.entity import EntitySummarySerializer
+    from edw_publisher.views.public import preview_url
+    from bluebird.models import ContentBlock, DataMart, Page, Publication
+
+    call_command("setup_autism31_portal", "--skip-network")
+    call_command("import_smi_publications", "--skip-network", "--generate-placeholder-images", "--skip-rag")
+
+    # 1. /o-nas/smi/ embeds bluebird-smi DataMart instead of legacy photo gallery
+    smi_page = Page.objects.get(path="/o-nas/smi/")
+    blocks = list(ContentBlock.objects.filter(entity=smi_page).order_by("position"))
+    assert [b.block_type for b in blocks] == ["datamart_embed"]
+    dm_smi = DataMart.objects.get(slug="bluebird-smi")
+    assert blocks[0].data["data_mart_id"] == dm_smi.pk
+
+    page_resp = client.get("/o-nas/smi/")
+    assert page_resp.status_code == 200
+    page_html = page_resp.content.decode("utf-8")
+    assert "Публикации и репортажи СМИ" in page_html
+    assert "Фотоматериалы" not in page_html
+
+    # 2. All 26 external press mentions imported with redirect-url characteristic & cover images
+    smi_pubs = list(Publication.objects.filter(section_path="/o-nas/smi/", status="published", active=True))
+    assert len(smi_pubs) == 26
+    for p in smi_pubs:
+        assert p.get_redirect_url()
+        assert p.entityimage_set.exists()
+
+    # 3. EntitySummarySerializer emits entity/publication_wrapper/redirect-url for django-edw target="_blank"
+    ext_pub = Publication.objects.get(legacy_url="smi://smi-05-vesti-belgorod-efir-02-04-2026")
+    req = RequestFactory().get("/o-nas/smi/", HTTP_HOST="autism31.ru", secure=True)
+    summary = EntitySummarySerializer(ext_pub, context={"request": req, "data_mart": dm_smi}).data
+    char_paths = {c["path"]: c["values"] for c in summary["short_characteristics"]}
+    assert char_paths.get("entity/publication_wrapper/redirect-url") == ["https://belgorodtv.ru/?p=405635"]
+    assert summary["extra"]["is_redirect"] is True
+    assert summary["extra"]["redirect_domain"] == "belgorodtv.ru"
+    assert "bb-ext-badge" in summary["media"]
+
+    # 4. Public GET /o-nas/smi/<pk>.html counts view in cache and returns HTTP 302 to external media URL
+    from django.core.cache import cache
+    from bluebird.models import Entity
+
+    cache.delete(f"edwpub:views:{ext_pub.pk}")
+    r_pub = client.get(ext_pub.get_detail_url(), HTTP_USER_AGENT="Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) Chrome/130.0")
+    assert r_pub.status_code == 302
+    assert r_pub["Location"] == "https://belgorodtv.ru/?p=405635"
+    assert int(cache.get(f"edwpub:views:{ext_pub.pk}") or 0) >= 1
+
+    # 5. Newspaper PDF item redirects to local django-filer PDF URL
+    pdf_pub = Publication.objects.get(legacy_url="smi://smi-06-belgorodskaya-pravda-14")
+    r_pdf = client.get(pdf_pub.get_detail_url())
+    assert r_pdf.status_code == 302
+    assert r_pdf["Location"].startswith("/media/")
+    assert r_pdf["Location"].lower().endswith(".pdf")
+
+    # 6. Signed editorial preview still renders HTML card (HTTP 200) for editors
+    r_prev = client.get(preview_url(ext_pub))
+    assert r_prev.status_code == 200
+    assert ext_pub.title in r_prev.content.decode("utf-8")
+
+    # 7. External SMI redirect items do not leak into homepage bluebird-own-highlights DataMart
+    dm_own = DataMart.objects.get(slug="bluebird-own-highlights")
+    qs_own = Entity.objects.semantic_filter(list(dm_own.terms.values_list("id", flat=True)))
+    qs_smi = Entity.objects.semantic_filter(list(dm_smi.terms.values_list("id", flat=True)))
+    assert not qs_own.filter(pk=ext_pub.pk).exists()
+    assert qs_smi.filter(pk=ext_pub.pk).exists()
+
+
+
 
 
 

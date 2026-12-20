@@ -1,0 +1,267 @@
+{
+  "section_path": "/o-nas/smi/",
+  "datamart_slug": "bluebird-smi",
+  "items": [
+    {
+      "key": "smi-01-28-nko-pobeditelej",
+      "title": "28 НКО-победителей из Белгородской области",
+      "outlet": "Белгородская область · ВК",
+      "lead": "Официальная страница Белгородской области рассказала о 28 некоммерческих организациях региона, победивших в грантовом конкурсе, в числе которых — БРОО «Синяя птица».",
+      "published_at": "2026-07-07T10:35:00+03:00",
+      "redirect_url": "https://vk.ru/wall-96553609_134844",
+      "image_url": "https://autism31.ru/wp-content/uploads/2026/07/ni2ryovw3-p16gozhnrjx5b6rn9b2kcj57sa9kn1gpslqc_fa3goix8sdy24h3mtqu4urbpe1jycij8dnovvhjri.jpg",
+      "thumb_stem": "ni2ryovw3"
+    },
+    {
+      "key": "smi-02-uhodim-v-glubinu",
+      "title": "«Уходим в глубину». Репортаж о работе центра «Синяя птица»",
+      "outlet": "БелПресса",
+      "lead": "Большой журналистский репортаж о системных программах комплексного сопровождения детей с РАС, работе педагогов и поддержке родителей в семейном центре «Синяя птица».",
+      "published_at": "2026-06-24T13:18:00+03:00",
+      "redirect_url": "https://www.belpressa.ru/society/drugoe/77390.html",
+      "image_url": "https://autism31.ru/wp-content/uploads/2026/06/pk_260619_104910.jpg__650x486_q75_subsampling-2_upscale.jpg",
+      "thumb_stem": "pk_260619_104910"
+    },
+    {
+      "key": "smi-03-miru-mir-i-almir",
+      "title": "Миру — мир и Альмир",
+      "outlet": "Газета «Наш Белгород»",
+      "lead": "История семьи воспитанника центра «Синяя птица» Альмира, маршрута ранней помощи и ежедневной совместной работы родителей и специалистов.",
+      "published_at": "2026-04-04T09:05:00+03:00",
+      "redirect_url": "https://gazetanb.ru/2026/04/miru-mir-i-almir/",
+      "image_url": "https://autism31.ru/wp-content/uploads/2026/04/1-750x375-1.jpg",
+      "thumb_stem": "1-750x375-1"
+    },
+    {
+      "key": "smi-04-specialisty-bolee-10-let",
+      "title": "Специалисты организации «Синяя птица» более 10 лет работают с детьми с РАС",
+      "outlet": "ТРК «Мир Белогорья»",
+      "lead": "Телесюжет «Мира Белогорья» ко Всемирному дню распространения информации об аутизме о десятилетнем опыте педагогов, логопедов и тьюторов «Синей птицы».",
+      "published_at": "2026-04-02T20:31:00+03:00",
+      "redirect_url": "https://mirbelogorya.ru/region-news/61-belgorodskaya-oblast-news/78559-belgorodskie-spetsialisty-organizatsii-sinyaya-ptitsa-bolee-10-let-rabotayut-s-detmi-s-ras.html",
+      "image_url": "https://autism31.ru/wp-content/uploads/2026/04/snimok-ekrana-2026-04-03-155952.jpg",
+      "thumb_stem": "snimok-ekrana-2026-04-03-155952"
+    },
+    {
+      "key": "smi-05-vesti-belgorod-efir-02-04-2026",
+      "title": "Эфир от 02.04.2026 (10:10). Вести. Белгород — репортаж о занятиях",
+      "outlet": "ГТРК «Белгород» · Россия 1",
+      "lead": "Утренний эфир телеканала «Россия 1 — Вести. Белгород» о развивающих и коррекционных занятиях для детей с расстройствами аутистического спектра.",
+      "published_at": "2026-04-02T10:10:00+03:00",
+      "redirect_url": "https://belgorodtv.ru/?p=405635",
+      "image_url": "https://autism31.ru/wp-content/uploads/2026/04/snimok-ekrana-2026-04-03-160551.jpg",
+      "thumb_stem": "snimok-ekrana-2026-04-03-160551"
+    },
+    {
+      "key": "smi-06-belgorodskaya-pravda-14",
+      "title": "Как в Белгороде помогают родителям особенных детей (Белгородская правда № 14)",
+      "outlet": "Белгородская правда · PDF",
+      "lead": "Газетная полоса «Белгородской правды» (№ 14 от 2 апреля 2026 года) о программе ранней помощи «Ранняя пташка» и консультационной поддержке семей.",
+      "published_at": "2026-04-02T09:00:00+03:00",
+      "filer_pdf_wp_url": "https://autism31.ru/wp-content/uploads/2026/04/belgorodskaya-pravda-02.04.26-1.pdf",
+      "filer_pdf_match": "belgorodskaya-pravda",
+      "image_url": "https://autism31.ru/wp-content/uploads/2026/04/snimok-ekrana-2026-04-02-150415.jpg",
+      "thumb_stem": "snimok-ekrana-2026-04-02-150415"
+    },
+    {
+      "key": "smi-07-gladkov-podderzhka-semej",
+      "title": "Вячеслав Гладков: Поддержка семей с детьми с аутизмом — одна из наших важнейших задач",
+      "outlet": "Правительство Белгородской области",
+      "lead": "Публикация пресс-службы Губернатора и Правительства Белгородской области о региональных мерах поддержки семей с детьми с РАС и партнёрстве с БРОО «Синяя птица».",
+      "published_at": "2026-04-02T14:00:00+03:00",
+      "redirect_url": "https://belregion.ru/press/news/index.php?ID=162176",
+      "image_url": "https://autism31.ru/wp-content/uploads/2026/04/3.jpg",
+      "thumb_stem": "3-rlex16l903hvqx50da0b5muefpt3s3cww9afuhummo"
+    },
+    {
+      "key": "smi-08-mir-belogorya-belgorodskie-poteshki",
+      "title": "Репортаж «Мир Белогорья» о спектакле «Белгородские потешки»",
+      "outlet": "ТРК «Мир Белогорья»",
+      "lead": "Телерепортаж о заключительном показе инклюзивного спектакля «Белгородские потешки», подготовленного воспитанниками театральной студии «Синей птицы».",
+      "published_at": "2026-01-28T17:27:00+03:00",
+      "redirect_url": "https://mirbelogorya.ru/region-news/61-belgorodskaya-oblast-news/76989-v-belgorode-proshjol-zaklyuchitelnyj-spektakl-dlya-detej-s-ras.html",
+      "image_url": "https://autism31.ru/wp-content/uploads/2026/04/snimok-ekrana-2026-04-02-152354.jpg",
+      "thumb_stem": "snimok-ekrana-2026-04-02-152354"
+    },
+    {
+      "key": "smi-09-gorsovet-belgorodskie-poteshki",
+      "title": "Белгородский городской совет о спектакле «Белгородские потешки»",
+      "outlet": "Горсовет Белгорода",
+      "lead": "Материал Белгородского городского совета о душевном инклюзивном спектакле «Белгородские потешки», народных традициях и юных артистах центра.",
+      "published_at": "2026-01-28T16:15:00+03:00",
+      "redirect_url": "https://sovetdep31.beladm.ru/sobytiya/novosti/belgorodskie-poteshki-dushevnyj-spektakl-o-tradici/",
+      "image_url": "https://autism31.ru/wp-content/uploads/2026/04/7b4963e409bbce7f10204d0562d7a6f5.jpg",
+      "thumb_stem": "7b4963e409bbce7f10204d0562d7a6f5"
+    },
+    {
+      "key": "smi-10-belgorod-media-poteshki",
+      "title": "Репортаж «Белгород-медиа» о спектакле «Белгородские потешки»",
+      "outlet": "Белгород-медиа · Видео",
+      "lead": "Видеосюжет холдинга «Белгород-медиа» со сцены и из-за кулис постановки «Белгородские потешки» театральной студии «Синей птицы».",
+      "published_at": "2026-01-28T15:30:00+03:00",
+      "redirect_url": "https://vk.com/video-113818503_456253385?list=c1397a219631b0b7c1",
+      "image_url": "https://autism31.ru/wp-content/uploads/2026/03/bmedia-poteshki.jpg",
+      "thumb_stem": "bmedia-poteshki"
+    },
+    {
+      "key": "smi-11-spektakl-deti-s-mentalnymi-osobennostyami",
+      "title": "В Белгороде прошёл спектакль, в котором сыграли дети с ментальными особенностями",
+      "outlet": "БелПресса",
+      "lead": "Репортаж о театральной постановке воспитанников «Синей птицы», подготовке костюмов в инклюзивных мастерских и реакции зрительного зала.",
+      "published_at": "2026-01-28T10:59:00+03:00",
+      "redirect_url": "https://www.belpressa.ru/culture/iskusstvo/74100.html",
+      "image_url": "https://autism31.ru/wp-content/uploads/2026/04/adac7298.jpg__650x486_q75_subsampling-2_upscale.jpg",
+      "thumb_stem": "adac7298"
+    },
+    {
+      "key": "smi-12-fonar-ne-osobennye-deti",
+      "title": "Не «особенные дети», а особенный вечер. В Белгороде «Синяя птица» показала спектакль",
+      "outlet": "ИА «Фонарь»",
+      "lead": "Большой фоторепортаж редакции «Фонаря» с показа спектакля «Белгородские потешки» — живые эмоции детей, педагогов и родителей.",
+      "published_at": "2026-01-28T19:00:00+03:00",
+      "redirect_url": "https://fonar.tv/photorep/2026/01/28/ne-osobennye-deti-a-osobennyi-vecher-v-belgorode-sinyaya-ptica-pokazala-belgorodskie-poteshki",
+      "image_url": "https://autism31.ru/wp-content/uploads/2026/04/9edc7322155fe10129631c0b304f3456.jpg",
+      "thumb_stem": "9edc7322155fe10129631c0b304f3456"
+    },
+    {
+      "key": "smi-13-anna-kutashova-poteshki",
+      "title": "Отзыв заместителя министра общественных коммуникаций Анны Куташовой о спектакле",
+      "outlet": "МинОК Белгородской области · ВК",
+      "lead": "Впечатления заместителя министра общественных коммуникаций Белгородской области Анны Куташовой о премьере спектакля «Белгородские потешки».",
+      "published_at": "2026-01-28T20:10:00+03:00",
+      "redirect_url": "https://vk.com/kutashova_anna?w=wall521361755_22367",
+      "image_url": "https://autism31.ru/wp-content/uploads/2026/03/02b1dec654ad0c6a1b1b80021e67bce5.jpg",
+      "thumb_stem": "02b1dec654ad0c6a1b1b80021e67bce5"
+    },
+    {
+      "key": "smi-14-afishka31-sovremennyj-belgorod",
+      "title": "Белгородский художественный музей: выставка «Современный Белгород глазами детей»",
+      "outlet": "Афишка31",
+      "lead": "Обзор выставки живописных и графических работ воспитанников художественной студии БРОО «Синяя птица» в Белгородском государственном художественном музее.",
+      "published_at": "2026-01-24T12:00:00+03:00",
+      "redirect_url": "https://afishka31.ru/news/culture/sinyaya-ptica-vdohnovenya.html",
+      "image_url": "https://autism31.ru/wp-content/uploads/2026/04/udovenko-liliya-17-let-most-so-smajlami-.jpg",
+      "thumb_stem": "udovenko-liliya-17-let-most-so-smajlami"
+    },
+    {
+      "key": "smi-15-dve-vystavki-rabot-detej",
+      "title": "В Белгороде работают две выставки работ детей с ментальными нарушениями",
+      "outlet": "БелПресса",
+      "lead": "Публикация об открытии сразу двух городских музейных экспозиций с творческими работами подопечных центра «Синяя птица».",
+      "published_at": "2026-01-23T15:30:00+03:00",
+      "redirect_url": "https://www.belpressa.ru/culture/iskusstvo/73991.html",
+      "image_url": "https://autism31.ru/wp-content/uploads/2026/03/uliana_s_mamoi.jpg__650x486_q75_subsampling-2_upscale.jpg",
+      "thumb_stem": "uliana_s_mamoi"
+    },
+    {
+      "key": "smi-16-zolotoj-standart-otchetnosti",
+      "title": "Белгородская «Синяя птица» получила «золотой стандарт» на всероссийском конкурсе",
+      "outlet": "ТРК «Мир Белогорья»",
+      "lead": "Годовой публичный отчёт БРОО «Синяя птица» удостоен высшей оценки прозрачности — «Золотого стандарта» на всероссийском конкурсе отчётности НКО.",
+      "published_at": "2025-11-12T16:59:00+03:00",
+      "redirect_url": "https://mirbelogorya.ru/region-news/61-belgorodskaya-oblast-news/75308-belgorodskaya-sinyaya-ptitsa-poluchila-zolotoj-standart-na-vserossijskom-konkurse.html",
+      "image_url": "https://autism31.ru/wp-content/uploads/2026/04/snimok-ekrana-2026-04-02-154605.jpg",
+      "thumb_stem": "snimok-ekrana-2026-04-02-154605"
+    },
+    {
+      "key": "smi-17-mir-belogorya-10-letnij-yubilej",
+      "title": "Белгородская общественная организация «Синяя птица» отметила 10-летний юбилей",
+      "outlet": "ТРК «Мир Белогорья»",
+      "lead": "Юбилейный сюжет телеканала «Мир Белогорья» о десяти годах помощи детям с аутизмом и ментальными особенностями в Белгородской области.",
+      "published_at": "2025-07-31T19:31:00+03:00",
+      "redirect_url": "https://mirbelogorya.ru/region-news/61-belgorodskaya-oblast-news/72815-belgorodskaya-obshchestvennaya-organizatsiya-sinyaya-ptitsa-otmetila-10-letnij-yubilej.html",
+      "image_url": "https://autism31.ru/wp-content/uploads/2026/04/snimok-ekrana-2026-04-02-154844.jpg",
+      "thumb_stem": "snimok-ekrana-2026-04-02-154844"
+    },
+    {
+      "key": "smi-18-pozdravlyaem-s-10-letiem",
+      "title": "Поздравляем «Синюю птицу» с 10-летием!",
+      "outlet": "Партнёры и друзья центра · ВК",
+      "lead": "Поздравление партнёров и коллег некоммерческого сектора к десятилетнему юбилею Белгородской региональной общественной организации «Синяя птица».",
+      "published_at": "2025-07-30T12:00:00+03:00",
+      "redirect_url": "https://vk.com/wall710229715_44362",
+      "image_url": "https://autism31.ru/wp-content/uploads/2026/04/v09b3c0b_f_rskpnk17w2vlvz-5v_mrh1v-nky72xayghnwi0o0fze43puib4aydloc_fa0qgc6-w2f1pnojuywu.jpg",
+      "thumb_stem": "v09b3c0b_f_rskpnk17w2vlvz"
+    },
+    {
+      "key": "smi-19-novogodnij-koncert",
+      "title": "Воспитанники белгородского центра «Синяя птица» выступили с новогодним концертом",
+      "outlet": "БелПресса",
+      "lead": "Репортаж с праздничного новогоднего концерта творческих и музыкальных студий семейного центра «Синяя птица».",
+      "published_at": "2024-12-25T16:09:00+03:00",
+      "redirect_url": "https://www.belpressa.ru/65195.html",
+      "image_url": "https://autism31.ru/wp-content/uploads/2026/04/elzh2474.jpg__750x415_q75_crop-true_subsampling-2_upscale.jpg",
+      "thumb_stem": "elzh2474"
+    },
+    {
+      "key": "smi-20-roman-karmanov-vizit",
+      "title": "В Белгороде Роман Карманов посетил Центр помощи детям с ментальными нарушениями",
+      "outlet": "БелПресса",
+      "lead": "Генеральный директор Президентского фонда культурных инициатив Роман Карманов познакомился с инклюзивными мастерскими и театральной студией «Синей птицы».",
+      "published_at": "2024-10-15T16:58:00+03:00",
+      "redirect_url": "https://www.belpressa.ru/type/news/63362.html",
+      "image_url": "https://autism31.ru/wp-content/uploads/2026/04/img_1738.jpg__750x415_q75_crop-true_subject_location-360300_subsampling-2_upscale.jpg",
+      "thumb_stem": "img_1738"
+    },
+    {
+      "key": "smi-21-ryukzachok-turizm",
+      "title": "В Белгородском районе завершился проект «Адаптивный клуб пешего туризма „Рюкзачок“»",
+      "outlet": "ТРК «Мир Белогорья» · ВК",
+      "lead": "Сюжет об итогах инклюзивного туристического проекта «Рюкзачок»: походы, школа самостоятельности и социализация подростков с РАС на природе.",
+      "published_at": "2024-09-20T15:00:00+03:00",
+      "redirect_url": "https://vk.com/mirbelogorya?w=wall-24303368_109230",
+      "image_url": "https://autism31.ru/wp-content/uploads/2026/04/snimok-ekrana-2026-04-02-160910.jpg",
+      "thumb_stem": "snimok-ekrana-2026-04-02-160910"
+    },
+    {
+      "key": "smi-22-posle-kapremonta-centr",
+      "title": "В Белгороде после капремонта начал работу центр помощи «Синяя птица»",
+      "outlet": "Телерепортаж · Видео ВК",
+      "lead": "Видеосюжет об открытии обновлённого пространства семейного центра «Синяя птица» с оборудованными учебными кабинетами, кухней СБО и залом АФК.",
+      "published_at": "2024-06-15T14:00:00+03:00",
+      "redirect_url": "https://vk.com/video-42405814_456244603",
+      "image_url": "https://autism31.ru/wp-content/uploads/2026/04/snimok-ekrana-2026-04-02-155805.jpg",
+      "thumb_stem": "snimok-ekrana-2026-04-02-155805"
+    },
+    {
+      "key": "smi-23-go31-blagotvoritelnaya-pomoshh",
+      "title": "Белгородская общественная организация «Синяя птица» получила благотворительную помощь",
+      "outlet": "Go31",
+      "lead": "Публикация городского портала Go31 о целевой благотворительной поддержке программ центра помощи семьям с детьми с аутизмом.",
+      "published_at": "2024-05-03T13:30:00+03:00",
+      "redirect_url": "https://www.go31.ru/news/obshchestvo/filipp-kirkorov-otpravil-5-mln-rubley-na-pomoshch-belgorodskoy-nko/",
+      "image_url": "https://autism31.ru/wp-content/uploads/2026/04/snimok-ekrana-2026-04-02-160426.jpg",
+      "thumb_stem": "snimok-ekrana-2026-04-02-160426"
+    },
+    {
+      "key": "smi-24-asi-nevozmozhnost-planirovaniya",
+      "title": "«Невозможность планирования»: как работают НКО в Белгороде при обстрелах",
+      "outlet": "Агентство социальной информации (АСИ)",
+      "lead": "Федеральный материал Агентства социальной информации об опыте команды «Синей птицы» по сохранению непрерывной поддержки семей в сложных условиях.",
+      "published_at": "2024-03-21T16:57:00+03:00",
+      "redirect_url": "https://asi.org.ru/2024/03/21/nevozmozhnost-planirovaniya-svoej-raboty-kak-rabotayut-nko-v-belgorode-v-period-uchastivshihsya-obstrelov/",
+      "image_url": "https://autism31.ru/wp-content/uploads/2026/04/pqooxhu4fa0.jpg",
+      "thumb_stem": "pqooxhu4fa0"
+    },
+    {
+      "key": "smi-25-prorazvitie-64-rebenka",
+      "title": "В Белгороде 64 ребёнка с МН поучаствовали в проекте «ProРазвитие»",
+      "outlet": "БелПресса",
+      "lead": "Итоги комплексного проекта «ProРазвитие» БРОО «Синяя птица», в рамках которого 64 ребёнка с ментальными нарушениями прошли курс развивающих занятий.",
+      "published_at": "2023-07-28T17:12:00+03:00",
+      "redirect_url": "https://www.belpressa.ru/society/socialnaya-sfera/53271.html",
+      "image_url": "https://autism31.ru/wp-content/uploads/2026/04/img20230726131958.jpg__750x415_q75_crop-true_subject_location-420408_subsampling-2_upscale.jpg",
+      "thumb_stem": "img20230726131958"
+    },
+    {
+      "key": "smi-26-gladkov-novoe-pomeshhenie",
+      "title": "Вячеслав Гладков посетил новое помещение «Синей птицы»",
+      "outlet": "ТРК «Мир Белогорья»",
+      "lead": "Репортаж о передаче БРОО «Синяя птица» просторного муниципального помещения для открытия многопрофильного центра помощи детям с РАС.",
+      "published_at": "2022-01-22T10:11:00+03:00",
+      "redirect_url": "https://mirbelogorya.ru/region-news/37-belgorod/45632-vyacheslav-gladkov-posetil-novoe-pomeshchenie-sinej-ptitsy.html",
+      "image_url": "https://autism31.ru/wp-content/uploads/2026/04/snimok-ekrana-2026-04-02-170545.jpg",
+      "thumb_stem": "snimok-ekrana-2026-04-02-170545"
+    }
+  ]
+}

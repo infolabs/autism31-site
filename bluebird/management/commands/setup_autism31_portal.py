@@ -242,6 +242,7 @@ class Command(BaseCommand):
 
     def _seed_taxonomy_and_layouts(self) -> dict[str, Term]:
         ensure_relation_terms()
+        Publication.ensure_redirect_url_term()
         ent_root, _ = Term.objects.get_or_create(
             slug="entity", parent=None, defaults={"name": "Объект", "semantic_rule": Term.OR_RULE, "active": True}
         )
@@ -304,6 +305,7 @@ class Command(BaseCommand):
         for slug, name, desc in (
             ("own", "Материалы «Синей птицы»", "Собственные новости, анонсы занятий, проекты и публичные отчёты БРОО «Синяя птица»."),
             ("external-digest", "Архивный дайджест инклюзивного образования", "Внешние публикации и новости инклюзивного образования."),
+            ("press-mention", "СМИ о «Синей птице»", "Телесюжеты, репортажи, интервью и публикации региональных и федеральных СМИ о деятельности БРОО «Синяя птица»."),
         ):
             obj, _ = Term.objects.get_or_create(
                 slug=slug, parent=orig_root, defaults={"name": name, "description": desc, "semantic_rule": Term.OR_RULE}
@@ -325,6 +327,7 @@ class Command(BaseCommand):
             ("annual-report", "Годовые публичные отчёты", "Публичные годовые отчёты о деятельности БРОО «Синяя птица»."),
             ("financial-report", "Финансовые отчёты о пожертвованиях", "Сводные финансовые ведомости о целевых поступлениях и расходах."),
             ("minjust-report", "Отчёты в Минюст России", "Официальная отчётность некоммерческой организации в Управление Минюста России."),
+            ("media-mention", "СМИ о нас", "Публикации, телесюжеты и репортажи внешних изданий о работе семейного центра «Синяя птица»."),
         ):
             obj, _ = Term.objects.get_or_create(
                 slug=slug, parent=genre_root, defaults={"name": name, "description": desc, "semantic_rule": Term.OR_RULE}
@@ -580,6 +583,23 @@ class Command(BaseCommand):
             spasibo_terms.append(person_ent_term.pk)
         dm_spasibo.terms.set(spasibo_terms)
 
+        # 7. «СМИ о нас» External Press Redirects DataMart
+        dm_smi, _ = DataMart.objects.update_or_create(
+            slug="bluebird-smi",
+            defaults={
+                "name": "СМИ о «Синей птице»",
+                "active": True,
+                "view_component": "tile",
+                "ordering": "-published_at",
+                "view_class": "ex-catalog-grid-3-col",
+                "limit": 12,
+            },
+        )
+        smi_terms = [terms["media-mention"].pk]
+        if pub_ent_term:
+            smi_terms.append(pub_ent_term.pk)
+        dm_smi.terms.set(smi_terms)
+
         return {
             "projects": dm_projects,
             "reports": dm_reports,
@@ -587,6 +607,7 @@ class Command(BaseCommand):
             "news": dm_news,
             "own_highlights": dm_own,
             "spasibo_mothers": dm_spasibo,
+            "smi": dm_smi,
         }
 
     def _seed_consultation_form(self) -> FormDefinition:
@@ -837,6 +858,27 @@ class Command(BaseCommand):
                             "show_tree": True,
                             "date_filter": "toolbar",
                             "date_label": "Период публикаций",
+                        },
+                    ),
+                ],
+            )
+
+        # 5b. /o-nas/smi/ — external press redirect publications DataMart
+        if "/o-nas/smi/" in pages_by_path:
+            _set_blocks(
+                pages_by_path["/o-nas/smi/"],
+                [
+                    (
+                        "datamart_embed",
+                        {
+                            "data_mart_id": dms["smi"].pk,
+                            "title": "Публикации и репортажи СМИ о «Синей птице»",
+                            "limit": 12,
+                            "view": "tile",
+                            "template_name": "data_mart_no_tree",
+                            "show_tree": False,
+                            "date_filter": "toolbar",
+                            "date_label": "Период публикаций в СМИ",
                         },
                     ),
                 ],

@@ -94,6 +94,16 @@ def _is_public_live_asset(relpath: str) -> bool:
                 ):
                     allowed = True
 
+            if not allowed and live_pub_ids:
+                from edw.models.related import AdditionalEntityCharacteristicOrMarkModel
+
+                if AdditionalEntityCharacteristicOrMarkModel.objects.filter(
+                    entity_id__in=live_pub_ids,
+                    term__slug="redirect-url",
+                    value=full_media_url,
+                ).exists():
+                    allowed = True
+
             if not allowed and live_entity_ids:
                 blocks_qs = ContentBlock.objects.filter(entity_id__in=live_entity_ids).annotate(
                     data_text=Cast("data", output_field=TextField())
