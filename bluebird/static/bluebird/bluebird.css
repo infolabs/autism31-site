@@ -411,30 +411,34 @@ html[data-bb-a11y-open="1"] .bb-a11y-panel[hidden] {
   position: sticky;
   top: 0;
   z-index: 950;
-  background: rgba(244, 228, 220, 0.95);
+  background: rgba(255, 255, 255, 0.97);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border-bottom: 1px solid rgba(17, 17, 17, 0.1);
+  border-bottom: 1px solid rgba(32, 44, 156, 0.11);
+  box-shadow: 0 2px 16px rgba(17, 24, 39, 0.035);
 }
 
 html[data-bb-calm="1"]:not([data-bb-theme]) .bb-header {
-  background: rgba(230, 226, 218, 0.96);
-  border-bottom-color: rgba(30, 37, 40, 0.12);
+  background: rgba(250, 249, 246, 0.97);
+  border-bottom-color: rgba(45, 83, 104, 0.14);
 }
 
 html[data-bb-theme="wb"] .bb-header {
   background: #000000;
   border-bottom: 2px solid #FFFFFF;
+  box-shadow: none;
 }
 
 html[data-bb-theme="bw"] .bb-header {
   background: #FFFFFF;
   border-bottom: 2px solid #000000;
+  box-shadow: none;
 }
 
 html[data-bb-theme="blue"] .bb-header {
   background: #89C5FA;
   border-bottom: 2px solid #063462;
+  box-shadow: none;
 }
 
 .bb-header__main {
@@ -457,25 +461,25 @@ html[data-bb-theme="blue"] .bb-header {
   display: block;
 }
 
-/* Adaptive 3-layer SVG logo palette across default, calm, and ГОСТ contrast themes */
+/* Adaptive 3-layer SVG logo palette across default white header, calm, and ГОСТ contrast themes */
 .bb-logo__wordmark {
-  fill: #111111;
-  stroke: #111111;
-  stroke-width: 1.4;
+  fill: var(--bb-primary);
+  stroke: var(--bb-primary);
+  stroke-width: 0.9;
 }
 
 .bb-logo__bird {
-  fill: #2B3D8F;
+  fill: var(--bb-primary);
 }
 
 .bb-logo__puzzle {
-  fill: #C84520;
+  fill: var(--bb-accent);
 }
 
 html[data-bb-calm="1"]:not([data-bb-theme]) .bb-logo__wordmark {
   fill: #4E677B;
   stroke: #4E677B;
-  stroke-width: 1.2;
+  stroke-width: 0.9;
 }
 
 html[data-bb-calm="1"]:not([data-bb-theme]) .bb-logo__bird {
@@ -546,7 +550,7 @@ html[data-bb-theme="blue"] .bb-logo__puzzle {
   gap: 6px;
   padding: 9px 14px;
   border-radius: 999px;
-  color: var(--bb-ink);
+  color: var(--bb-primary);
   font-weight: 600;
   font-size: 1rem;
   white-space: nowrap;
@@ -568,7 +572,7 @@ html[data-bb-theme="blue"] .bb-logo__puzzle {
 .bb-nav__link:hover,
 .bb-nav__item.is-active>.bb-nav__link {
   color: var(--bb-accent);
-  background: rgba(255, 255, 255, 0.58);
+  background: rgba(32, 44, 156, 0.055);
 }
 
 html[data-bb-theme="wb"] .bb-nav__link:hover,
@@ -616,7 +620,7 @@ html[data-bb-theme="wb"] .bb-nav__item.is-active>.bb-nav__link {
   display: block;
   padding: 10px 14px;
   border-radius: 13px;
-  color: var(--bb-ink);
+  color: var(--bb-primary);
   font-size: 0.94rem;
   font-weight: 500;
 }
@@ -637,9 +641,9 @@ html[data-bb-theme="wb"] .bb-nav__item.is-active>.bb-nav__link {
   width: 42px;
   height: 42px;
   border-radius: 50%;
-  border: 1.5px solid var(--bb-border);
+  border: 1.5px solid rgba(32, 44, 156, 0.2);
   background: var(--bb-card);
-  color: var(--bb-ink);
+  color: var(--bb-primary);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -661,17 +665,17 @@ html[data-bb-theme="wb"] .bb-nav__item.is-active>.bb-nav__link {
 }
 
 .bb-icon-btn:hover {
-  border-color: var(--bb-ink);
+  border-color: var(--bb-primary);
   color: var(--bb-accent);
 }
 
 .bb-icon-btn[data-toggle-a11y].is-active,
 .bb-icon-btn[data-toggle-a11y][aria-expanded="true"],
 html[data-bb-a11y-open="1"] .bb-icon-btn[data-toggle-a11y] {
-  background: var(--bb-ink);
+  background: var(--bb-primary);
   color: var(--bb-card);
-  border-color: var(--bb-ink);
-  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.35), 0 0 0 3px rgba(32, 44, 156, 0.16);
+  border-color: var(--bb-primary);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.28), 0 0 0 3px rgba(32, 44, 156, 0.16);
   transform: translateY(1px);
 }
 
@@ -699,9 +703,9 @@ html[data-bb-a11y-open="1"] .bb-icon-btn[data-toggle-a11y]:hover {
   height: 42px;
   padding: 0 14px;
   border-radius: 999px;
-  border: 1.5px solid var(--bb-border);
+  border: 1.5px solid rgba(32, 44, 156, 0.2);
   background: var(--bb-card);
-  color: var(--bb-ink);
+  color: var(--bb-primary);
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -750,9 +754,63 @@ html[data-bb-a11y-open="1"] .bb-icon-btn[data-toggle-a11y]:hover {
   flex-direction: column;
   justify-content: space-between;
   gap: 20px;
-  padding: 28px 26px 28px 0;
+  padding: 28px 26px 28px 14px;
   color: var(--bb-ink);
-  transition: color 0.18s ease;
+  position: relative;
+  overflow: hidden;
+  transform: perspective(960px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: color 0.18s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.24s ease;
+}
+
+.bb-ledger__col:first-child {
+  padding-left: 0;
+}
+
+.bb-ledger__col.is-tilting {
+  transition: color 0.18s ease, transform 0.06s linear;
+}
+
+.bb-ledger__col::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    280px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(32, 44, 156, 0.055),
+    rgba(218, 65, 23, 0.03) 48%,
+    transparent 74%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.bb-ledger__col:hover::before {
+  opacity: 1;
+}
+
+.bb-ledger__watermark {
+  position: absolute;
+  right: 10px;
+  bottom: -8px;
+  width: 106px;
+  height: 106px;
+  pointer-events: none;
+  color: var(--bb-primary);
+  opacity: 0.065;
+  transform: rotate(-4deg);
+  transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s ease;
+}
+
+.bb-ledger__col:hover .bb-ledger__watermark {
+  opacity: 0.18;
+  color: var(--bb-accent);
+  transform: translate(-5px, -6px) scale(1.07) rotate(2deg);
+}
+
+html[data-bb-calm="1"] .bb-ledger__watermark,
+html[data-bb-theme] .bb-ledger__watermark {
+  display: none;
 }
 
 .bb-ledger__col+.bb-ledger__col {
@@ -829,6 +887,9 @@ html[data-bb-a11y-open="1"] .bb-icon-btn[data-toggle-a11y]:hover {
   border-radius: var(--bb-radius);
   background: var(--bb-surface-alt);
   margin-bottom: 18px;
+  position: relative;
+  transform: perspective(960px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
 }
 
 .bb-craft-item__media img {
@@ -999,7 +1060,25 @@ html[data-bb-a11y-open="1"] .bb-icon-btn[data-toggle-a11y]:hover {
    5. Homepage — Editorial Hero with Live Photo Collage (autism31 + antontut)
    ========================================================================== */
 .bb-hero {
-  padding: 44px 0 52px;
+  padding: 46px 0 56px;
+  position: relative;
+  overflow: hidden;
+}
+
+.bb-hero__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+html[data-bb-calm="1"] .bb-hero__canvas,
+html[data-bb-theme] .bb-hero__canvas,
+html[data-bb-calm="1"] .bb-manifesto__canvas,
+html[data-bb-theme] .bb-manifesto__canvas {
+  display: none !important;
 }
 
 .bb-hero__grid {
@@ -1007,6 +1086,8 @@ html[data-bb-a11y-open="1"] .bb-icon-btn[data-toggle-a11y]:hover {
   grid-template-columns: 1.08fr 0.92fr;
   gap: 44px;
   align-items: center;
+  position: relative;
+  z-index: 1;
 }
 
 .bb-eyebrow {
@@ -1099,6 +1180,33 @@ html[data-bb-a11y-open="1"] .bb-icon-btn[data-toggle-a11y]:hover {
   overflow: hidden;
   aspect-ratio: 16 / 10.5;
   background: var(--bb-surface-alt);
+  transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+}
+
+.bb-collage__main.is-tilting,
+.bb-collage__sub.is-tilting,
+.bb-craft-item__media.is-tilting {
+  transition: transform 0.06s linear, box-shadow 0.2s ease;
+  box-shadow: 0 22px 44px rgba(32, 44, 156, 0.16);
+}
+
+.bb-collage__main::after,
+.bb-collage__sub::after,
+.bb-craft-item__media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.26), transparent 64%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+}
+
+.bb-collage__main.is-tilting::after,
+.bb-collage__sub.is-tilting::after,
+.bb-craft-item__media.is-tilting::after {
+  opacity: 1;
 }
 
 .bb-collage__main img {
@@ -1128,6 +1236,8 @@ html[data-bb-a11y-open="1"] .bb-icon-btn[data-toggle-a11y]:hover {
   aspect-ratio: 16 / 10.5;
   background: var(--bb-surface-alt);
   display: block;
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
 }
 
 .bb-collage__sub img {
@@ -1183,6 +1293,20 @@ html[data-bb-theme="bw"] .bb-manifesto {
   border-radius: 50%;
   background: radial-gradient(circle, rgba(218, 65, 23, 0.36) 0%, rgba(218, 65, 23, 0) 70%);
   pointer-events: none;
+}
+
+.bb-manifesto__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.bb-manifesto > *:not(.bb-manifesto__canvas) {
+  position: relative;
+  z-index: 1;
 }
 
 .bb-manifesto__kicker {

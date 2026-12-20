@@ -2,7 +2,7 @@
 {% load static publisher_tags %}
 
 {% block extra_head %}
-<link rel="icon" href="{% static 'bluebird/brand/logo-bluebird.svg' %}" type="image/svg+xml">
+<link rel="icon" href="{% static 'bluebird/brand/favicon-bluebird.svg' %}" type="image/svg+xml">
 <script>
   (function () {
     try {
@@ -21,7 +21,7 @@
   })();
 </script>
 <link rel="stylesheet" href="{% static 'lib/font-awesome/css/font-awesome.min.css' %}">
-<link rel="stylesheet" href="{% static 'bluebird/bluebird.css' %}?v=13">
+<link rel="stylesheet" href="{% static 'bluebird/bluebird.css' %}?v=14">
 {% endblock %}
 
 {% block header %}
@@ -234,5 +234,5 @@
 
 {% block scripts %}
 <script src="{% static 'edw_publisher/forms.js' %}?v=2" defer></script>
-<script src="{% static 'bluebird/site.js' %}?v=7" defer></script>
+<script src="{% static 'bluebird/site.js' %}?v=8" defer></script>
 {% endblock %}

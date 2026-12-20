@@ -441,6 +441,488 @@
         loadScript("/static/edw/js/bundle.js?v=20");
       });
     }
+
+    /* 7. Homepage Signature Interactive Experience:
+       Bluebird Wing & Interlocking Puzzle Constellation Canvas + 3D-Tilt & Watermark Spotlight
+       (Automatically pauses in «Спокойный тон», ГОСТ contrast themes, and prefers-reduced-motion) */
+    var prefersReducedMotion =
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var supportsHover =
+      window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+    function isSensoryMotionAllowed() {
+      return (
+        !prefersReducedMotion &&
+        !root.hasAttribute("data-bb-calm") &&
+        !root.hasAttribute("data-bb-theme")
+      );
+    }
+
+    var PUZZLE_SVG =
+      '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M26 36 h22 c-3 -14 27 -14 24 0 h22 a8 8 0 0 1 8 8 v20 c14 -3 14 27 0 24 v18 a8 8 0 0 1 -8 8 h-22 c3 -14 -27 -14 -24 0 h-22 a8 8 0 0 1 -8 -8 v-18 c-14 3 -14 -27 0 -24 v-20 a8 8 0 0 1 8 -8 z"/>' +
+      "</svg>";
+    var WING_SVG =
+      '<svg viewBox="0 0 184 196" fill="currentColor" aria-hidden="true">' +
+      '<path d="M162.6,112.34c-.33-1.41-2.91-12.1-3.41-19.08-.09-1.24-.21-3.66,1.35-5.35.78-.85,1.73-1.25,2.41-1.45-.7-.28-1.41-.59-2.14-.91-1.05-.46-2.06-.94-3.02-1.41-17.07-10.81-17.01,13.35-17.01,13.35-1.48,9.41-6.36,7.82-9.08,6.95-40.47-12.89-60.09,11.34-68.3,27.32l-.52,1.03c-3.22,6.51-4.48,11.41-4.48,11.41,9.15-13.17,18.8-15.41,26.52-16.81,31.73-5.78,39.23,19.12,39.23,19.12-9.21-.16-25.02.89-41.66,9.18-3.55,1.77-11.75,6.17-20.36,14.08-9.42,8.66-14.38,17.47-14.19,17.22,4.19-5.54,11.5-13.72,22.84-20.05,8.76-4.89,16.34-6.71,21.1-7.76,22.39-4.92,30.68,1.43,51.03-5.12,10.05-3.24,13.9-7.2,15.98-9.93,4.73-6.21,5.36-13.44,5.58-16.36.43-5.7-.63-10.21-1.86-15.43Z"/>' +
+      "</svg>";
+
+    document.querySelectorAll(".bb-ledger__col").forEach(function (col, idx) {
+      if (!col.querySelector(".bb-ledger__watermark")) {
+        var wm = document.createElement("span");
+        wm.className = "bb-ledger__watermark";
+        wm.setAttribute("aria-hidden", "true");
+        wm.innerHTML = idx % 2 === 0 ? PUZZLE_SVG : WING_SVG;
+        col.appendChild(wm);
+      }
+    });
+
+    if (supportsHover) {
+      var tiltTargets = document.querySelectorAll(
+        ".bb-collage__main, .bb-collage__sub, .bb-ledger__col, .bb-craft-item__media"
+      );
+      tiltTargets.forEach(function (card) {
+        var maxDeg = card.classList.contains("bb-ledger__col") ? 2.6 : 4.2;
+        var cardRaf = 0;
+        card.addEventListener("pointermove", function (ev) {
+          if (!isSensoryMotionAllowed() || ev.pointerType === "touch") return;
+          var rect = card.getBoundingClientRect();
+          var x = ev.clientX - rect.left;
+          var y = ev.clientY - rect.top;
+          if (cardRaf) window.cancelAnimationFrame(cardRaf);
+          cardRaf = window.requestAnimationFrame(function () {
+            var nx = Math.max(-1, Math.min(1, (x / Math.max(1, rect.width) - 0.5) * 2));
+            var ny = Math.max(-1, Math.min(1, (y / Math.max(1, rect.height) - 0.5) * 2));
+            card.classList.add("is-tilting");
+            card.style.setProperty("--mx", x.toFixed(0) + "px");
+            card.style.setProperty("--my", y.toFixed(0) + "px");
+            card.style.setProperty("--rx", (-ny * maxDeg).toFixed(2) + "deg");
+            card.style.setProperty("--ry", (nx * maxDeg).toFixed(2) + "deg");
+          });
+        }, { passive: true });
+
+        card.addEventListener("pointerleave", function () {
+          if (cardRaf) window.cancelAnimationFrame(cardRaf);
+          card.classList.remove("is-tilting");
+          card.style.setProperty("--rx", "0deg");
+          card.style.setProperty("--ry", "0deg");
+        });
+      });
+    }
+
+    // Helper: draw authentic rounded interlocking jigsaw edge from (x1,y1) to (x2,y2) with tab in {-1, 0, +1}
+    function traceJigsawEdge(ctx, x1, y1, x2, y2, tab) {
+      if (!tab) {
+        ctx.lineTo(x2, y2);
+        return;
+      }
+      var dx = x2 - x1;
+      var dy = y2 - y1;
+      // Outward unit normal scaled by edge length and tab sign
+      var nx = dy * tab;
+      var ny = -dx * tab;
+      var p = function (t, n) {
+        return [x1 + dx * t + nx * n, y1 + dy * t + ny * n];
+      };
+      var p1 = p(0.35, 0);
+      var c1a = p(0.41, -0.03);
+      var c1b = p(0.33, 0.22);
+      var mid = p(0.5, 0.24);
+      var c2a = p(0.67, 0.22);
+      var c2b = p(0.59, -0.03);
+      var p2 = p(0.65, 0);
+      ctx.lineTo(p1[0], p1[1]);
+      ctx.bezierCurveTo(c1a[0], c1a[1], c1b[0], c1b[1], mid[0], mid[1]);
+      ctx.bezierCurveTo(c2a[0], c2a[1], c2b[0], c2b[1], p2[0], p2[1]);
+      ctx.lineTo(x2, y2);
+    }
+
+    function drawPuzzlePiece(ctx, cx, cy, halfSize, rot, tabs, strokeStyle, fillStyle, lineW) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(rot);
+      var s = halfSize;
+      ctx.beginPath();
+      ctx.moveTo(-s, -s);
+      traceJigsawEdge(ctx, -s, -s, s, -s, tabs[0]);
+      traceJigsawEdge(ctx, s, -s, s, s, tabs[1]);
+      traceJigsawEdge(ctx, s, s, -s, s, tabs[2]);
+      traceJigsawEdge(ctx, -s, s, -s, -s, tabs[3]);
+      ctx.closePath();
+      if (fillStyle) {
+        ctx.fillStyle = fillStyle;
+        ctx.fill();
+      }
+      ctx.strokeStyle = strokeStyle;
+      ctx.lineWidth = lineW || 1.35;
+      ctx.lineJoin = "round";
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    var birdPath2D = typeof Path2D === "function"
+      ? new Path2D("M162.6,112.34c-.33-1.41-2.91-12.1-3.41-19.08-.09-1.24-.21-3.66,1.35-5.35.78-.85,1.73-1.25,2.41-1.45-.7-.28-1.41-.59-2.14-.91-1.05-.46-2.06-.94-3.02-1.41-17.07-10.81-17.01,13.35-17.01,13.35-1.48,9.41-6.36,7.82-9.08,6.95-40.47-12.89-60.09,11.34-68.3,27.32l-.52,1.03c-3.22,6.51-4.48,11.41-4.48,11.41,9.15-13.17,18.8-15.41,26.52-16.81,31.73-5.78,39.23,19.12,39.23,19.12-9.21-.16-25.02.89-41.66,9.18-3.55,1.77-11.75,6.17-20.36,14.08-9.42,8.66-14.38,17.47-14.19,17.22,4.19-5.54,11.5-13.72,22.84-20.05,8.76-4.89,16.34-6.71,21.1-7.76,22.39-4.92,30.68,1.43,51.03-5.12,10.05-3.24,13.9-7.2,15.98-9.93,4.73-6.21,5.36-13.44,5.58-16.36.43-5.7-.63-10.21-1.86-15.43Z")
+      : null;
+
+    function mountPuzzleWingStage(hostEl, canvasClass, paletteMode) {
+      if (!hostEl) return null;
+      var canvas = document.createElement("canvas");
+      canvas.className = canvasClass;
+      canvas.setAttribute("aria-hidden", "true");
+      hostEl.insertBefore(canvas, hostEl.firstChild);
+      var ctx = canvas.getContext("2d");
+      if (!ctx) return null;
+
+      var width = 1;
+      var height = 1;
+      var dpr = 1;
+      var inView = true;
+      var running = false;
+      var rafId = 0;
+      var pointer = { x: -9999, y: -9999, active: false };
+      var ripples = [];
+      var pieces = [];
+      var isDark = paletteMode === "dark";
+
+      // Anchors biased around open stage & collage periphery so editorial copy stays razor-sharp
+      var LAYOUT = isDark
+        ? [
+            { rx: 0.14, ry: 0.22, s: 26, hue: "white", tabs: [1, 1, 0, -1], depth: 0.7 },
+            { rx: 0.34, ry: 0.16, s: 22, hue: "coral", tabs: [0, 1, -1, 1], depth: 0.5 },
+            { rx: 0.62, ry: 0.24, s: 30, hue: "white", tabs: [1, -1, 1, 0], depth: 1.0 },
+            { rx: 0.82, ry: 0.30, s: 34, hue: "coral", tabs: [-1, 1, 1, -1], depth: 1.2 },
+            { rx: 0.91, ry: 0.68, s: 28, hue: "white", tabs: [1, 0, -1, 1], depth: 0.9 },
+            { rx: 0.73, ry: 0.78, s: 24, hue: "teal", tabs: [-1, 1, 0, 1], depth: 0.6 },
+            { rx: 0.46, ry: 0.82, s: 22, hue: "white", tabs: [1, -1, 1, -1], depth: 0.5 }
+          ]
+        : [
+            { rx: 0.47, ry: 0.14, s: 28, hue: "cobalt", tabs: [1, 1, -1, 0], depth: 0.9 },
+            { rx: 0.54, ry: 0.34, s: 24, hue: "coral", tabs: [-1, 1, 1, -1], depth: 1.15 },
+            { rx: 0.49, ry: 0.58, s: 26, hue: "teal", tabs: [1, -1, 1, 1], depth: 0.85 },
+            { rx: 0.55, ry: 0.82, s: 23, hue: "cobalt", tabs: [0, 1, -1, 1], depth: 0.7 },
+            { rx: 0.93, ry: 0.13, s: 32, hue: "coral", tabs: [1, 0, 1, -1], depth: 1.2 },
+            { rx: 0.86, ry: 0.09, s: 22, hue: "cobalt", tabs: [0, -1, 1, 1], depth: 0.65 },
+            { rx: 0.96, ry: 0.52, s: 27, hue: "teal", tabs: [1, 1, -1, -1], depth: 1.0 },
+            { rx: 0.92, ry: 0.88, s: 30, hue: "cobalt", tabs: [-1, 0, 1, 1], depth: 0.95 },
+            { rx: 0.70, ry: 0.10, s: 24, hue: "teal", tabs: [1, 1, 0, -1], depth: 0.6 },
+            { rx: 0.04, ry: 0.86, s: 26, hue: "coral", tabs: [-1, 1, 1, 0], depth: 0.8 },
+            { rx: 0.36, ry: 0.90, s: 21, hue: "cobalt", tabs: [1, -1, 0, 1], depth: 0.55 }
+          ];
+
+      function buildStage() {
+        pieces = LAYOUT.map(function (cfg, i) {
+          return {
+            ax: width * cfg.rx,
+            ay: height * cfg.ry,
+            x: width * cfg.rx,
+            y: height * cfg.ry,
+            s: cfg.s,
+            hue: cfg.hue,
+            tabs: cfg.tabs,
+            depth: cfg.depth,
+            baseRot: ((i % 5) - 2) * 0.22,
+            rot: ((i % 5) - 2) * 0.22,
+            phase: i * 1.17
+          };
+        });
+      }
+
+      function resize() {
+        var rect = hostEl.getBoundingClientRect();
+        width = Math.max(1, Math.floor(rect.width));
+        height = Math.max(1, Math.floor(rect.height));
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        buildStage();
+      }
+
+      function colorSet(hue, boost) {
+        var b = boost || 0;
+        if (isDark) {
+          if (hue === "coral") {
+            return {
+              stroke: "rgba(255, 138, 101, " + (0.28 + b * 0.35).toFixed(3) + ")",
+              fill: "rgba(255, 138, 101, " + (0.05 + b * 0.08).toFixed(3) + ")"
+            };
+          }
+          if (hue === "teal") {
+            return {
+              stroke: "rgba(158, 192, 255, " + (0.25 + b * 0.3).toFixed(3) + ")",
+              fill: "rgba(158, 192, 255, " + (0.045 + b * 0.07).toFixed(3) + ")"
+            };
+          }
+          return {
+            stroke: "rgba(255, 255, 255, " + (0.18 + b * 0.32).toFixed(3) + ")",
+            fill: "rgba(255, 255, 255, " + (0.03 + b * 0.06).toFixed(3) + ")"
+          };
+        }
+        if (hue === "coral") {
+          return {
+            stroke: "rgba(218, 65, 23, " + (0.20 + b * 0.34).toFixed(3) + ")",
+            fill: "rgba(218, 65, 23, " + (0.038 + b * 0.07).toFixed(3) + ")"
+          };
+        }
+        if (hue === "teal") {
+          return {
+            stroke: "rgba(56, 136, 156, " + (0.20 + b * 0.30).toFixed(3) + ")",
+            fill: "rgba(56, 136, 156, " + (0.036 + b * 0.065).toFixed(3) + ")"
+          };
+        }
+        return {
+          stroke: "rgba(32, 44, 156, " + (0.18 + b * 0.34).toFixed(3) + ")",
+          fill: "rgba(32, 44, 156, " + (0.034 + b * 0.065).toFixed(3) + ")"
+        };
+      }
+
+      function render(ts) {
+        if (!running) return;
+        ctx.clearRect(0, 0, width, height);
+
+        var parX = pointer.active ? (pointer.x / width - 0.5) * -22 : Math.sin(ts * 0.00045) * 8;
+        var parY = pointer.active ? (pointer.y / height - 0.5) * -16 : Math.cos(ts * 0.00038) * 6;
+
+        // 1. Soaring Bluebird Wing silhouette & flowing feather streamlines
+        var wingCx = isDark ? width * 0.84 : width * 0.51;
+        var wingCy = isDark ? height * 0.44 : height * 0.47;
+        var wingFlap = Math.sin(ts * 0.0011) * 0.045;
+        var wingScale = Math.max(1.3, Math.min(2.6, Math.min(width, height) / 215));
+
+        if (birdPath2D) {
+          for (var layer = 0; layer < 2; layer++) {
+            ctx.save();
+            ctx.translate(
+              wingCx + parX * (0.55 + layer * 0.35),
+              wingCy + parY * (0.55 + layer * 0.35)
+            );
+            ctx.rotate(wingFlap * (layer === 0 ? 1 : -0.7) - 0.06);
+            var sc = wingScale * (layer === 0 ? 1.18 : 0.92);
+            ctx.scale(sc, sc);
+            ctx.translate(-112, -125);
+            if (layer === 0) {
+              ctx.fillStyle = isDark ? "rgba(158, 192, 255, 0.06)" : "rgba(32, 44, 156, 0.036)";
+              ctx.fill(birdPath2D);
+            }
+            ctx.strokeStyle = isDark
+              ? (layer === 0 ? "rgba(255, 255, 255, 0.14)" : "rgba(255, 138, 101, 0.18)")
+              : (layer === 0 ? "rgba(32, 44, 156, 0.11)" : "rgba(218, 65, 23, 0.11)");
+            ctx.lineWidth = 1.1 / sc;
+            ctx.stroke(birdPath2D);
+            ctx.restore();
+          }
+        }
+
+        // Flowing feather-arc ribbons across stage
+        for (var f = 0; f < 3; f++) {
+          var lift = Math.sin(ts * 0.0008 + f * 0.9) * 14;
+          ctx.beginPath();
+          ctx.moveTo(width * 0.34 + parX * 0.3, height * (0.76 - f * 0.11) + parY * 0.3);
+          ctx.bezierCurveTo(
+            width * 0.48,
+            height * (0.36 - f * 0.06) + lift,
+            width * 0.68,
+            height * (0.58 - f * 0.08) - lift,
+            width * 0.96 + parX * 0.5,
+            height * (0.18 + f * 0.10) + parY * 0.5
+          );
+          ctx.strokeStyle = isDark
+            ? "rgba(255, 255, 255, " + (0.07 - f * 0.015).toFixed(3) + ")"
+            : "rgba(32, 44, 156, " + (0.065 - f * 0.014).toFixed(3) + ")";
+          ctx.lineWidth = 1.1;
+          ctx.stroke();
+        }
+
+        // 2. Update puzzle piece positions (gentle float + magnetic snap/alignment toward cursor)
+        var magnetR = 230;
+        var magnetRSq = magnetR * magnetR;
+        for (var i = 0; i < pieces.length; i++) {
+          var pc = pieces[i];
+          var floatX = Math.sin(ts * 0.0007 + pc.phase) * 7 * pc.depth;
+          var floatY = Math.cos(ts * 0.0006 + pc.phase * 1.3) * 6 * pc.depth;
+          var tx = pc.ax + floatX + parX * 0.55 * pc.depth;
+          var ty = pc.ay + floatY + parY * 0.55 * pc.depth;
+          var targetRot = pc.baseRot + Math.sin(ts * 0.0005 + pc.phase) * 0.07;
+          var boost = 0;
+
+          if (pointer.active) {
+            var dx = pointer.x - tx;
+            var dy = pointer.y - ty;
+            var d2 = dx * dx + dy * dy;
+            if (d2 < magnetRSq) {
+              var pull = 1 - Math.sqrt(d2) / magnetR;
+              // Gently attract & align rotation to 0 (interlocking snap feel!)
+              tx += dx * pull * 0.16;
+              ty += dy * pull * 0.16;
+              targetRot = targetRot * (1 - pull * 0.85);
+              boost = pull;
+            }
+          }
+
+          pc.x += (tx - pc.x) * 0.12;
+          pc.y += (ty - pc.y) * 0.12;
+          pc.rot += (targetRot - pc.rot) * 0.12;
+          pc.boost = boost;
+        }
+
+        // 3. Constellation threads connecting neighboring puzzle pieces & active cursor
+        var linkDist = Math.min(340, Math.max(210, width * 0.25));
+        var linkDistSq = linkDist * linkDist;
+        for (var a = 0; a < pieces.length; a++) {
+          for (var bIdx = a + 1; bIdx < pieces.length; bIdx++) {
+            var pa = pieces[a];
+            var pb = pieces[bIdx];
+            var ldx = pb.x - pa.x;
+            var ldy = pb.y - pa.y;
+            var ld2 = ldx * ldx + ldy * ldy;
+            if (ld2 < linkDistSq) {
+              var closeness = 1 - Math.sqrt(ld2) / linkDist;
+              var lineAlpha = closeness * (0.11 + (pa.boost + pb.boost) * 0.14);
+              ctx.strokeStyle = isDark
+                ? "rgba(255, 255, 255, " + lineAlpha.toFixed(3) + ")"
+                : "rgba(32, 44, 156, " + lineAlpha.toFixed(3) + ")";
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.moveTo(pa.x, pa.y);
+              ctx.lineTo(pb.x, pb.y);
+              ctx.stroke();
+
+              // Travelling pulse node along the thread (like infolabs.ru knowledge graph!)
+              var travelT = ((ts * 0.00022 + a * 0.31 + bIdx * 0.17) % 1);
+              var nx = pa.x + ldx * travelT;
+              var ny = pa.y + ldy * travelT;
+              ctx.fillStyle = isDark
+                ? "rgba(255, 138, 101, " + (closeness * 0.55).toFixed(3) + ")"
+                : ((a + bIdx) % 2 === 0
+                    ? "rgba(218, 65, 23, " + (closeness * 0.42).toFixed(3) + ")"
+                    : "rgba(32, 44, 156, " + (closeness * 0.38).toFixed(3) + ")");
+              ctx.beginPath();
+              ctx.arc(nx, ny, 2.2, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+
+        if (pointer.active) {
+          for (var pIdx = 0; pIdx < pieces.length; pIdx++) {
+            var pNode = pieces[pIdx];
+            if (pNode.boost > 0.04) {
+              ctx.strokeStyle = isDark
+                ? "rgba(255, 138, 101, " + (pNode.boost * 0.30).toFixed(3) + ")"
+                : "rgba(218, 65, 23, " + (pNode.boost * 0.24).toFixed(3) + ")";
+              ctx.setLineDash([4, 5]);
+              ctx.lineWidth = 1.1;
+              ctx.beginPath();
+              ctx.moveTo(pNode.x, pNode.y);
+              ctx.lineTo(pointer.x, pointer.y);
+              ctx.stroke();
+              ctx.setLineDash([]);
+            }
+          }
+        }
+
+        // 4. Click wing-pulse ripples
+        for (var rIdx = ripples.length - 1; rIdx >= 0; rIdx--) {
+          var rp = ripples[rIdx];
+          rp.r += 3.4;
+          rp.alpha *= 0.962;
+          if (rp.alpha < 0.015) {
+            ripples.splice(rIdx, 1);
+            continue;
+          }
+          ctx.strokeStyle = isDark
+            ? "rgba(255, 255, 255, " + rp.alpha.toFixed(3) + ")"
+            : "rgba(218, 65, 23, " + rp.alpha.toFixed(3) + ")";
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // 5. Render interlocking Bezier puzzle pieces
+        for (var k = 0; k < pieces.length; k++) {
+          var tile = pieces[k];
+          var cs = colorSet(tile.hue, tile.boost);
+          drawPuzzlePiece(
+            ctx,
+            tile.x,
+            tile.y,
+            tile.s * (1 + tile.boost * 0.08),
+            tile.rot,
+            tile.tabs,
+            cs.stroke,
+            cs.fill,
+            1.35 + tile.boost * 0.65
+          );
+        }
+
+        rafId = window.requestAnimationFrame(render);
+      }
+
+      function syncRunState() {
+        var shouldRun = inView && !document.hidden && isSensoryMotionAllowed();
+        if (shouldRun && !running) {
+          running = true;
+          rafId = window.requestAnimationFrame(render);
+        } else if (!shouldRun && running) {
+          running = false;
+          window.cancelAnimationFrame(rafId);
+          ctx.clearRect(0, 0, width, height);
+        }
+      }
+
+      resize();
+      window.addEventListener("resize", resize, { passive: true });
+
+      hostEl.addEventListener("pointermove", function (ev) {
+        var rect = hostEl.getBoundingClientRect();
+        pointer.x = ev.clientX - rect.left;
+        pointer.y = ev.clientY - rect.top;
+        pointer.active = true;
+      }, { passive: true });
+
+      hostEl.addEventListener("pointerleave", function () {
+        pointer.active = false;
+      });
+
+      hostEl.addEventListener("click", function (ev) {
+        if (!isSensoryMotionAllowed()) return;
+        var rect = hostEl.getBoundingClientRect();
+        ripples.push({
+          x: ev.clientX - rect.left,
+          y: ev.clientY - rect.top,
+          r: 12,
+          alpha: 0.36
+        });
+      });
+
+      if ("IntersectionObserver" in window) {
+        var io = new IntersectionObserver(function (entries) {
+          inView = entries.some(function (e) { return e.isIntersecting; });
+          syncRunState();
+        }, { threshold: 0.02 });
+        io.observe(hostEl);
+      }
+
+      document.addEventListener("visibilitychange", syncRunState);
+      syncRunState();
+      return { syncRunState: syncRunState };
+    }
+
+    var stages = [
+      mountPuzzleWingStage(document.querySelector(".bb-hero"), "bb-hero__canvas", "light"),
+      mountPuzzleWingStage(document.querySelector(".bb-manifesto"), "bb-manifesto__canvas", "dark")
+    ].filter(Boolean);
+
+    if (stages.length && "MutationObserver" in window) {
+      var mo = new MutationObserver(function () {
+        stages.forEach(function (st) { st.syncRunState(); });
+      });
+      mo.observe(root, {
+        attributes: true,
+        attributeFilter: ["data-bb-calm", "data-bb-theme"]
+      });
+    }
   }
 
   if (document.readyState === "loading") {

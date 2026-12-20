@@ -1,1 +1,33 @@
 {% extends "admin/edw_publisher/base_site.html" %}
+{% load static %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <style>
+    :root {
+      --header-bg: #18215E;
+      --header-color: #F6F7FB;
+      --header-branding-color: #FFFFFF;
+      --header-link-color: #DCE5FF;
+      --primary: #202C9C;
+      --secondary: #18215E;
+      --accent: #FF8A65;
+    }
+
+    #header {
+      background: linear-gradient(90deg, #151D54 0%, #1F2B7B 100%) !important;
+      border-bottom: 2px solid #DA4117;
+      padding-top: 11px;
+      padding-bottom: 11px;
+    }
+
+    #site-name img {
+      height: 29px !important;
+      width: auto !important;
+    }
+
+    div.breadcrumbs {
+      background: #1E286B;
+    }
+  </style>
+{% endblock %}
