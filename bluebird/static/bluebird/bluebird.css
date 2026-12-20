@@ -2914,10 +2914,47 @@ html[data-bb-theme="bw"] .bb-footer__heading {
   border-top: 1px solid rgba(255, 255, 255, 0.1);
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
   font-size: 0.85rem;
   color: rgba(243, 240, 235, 0.65);
+}
+
+html[data-bb-theme="bw"] .bb-footer__bottom {
+  color: #000000;
+  border-top-color: #000000;
+}
+
+.bb-footer__credit {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.bb-infolabs-link {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
+}
+
+.bb-infolabs-logo {
+  height: 0.94em;
+  width: auto;
+  display: block;
+  opacity: 0.92;
+  transform: translateY(-0.5px);
+  transition: opacity 0.18s ease, filter 0.18s ease;
+}
+
+.bb-infolabs-link:hover .bb-infolabs-logo {
+  opacity: 1;
+}
+
+html[data-bb-theme="bw"] .bb-infolabs-logo {
+  filter: invert(1);
+  opacity: 1;
 }
 
 /* ==========================================================================

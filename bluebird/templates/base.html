@@ -21,7 +21,7 @@
   })();
 </script>
 <link rel="stylesheet" href="{% static 'lib/font-awesome/css/font-awesome.min.css' %}">
-<link rel="stylesheet" href="{% static 'bluebird/bluebird.css' %}?v=10">
+<link rel="stylesheet" href="{% static 'bluebird/bluebird.css' %}?v=11">
 {% endblock %}
 
 {% block header %}
@@ -176,8 +176,16 @@
 
     <div class="bb-footer__bottom">
       <span>© 2015–{% now "Y" %} {{ ngo_org_short }}</span>
-      <span>Открытая платформа <a href="https://github.com/infolabs/edw-publisher" target="_blank"
-          rel="noopener">edw-publisher</a> · <a href="/feeds/main.xml">RSS</a></span>
+      <span class="bb-footer__credit">
+        <span>Открытая платформа</span>
+        <a class="bb-infolabs-link" href="https://infolabs.ru/" target="_blank" rel="noopener"
+          aria-label="Инфолабс (infolabs.ru)" title="Инфолабс — разработчик платформы">
+          <img class="bb-infolabs-logo" src="{% static 'bluebird/brand/infolabs-logo-white.svg' %}" alt="INFOLABS">
+        </a>
+        <a href="https://github.com/infolabs/edw-publisher" target="_blank" rel="noopener">edw-publisher</a>
+        <span aria-hidden="true">·</span>
+        <a href="/feeds/main.xml">RSS</a>
+      </span>
     </div>
   </div>
 </footer>
