@@ -2883,10 +2883,17 @@ html[data-bb-theme] .ex-data-mart-container .dm-date-year-chip:not(.is-active) {
 }
 
 .ex-data-mart-container .entities.ex-tiles>.ex-catalog-item {
+  position: relative;
   width: 100% !important;
   margin: 0 !important;
   display: flex;
   flex-direction: column;
+}
+
+.ex-data-mart-container .entities.ex-tiles>.ex-catalog-item:hover,
+.ex-data-mart-container .entities.ex-tiles>.ex-catalog-item:focus-within,
+.ex-data-mart-container .entities.ex-tiles>.ex-catalog-item.ex-state-description {
+  z-index: 16 !important;
 }
 
 .ex-data-mart-container .entities.ex-tiles .ex-catalog-item-block,
@@ -2945,23 +2952,28 @@ html[data-bb-theme] .ex-data-mart-container .dm-date-year-chip:not(.is-active) {
   transform: scale(1.045) !important;
 }
 
-/* Slide-up subtle tag chip bar inside photo stage */
+/* Slide-down subtle tag chip bar at top of photo stage (leaves bottom clear for upward-rising title plate) */
 .ex-data-mart-container .entities.ex-tiles .ex-description-wrapper {
   position: absolute !important;
   left: 12px !important;
   right: 12px !important;
-  bottom: 12px !important;
-  top: auto !important;
+  top: 12px !important;
+  bottom: auto !important;
   z-index: 6 !important;
   opacity: 0;
-  transform: translateY(8px);
+  transform: translateY(-6px);
   pointer-events: none;
   transition: opacity 0.22s ease, transform 0.22s ease;
 }
 
-.ex-data-mart-container .entities.ex-tiles .ex-catalog-item:hover .ex-description-wrapper {
+.ex-data-mart-container .entities.ex-tiles .ex-catalog-item:hover .ex-description-wrapper,
+.ex-data-mart-container .entities.ex-tiles .ex-catalog-item.ex-state-description .ex-description-wrapper {
   opacity: 1;
   transform: translateY(0);
+}
+
+.ex-data-mart-container .entities.ex-tiles .ex-gradient {
+  display: none !important;
 }
 
 .ex-data-mart-container .entities.ex-tiles .ex-baloon {
@@ -2996,7 +3008,86 @@ html[data-bb-theme] .ex-data-mart-container .dm-date-year-chip:not(.is-active) {
   color: #FFFFFF !important;
 }
 
-.ex-data-mart-container .entities.ex-tiles .ex-wrap-title {
+/* Fixed-height title slot + upward-rising card plate on hover (zero vertical shift of lower rows) */
+.ex-data-mart-container .entities.ex-tiles .ex-wrap-action:not(.ex-wrap-action--person) .ex-wrap-title {
+  position: relative !important;
+  height: 4.18em !important;
+  min-height: 4.18em !important;
+  max-height: 4.18em !important;
+  font-size: 1.08rem !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  text-align: left !important;
+  overflow: visible !important;
+}
+
+.ex-data-mart-container .entities.ex-tiles .ex-wrap-action:not(.ex-wrap-action--person) .ex-wrap-title .ex-title {
+  position: absolute !important;
+  left: -10px !important;
+  right: -10px !important;
+  bottom: 0 !important;
+  top: auto !important;
+  z-index: 10 !important;
+  margin: 0 !important;
+  padding: 0.42em 0.72em 0.44em !important;
+  min-height: 3.66em !important;
+  max-height: 3.66em !important;
+  overflow: hidden !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+  font-size: 1.08rem !important;
+  font-weight: 700 !important;
+  line-height: 1.32 !important;
+  transition: max-height 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+              background-color 0.18s ease,
+              border-color 0.18s ease,
+              box-shadow 0.2s ease !important;
+}
+
+.ex-data-mart-container .entities.ex-tiles .ex-wrap-action:not(.ex-wrap-action--person) .ex-wrap-title .ex-title a {
+  color: var(--bb-ink) !important;
+  text-decoration: none !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+}
+
+.ex-data-mart-container .entities.ex-tiles .ex-catalog-item:hover .ex-wrap-action:not(.ex-wrap-action--person) .ex-wrap-title .ex-title,
+.ex-data-mart-container .entities.ex-tiles .ex-catalog-item:focus-within .ex-wrap-action:not(.ex-wrap-action--person) .ex-wrap-title .ex-title,
+.ex-data-mart-container .entities.ex-tiles .ex-catalog-item.ex-state-description .ex-wrap-action:not(.ex-wrap-action--person) .ex-wrap-title .ex-title {
+  max-height: 15em !important;
+  background: var(--bb-card) !important;
+  border-color: var(--bb-border) !important;
+  box-shadow: 0 -10px 28px rgba(17, 17, 17, 0.13), 0 8px 20px rgba(17, 17, 17, 0.07) !important;
+}
+
+.ex-data-mart-container .entities.ex-tiles .ex-catalog-item:hover .ex-wrap-action:not(.ex-wrap-action--person) .ex-wrap-title .ex-title a,
+.ex-data-mart-container .entities.ex-tiles .ex-catalog-item:focus-within .ex-wrap-action:not(.ex-wrap-action--person) .ex-wrap-title .ex-title a,
+.ex-data-mart-container .entities.ex-tiles .ex-catalog-item.ex-state-description .ex-wrap-action:not(.ex-wrap-action--person) .ex-wrap-title .ex-title a {
+  display: block !important;
+  -webkit-line-clamp: unset !important;
+  overflow: visible !important;
+  color: var(--bb-accent) !important;
+  text-decoration: none !important;
+}
+
+html[data-bb-theme] .ex-data-mart-container .entities.ex-tiles .ex-catalog-item:hover .ex-wrap-action:not(.ex-wrap-action--person) .ex-wrap-title .ex-title,
+html[data-bb-theme] .ex-data-mart-container .entities.ex-tiles .ex-catalog-item:focus-within .ex-wrap-action:not(.ex-wrap-action--person) .ex-wrap-title .ex-title,
+html[data-bb-theme] .ex-data-mart-container .entities.ex-tiles .ex-catalog-item.ex-state-description .ex-wrap-action:not(.ex-wrap-action--person) .ex-wrap-title .ex-title {
+  border-width: 2px !important;
+  box-shadow: none !important;
+}
+
+html[data-bb-calm="1"] .ex-data-mart-container .entities.ex-tiles .ex-wrap-action:not(.ex-wrap-action--person) .ex-wrap-title .ex-title {
+  transition: none !important;
+}
+
+/* Person tiles (/o-nas/komanda/, /proekty/spasibo/) keep static multi-field stack without max-height jump */
+.ex-data-mart-container .entities.ex-tiles .ex-wrap-action--person .ex-wrap-title {
   position: static !important;
   height: auto !important;
   margin: 0 !important;
@@ -3005,8 +3096,10 @@ html[data-bb-theme] .ex-data-mart-container .dm-date-year-chip:not(.is-active) {
   text-align: left !important;
 }
 
-.ex-data-mart-container .entities.ex-tiles .ex-wrap-title .ex-title {
+.ex-data-mart-container .entities.ex-tiles .ex-wrap-action--person .ex-wrap-title .ex-title {
   position: static !important;
+  min-height: 0 !important;
+  max-height: none !important;
   margin: 0 !important;
   padding: 0 !important;
   background: transparent !important;
@@ -3015,15 +3108,12 @@ html[data-bb-theme] .ex-data-mart-container .dm-date-year-chip:not(.is-active) {
   line-height: 1.28 !important;
 }
 
-.ex-data-mart-container .entities.ex-tiles .ex-wrap-title .ex-title a {
+.ex-data-mart-container .entities.ex-tiles .ex-wrap-action--person .ex-wrap-title .ex-title a {
   color: var(--bb-ink) !important;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  text-decoration: none !important;
 }
 
-.ex-data-mart-container .entities.ex-tiles .ex-catalog-item:hover .ex-wrap-title .ex-title a {
+.ex-data-mart-container .entities.ex-tiles .ex-catalog-item:hover .ex-wrap-action--person .ex-wrap-title .ex-title a {
   color: var(--bb-accent) !important;
 }
 
