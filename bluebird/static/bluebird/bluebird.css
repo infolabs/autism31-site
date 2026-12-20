@@ -3805,21 +3805,115 @@ html[data-bb-calm="1"] .ex-data-mart-container .ex-data-mart:not(.ex-catalog-gri
   overflow: hidden;
 }
 
+.ex-data-mart-container .entities.list-items .ex-person-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 0;
+}
+
+.ex-data-mart-container .entities.list-items .ex-person-position {
+  font-size: 0.92rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.ex-data-mart-container .entities.list-items .ex-person-exp-inline {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--bb-surface);
+  border: 1px solid var(--bb-border);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--bb-muted);
+}
+
+.ex-data-mart-container .entities.list-items .ex-person-bio {
+  margin: 7px 0 0 !important;
+  font-size: 0.91rem;
+  line-height: 1.5;
+}
+
+.ex-data-mart-container .entities.list-items .ex-person-tags,
+.ex-data-mart-container .entities.list-items .ex-tags,
+.ex-data-mart-container .entities.list-items .ex-ribbons {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  list-style: none !important;
+  padding: 0 !important;
+  margin: 10px 0 0 !important;
+}
+
+.ex-data-mart-container .entities.list-items .ex-person-tag,
+.ex-data-mart-container .entities.list-items .ex-tags>li,
+.ex-data-mart-container .entities.list-items .ex-ribbons .ex-ribbon {
+  display: inline-flex !important;
+  align-items: center;
+  list-style: none !important;
+  margin: 0 !important;
+  padding: 3px 11px !important;
+  border-radius: 999px;
+  background: var(--bb-primary-soft);
+  color: var(--bb-primary);
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.ex-data-mart-container .entities.list-items .ex-ribbons>li {
+  list-style: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.ex-data-mart-container .entities.list-items .ex-person-cta--list {
+  margin: 10px 0 0 !important;
+}
+
+.ex-data-mart-container .entities.list-items .ex-person-cta--list a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.83rem;
+  font-weight: 700;
+  color: var(--bb-accent) !important;
+  text-decoration: none !important;
+}
+
+.ex-data-mart-container .entities.list-items>.list-item:hover .ex-person-cta--list a {
+  text-decoration: underline !important;
+}
+
 .ex-data-mart-container .entities.list-items .ex-attrs {
   display: flex !important;
   flex-wrap: wrap !important;
   gap: 6px !important;
   list-style: none !important;
-  padding: 6px 0 0 !important;
-  margin: 0 !important;
+  padding: 0 !important;
+  margin: 10px 0 0 !important;
 }
 
 .ex-data-mart-container .entities.list-items .ex-attrs>li {
-  font-size: 0.8rem !important;
-  padding: 3px 10px !important;
+  display: inline-flex !important;
+  align-items: center;
+  list-style: none !important;
+  margin: 0 !important;
+  font-size: 0.77rem !important;
+  font-weight: 600;
+  line-height: 1.35;
+  padding: 3px 11px !important;
   border-radius: 999px;
-  background: var(--bb-surface);
-  color: var(--bb-muted);
+  background: var(--bb-primary-soft);
+  color: var(--bb-primary);
+}
+
+.ex-data-mart-container .entities.list-items .ex-attrs>li .ex-attr-key {
+  font-weight: 500;
+  opacity: 0.78;
 }
 
 html[data-bb-theme] .ex-data-mart-container .entities.list-items>.list-item:hover .wrap-list-item,
@@ -3829,7 +3923,12 @@ html[data-bb-theme] .ex-data-mart-container .entities.list-items>.list-item:focu
   box-shadow: none !important;
 }
 
-html[data-bb-theme] .ex-data-mart-container .entities.list-items .ex-pub-list-rubric {
+html[data-bb-theme] .ex-data-mart-container .entities.list-items .ex-pub-list-rubric,
+html[data-bb-theme] .ex-data-mart-container .entities.list-items .ex-person-tag,
+html[data-bb-theme] .ex-data-mart-container .entities.list-items .ex-tags>li,
+html[data-bb-theme] .ex-data-mart-container .entities.list-items .ex-ribbons .ex-ribbon,
+html[data-bb-theme] .ex-data-mart-container .entities.list-items .ex-attrs>li,
+html[data-bb-theme] .ex-data-mart-container .entities.list-items .ex-person-exp-inline {
   background: var(--bb-surface-alt);
   color: var(--bb-ink);
   border: 1px solid var(--bb-ink);
