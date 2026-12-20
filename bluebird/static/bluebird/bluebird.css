@@ -2872,14 +2872,37 @@ html[data-bb-theme] .ex-data-mart-container .dm-date-year-chip:not(.is-active) {
   color: var(--bb-muted);
 }
 
-/* antontut.ru-Inspired Editorial Unboxed Photo Tile Grid */
+/* antontut.ru-Inspired Editorial Unboxed Photo Tile Grid
+   - Full-width DataMart (no sidebar): 4 cols desktop -> 2 cols tablet -> 1 col mobile (8 items = 4x2 / 2x4 / 1x8)
+   - Sidebar DataMart (/proekty/, /news/) or .ex-catalog-grid-3-col (/proekty/spasibo/ 9 mothers = 3x3): 3 cols desktop -> 2 cols tablet -> 1 col mobile */
 .ex-data-mart-container .entities.ex-tiles {
   display: grid !important;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 32px 24px;
   list-style: none !important;
   padding: 0 !important;
   margin: 0 !important;
+}
+
+.ex-data-mart-container .ex-datamart__col--small.sidebar-filter:not(:empty) + .ex-datamart__col--big.main-col .entities.ex-tiles,
+.ex-data-mart-container .ex-data-mart.ex-catalog-grid-3-col .entities.ex-tiles {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 991.98px) {
+  .ex-data-mart-container .entities.ex-tiles,
+  .ex-data-mart-container .ex-datamart__col--small.sidebar-filter:not(:empty) + .ex-datamart__col--big.main-col .entities.ex-tiles,
+  .ex-data-mart-container .ex-data-mart.ex-catalog-grid-3-col .entities.ex-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 579.98px) {
+  .ex-data-mart-container .entities.ex-tiles,
+  .ex-data-mart-container .ex-datamart__col--small.sidebar-filter:not(:empty) + .ex-datamart__col--big.main-col .entities.ex-tiles,
+  .ex-data-mart-container .ex-data-mart.ex-catalog-grid-3-col .entities.ex-tiles {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .ex-data-mart-container .entities.ex-tiles>.ex-catalog-item {

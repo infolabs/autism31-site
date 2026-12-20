@@ -7,7 +7,7 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 from filer.models import File as FilerFile
 
-from bluebird.models import ContentBlock, LegacyRedirect, Page, Publication, SyndicationFeed
+from bluebird.models import ContentBlock, DataMart, LegacyRedirect, Page, Publication, SyndicationFeed
 from edw_publisher.knowledge.signals import suspend_knowledge_signals
 
 
@@ -368,6 +368,37 @@ class Command(BaseCommand):
                     },
                 )
                 updated_blocks += 1
+
+            # 5. Align DataMart page sizes with grid column counts (4-col no-sidebar -> 8; 3-col sidebar -> 12; 9 mothers -> 3x3)
+            dm_limits = {
+                "bluebird-own-highlights": 8,
+                "bluebird-news": 12,
+                "bluebird-projects": 12,
+            }
+            for dm_slug, target_lim in dm_limits.items():
+                DataMart.objects.filter(slug=dm_slug).exclude(limit=target_lim).update(limit=target_lim)
+
+            embed_targets: dict[str, dict[str, object]] = {
+                "/": {"limit": 8},
+                "/news/": {"limit": 12},
+                "/proekty/": {"limit": 12},
+                "/proekty/spasibo/": {"grid_class": "ex-catalog-grid-3-col"},
+            }
+            for pg_path, patch in embed_targets.items():
+                pg = page_by_path.get(pg_path)
+                if pg is None:
+                    continue
+                for emb in ContentBlock.objects.filter(entity_id=pg.pk, block_type="datamart_embed"):
+                    d_emb = dict(emb.data or {})
+                    changed = False
+                    for k_p, v_p in patch.items():
+                        if d_emb.get(k_p) != v_p:
+                            d_emb[k_p] = v_p
+                            changed = True
+                    if changed:
+                        emb.data = d_emb
+                        emb.save(update_fields=["data"])
+                        updated_blocks += 1
 
         try:
             cache.clear()

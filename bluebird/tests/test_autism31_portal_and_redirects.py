@@ -483,6 +483,13 @@ def test_double_underscore_thumbnails_rss_feed_and_legacy_link_repairs(client):
     assert 'href="/roditelyam/marshruty-pomoshhi/"' in rod_html
     assert 'href="/roditelyam/gos-zanyatiya/"' in rod_html
 
+    # 5. Homepage DataMart uses limit=8 (2 full rows of 4 columns)
+    from bluebird.models import DataMart as BluebirdDataMart
+
+    dm_home = BluebirdDataMart.objects.get(slug="bluebird-own-highlights")
+    assert dm_home.limit == 8
+
+
 
 
 

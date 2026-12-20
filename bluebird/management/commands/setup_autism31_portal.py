@@ -485,7 +485,7 @@ class Command(BaseCommand):
                 "active": True,
                 "view_component": "tile",
                 "ordering": "-published_at",
-                "limit": 18,
+                "limit": 12,
             },
         )
         proj_terms = [terms["program-project"].pk]
@@ -538,7 +538,7 @@ class Command(BaseCommand):
                 "active": True,
                 "view_component": "tile",
                 "ordering": "-published_at",
-                "limit": 15,
+                "limit": 12,
             },
         )
         news_terms = [terms["own"].pk, terms["external-digest"].pk]
@@ -555,7 +555,7 @@ class Command(BaseCommand):
                 "view_component": "tile",
                 "ordering": "-published_at",
                 "view_class": "hide-sidebar",
-                "limit": 6,
+                "limit": 8,
             },
         )
         own_terms = [terms["own"].pk]
@@ -733,7 +733,7 @@ class Command(BaseCommand):
                     {
                         "data_mart_id": dms["own_highlights"].pk,
                         "title": "Последние события и отчёты «Синей птицы»",
-                        "limit": 6,
+                        "limit": 8,
                         "view": "tile",
                         "template_name": "data_mart_no_tree",
                         "show_tree": False,
@@ -772,7 +772,7 @@ class Command(BaseCommand):
                         {
                             "data_mart_id": dms["projects"].pk,
                             "title": "Программы, студии и социальные проекты",
-                            "limit": 18,
+                            "limit": 12,
                             "view": "tile",
                             "template_name": "data_mart",
                             "show_tree": True,
@@ -845,7 +845,7 @@ class Command(BaseCommand):
                         {
                             "data_mart_id": dms["news"].pk,
                             "title": "Новости центра и информационный архив",
-                            "limit": 15,
+                            "limit": 12,
                             "view": "tile",
                             "template_name": "data_mart",
                             "show_tree": True,
