@@ -414,6 +414,135 @@ class Command(BaseCommand):
                             rem_b.position = new_pos
                             rem_b.save(update_fields=["position"])
 
+            # 7. Rebuild /o-nas/kontakty/ replacing raw Elementor dump & huge stock clipart (pk=90, 91) with editorial layout
+            p_contacts = page_by_path.get("/o-nas/kontakty/")
+            if p_contacts is not None:
+                c_blocks = list(ContentBlock.objects.filter(entity_id=p_contacts.pk).order_by("position"))
+                needs_contacts_rebuild = (
+                    not c_blocks
+                    or any(b.block_type == "figure" for b in c_blocks)
+                    or any("elementor-" in str((b.data or {}).get("html") or "") for b in c_blocks)
+                )
+                if needs_contacts_rebuild:
+                    from edw_publisher.blocks import registry as block_registry
+                    from edw_publisher.seo.og import person_avatar_url
+                    from bluebird.models import FormDefinition
+
+                    olga_p = Person.objects.filter(
+                        slug="olga-dimchenko", section_path="/o-nas/komanda/", active=True
+                    ).first()
+                    elvira_p = Person.objects.filter(
+                        slug="elvira-markovich", section_path="/o-nas/komanda/", active=True
+                    ).first()
+                    olga_av = (person_avatar_url(olga_p, size=240) if olga_p else "") or "/static/bluebird/brand/default-card.svg"
+                    elvira_av = (person_avatar_url(elvira_p, size=240) if elvira_p else "") or "/static/bluebird/brand/default-card.svg"
+                    olga_ref = f' data-entity-ref="{olga_p.pk}"' if olga_p else ""
+                    elvira_ref = f' data-entity-ref="{elvira_p.pk}"' if elvira_p else ""
+                    olga_url = olga_p.get_detail_url() if olga_p else "/o-nas/komanda/"
+                    elvira_url = elvira_p.get_detail_url() if elvira_p else "/o-nas/komanda/"
+
+                    contacts_lead = (
+                        "Адрес семейного центра в Белгороде (пр-т Богдана Хмельницкого, 50), прямые телефоны "
+                        "консультанта семей и руководителя организации, электронная почта и схема проезда."
+                    )
+                    p_contacts.lead = contacts_lead
+                    p_contacts.meta_description = contacts_lead[:250]
+                    p_contacts.geo_summary = (
+                        "Семейный центр БРОО «Синяя птица» расположен в Белгороде по адресу проспект Богдана Хмельницкого, 50. "
+                        "Первичная консультация семей: Эльвира Маркович, +7 (4722) 37-17-85. "
+                        "Исполнительный директор: Ольга Николаевна Димченко, +7 (910) 224-75-74. Почта: autism-31@yandex.ru."
+                    )
+                    p_contacts.key_facts = [
+                        "Адрес центра: 308009, г. Белгород, пр-т Богдана Хмельницкого, 50 (455 кв. м, безбарьерная среда)",
+                        "Запись на бесплатную первичную консультацию: +7 (4722) 37-17-85 (Эльвира Маркович)",
+                        "Руководство, партнёрство и СМИ: +7 (910) 224-75-74 (Ольга Димченко), autism-31@yandex.ru",
+                    ]
+                    p_contacts.save(update_fields=["lead", "meta_description", "geo_summary", "key_facts"])
+
+                    contacts_html = (
+                        '<div class="bb-contacts-people">'
+                        '<article class="bb-contact-card">'
+                        '<div class="bb-contact-card__head">'
+                        f'<img class="bb-contact-card__avatar" src="{elvira_av}" alt="Эльвира Маркович" width="76" height="76" loading="eager">'
+                        "<div>"
+                        '<span class="bb-contact-card__badge">Первичная консультация семей</span>'
+                        f'<h2 class="bb-contact-card__name"><a href="{elvira_url}"{elvira_ref}>Эльвира Маркович</a></h2>'
+                        '<p class="bb-contact-card__role">Консультант семейного центра</p>'
+                        "</div></div>"
+                        '<a class="bb-contact-card__phone" href="tel:+74722371785">+7 (4722) 37-17-85</a>'
+                        '<p class="bb-contact-card__desc">'
+                        "Запись родителей на бесплатную первичную встречу, подбор коррекционных занятий "
+                        "(логопед, дефектолог, психолог, АФК), творческих мастерских и родительского клуба «Со-общение»."
+                        "</p>"
+                        '<div class="bb-contact-card__actions">'
+                        '<a class="bb-btn bb-btn--primary bb-btn--sm" href="/roditelyam/konsultaciya/">Записаться на консультацию →</a>'
+                        f'<a class="bb-btn bb-btn--outline bb-btn--sm" href="{elvira_url}"{elvira_ref}>Профиль специалиста</a>'
+                        "</div></article>"
+                        '<article class="bb-contact-card bb-contact-card--accent">'
+                        '<div class="bb-contact-card__head">'
+                        f'<img class="bb-contact-card__avatar" src="{olga_av}" alt="Ольга Димченко" width="76" height="76" loading="eager">'
+                        "<div>"
+                        '<span class="bb-contact-card__badge">Руководство, партнёрство и СМИ</span>'
+                        f'<h2 class="bb-contact-card__name"><a href="{olga_url}"{olga_ref}>Ольга Димченко</a></h2>'
+                        '<p class="bb-contact-card__role">Исполнительный директор БРОО «Синяя птица»</p>'
+                        "</div></div>"
+                        '<a class="bb-contact-card__phone" href="tel:+79102247574">+7 (910) 224-75-74</a>'
+                        '<p class="bb-contact-card__desc">'
+                        "Грантовые и благотворительные программы, корпоративное партнёрство, "
+                        "взаимодействие с профильными ведомствами и комментарии для средств массовой информации."
+                        "</p>"
+                        '<div class="bb-contact-card__actions">'
+                        '<a class="bb-btn bb-btn--outline bb-btn--sm" href="mailto:autism-31@yandex.ru">Написать на почту</a>'
+                        f'<a class="bb-btn bb-btn--outline bb-btn--sm" href="{olga_url}"{olga_ref}>Профиль руководителя</a>'
+                        "</div></article>"
+                        "</div>"
+                        '<div class="bb-contacts-venue">'
+                        '<div class="bb-venue-card">'
+                        "<h2>Семейный центр и реквизиты связи</h2>"
+                        '<table class="bb-req-table"><tbody>'
+                        "<tr><th>Адрес центра</th><td>308009, г. Белгород, проспект Богдана Хмельницкого, д. 50</td></tr>"
+                        '<tr><th>Электронная почта</th><td><a href="mailto:autism-31@yandex.ru">autism-31@yandex.ru</a></td></tr>'
+                        '<tr><th>Сообщество ВК</th><td><a href="https://vk.com/broobluebird" target="_blank">vk.com/broobluebird ↗</a></td></tr>'
+                        "<tr><th>Доступная среда</th><td>455 кв. м в центре города, безбарьерный вход для маломобильных посетителей</td></tr>"
+                        "<tr><th>Юр. сведения</th><td>БРОО «Синяя птица» · ОГРН 1153100000547 · ИНН 3123369763</td></tr>"
+                        "</tbody></table>"
+                        '<div class="bb-contact-card__actions" style="padding-top:18px;">'
+                        '<a class="bb-btn bb-btn--primary bb-btn--sm" href="https://yandex.ru/maps/?text=%D0%91%D0%B5%D0%BB%D0%B3%D0%BE%D1%80%D0%BE%D0%B4%2C+%D0%BF%D1%80%D0%BE%D1%81%D0%BF%D0%B5%D0%BA%D1%82+%D0%91%D0%BE%D0%B3%D0%B4%D0%B0%D0%BD%D0%B0+%D0%A5%D0%BC%D0%B5%D0%BB%D1%8C%D0%BD%D0%B8%D1%86%D0%BA%D0%BE%D0%B3%D0%BE%2C+50" target="_blank">Открыть в Яндекс Картах ↗</a>'
+                        '<a class="bb-btn bb-btn--outline bb-btn--sm" href="https://2gis.ru/belgorod/search/%D0%BF%D1%80%D0%BE%D1%81%D0%BF%D0%B5%D0%BA%D1%82%20%D0%91%D0%BE%D0%B3%D0%B4%D0%B0%D0%BD%D0%B0%20%D0%A5%D0%BC%D0%B5%D0%BB%D1%8C%D0%BD%D0%B8%D1%86%D0%BA%D0%BE%D0%B3%D0%BE%2C%2050" target="_blank">Маршрут в 2ГИС ↗</a>'
+                        '<a class="bb-btn bb-btn--outline bb-btn--sm" href="/otchety/rekvizity/">Банковские реквизиты →</a>'
+                        "</div></div>"
+                        '<div class="bb-venue-card">'
+                        "<h2>Как добраться и записаться</h2>"
+                        '<img class="bb-venue-photo" src="/static/bluebird/photos/hero-sensory.webp" alt="Занятия в семейном центре БРОО Синяя птица на пр-те Б. Хмельницкого, 50" loading="lazy">'
+                        '<ul class="bb-venue-notes">'
+                        "<li><strong>Общественный транспорт:</strong> остановка «Стадион» по проспекту Богдана Хмельницкого, вход с первого этажа.</li>"
+                        "<li><strong>Очные встречи по записи:</strong> позвоните консультанту или оставьте заявку онлайн — мы подберём спокойное и удобное время для вашей семьи.</li>"
+                        "<li><strong>Бесплатная помощь:</strong> первичная консультация и занятия в рамках программ центра проводятся для семей без оплаты.</li>"
+                        "</ul></div></div>"
+                    )
+
+                    ContentBlock.objects.filter(entity_id=p_contacts.pk).delete()
+                    ContentBlock.objects.create(
+                        entity=p_contacts,
+                        position=0,
+                        block_type="rich_text",
+                        data=block_registry.validate("rich_text", {"html": contacts_html}),
+                    )
+                    if FormDefinition.objects.filter(slug="consultation_intake", is_active=True).exists():
+                        ContentBlock.objects.create(
+                            entity=p_contacts,
+                            position=1,
+                            block_type="form_embed",
+                            data=block_registry.validate(
+                                "form_embed",
+                                {
+                                    "form_slug": "consultation_intake",
+                                    "title": "Записаться на бесплатную первичную консультацию",
+                                },
+                            ),
+                        )
+                    updated_blocks += 1
+
         try:
             cache.clear()
         except Exception:

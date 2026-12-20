@@ -514,6 +514,17 @@ def test_double_underscore_thumbnails_rss_feed_and_legacy_link_repairs(client):
     rem_types = list(ContentBlock.objects.filter(entity_id=mother.pk).order_by("position").values_list("block_type", flat=True))
     assert rem_types == ["rich_text"]
 
+    # 7. Contacts page /o-nas/kontakty/ renders structured editorial contact cards without stock clipart
+    r_cnt = client.get("/o-nas/kontakty/")
+    assert r_cnt.status_code == 200
+    cnt_html = r_cnt.content.decode("utf-8")
+    assert "bb-contacts-people" in cnt_html
+    assert "+7 (4722) 37-17-85" in cnt_html
+    assert "+7 (910) 224-75-74" in cnt_html
+    assert "elementor-icon-list" not in cnt_html
+    assert "perf-wp-theme" not in cnt_html
+
+
 
 
 
