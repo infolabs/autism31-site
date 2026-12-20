@@ -5721,6 +5721,7 @@ html[data-bb-theme] .blk-comparison-table tr.table-active td {
 .bb-reviews-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+  align-items: start;
   gap: 20px;
   margin: 18px 0 12px;
 }
@@ -5730,10 +5731,23 @@ html[data-bb-theme] .blk-comparison-table tr.table-active td {
   border: 1px solid var(--bb-border);
   border-radius: var(--bb-radius-lg);
   padding: 24px 26px;
+  min-height: 19.6rem;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 16px;
+  gap: 14px;
+  transition: border-color 0.18s ease, box-shadow 0.2s ease;
+}
+
+.bb-review-card.is-expanded {
+  border-color: rgba(32, 44, 156, 0.34);
+  box-shadow: 0 14px 32px rgba(17, 17, 17, 0.07);
+}
+
+html[data-bb-theme] .bb-review-card.is-expanded {
+  border-color: var(--bb-ink);
+  border-width: 2px;
+  box-shadow: none;
 }
 
 .bb-review-card--partner {
@@ -5746,6 +5760,64 @@ html[data-bb-theme] .blk-comparison-table tr.table-active td {
   font-size: 1.02rem;
   line-height: 1.6;
   color: var(--bb-ink);
+  max-height: 11.45em;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.bb-review-card[data-bb-clamp-ready="1"]:not(.is-expanded) .bb-review-card__quote {
+  max-height: none;
+  overflow: hidden;
+  padding-right: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 7;
+  -webkit-box-orient: vertical;
+}
+
+.bb-review-card.is-expanded .bb-review-card__quote {
+  max-height: none;
+  overflow: visible;
+  padding-right: 0;
+  display: block;
+  -webkit-line-clamp: unset;
+}
+
+.bb-review-card__toggle {
+  align-self: flex-start;
+  margin-top: -2px;
+  padding: 5px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--bb-border);
+  background: var(--bb-surface);
+  color: var(--bb-primary);
+  font: inherit;
+  font-size: 0.81rem;
+  font-weight: 700;
+  line-height: 1.25;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.bb-review-card__toggle:hover,
+.bb-review-card__toggle:focus-visible {
+  border-color: var(--bb-accent);
+  color: var(--bb-accent);
+  background: var(--bb-accent-soft);
+}
+
+html[data-bb-theme] .bb-review-card__toggle {
+  border-color: var(--bb-ink);
+  color: var(--bb-ink);
+  background: var(--bb-surface-alt);
+}
+
+@media (max-width: 679.98px) {
+  .bb-review-card {
+    min-height: 0;
+  }
 }
 
 .bb-review-card__foot {

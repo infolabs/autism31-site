@@ -256,6 +256,37 @@
       });
     });
 
+    /* 3b. Expandable Testimonial Cards (.bb-review-card on /o-nas/otzyvy/) */
+    function syncReviewCardClamps() {
+      document.querySelectorAll(".bb-review-card").forEach(function (card) {
+        var quote = card.querySelector(".bb-review-card__quote");
+        if (!quote) return;
+        card.setAttribute("data-bb-clamp-ready", "1");
+        var btn = card.querySelector(".bb-review-card__toggle");
+        var isExpanded = card.classList.contains("is-expanded");
+        var overflows = isExpanded || (quote.scrollHeight > quote.clientHeight + 3);
+        if (overflows && !btn) {
+          btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "bb-review-card__toggle";
+          btn.setAttribute("aria-expanded", "false");
+          btn.textContent = "Читать полностью ↓";
+          btn.addEventListener("click", function () {
+            var nowExpanded = card.classList.toggle("is-expanded");
+            btn.setAttribute("aria-expanded", nowExpanded ? "true" : "false");
+            btn.textContent = nowExpanded ? "Свернуть отзыв ↑" : "Читать полностью ↓";
+          });
+          var foot = card.querySelector(".bb-review-card__foot");
+          if (foot) card.insertBefore(btn, foot);
+          else card.appendChild(btn);
+        } else if (!overflows && btn && !isExpanded) {
+          btn.remove();
+        }
+      });
+    }
+    syncReviewCardClamps();
+    window.addEventListener("resize", syncReviewCardClamps);
+
     /* 4. /search/ view switcher (По релевантности / По разделам) */
     document.querySelectorAll("[data-kb-view-switch]").forEach(function (sw) {
       sw.addEventListener("click", function (ev) {
