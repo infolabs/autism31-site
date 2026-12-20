@@ -383,6 +383,7 @@ class Command(BaseCommand):
                 "/news/": {"limit": 12},
                 "/proekty/": {"limit": 12},
                 "/proekty/spasibo/": {"grid_class": "ex-catalog-grid-3-col"},
+                "/o-nas/komanda/": {"grid_class": "ex-catalog-grid-team"},
             }
             for pg_path, patch in embed_targets.items():
                 pg = page_by_path.get(pg_path)
