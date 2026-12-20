@@ -229,6 +229,16 @@
       "in_navigation": true
     },
     {
+      "path": "/otchety/minyust/",
+      "parent_path": "/otchety/",
+      "slug": "minyust",
+      "title": "Отчёты в Министерство юстиции Российской Федерации",
+      "menu_title": "Отчёты в Минюст России",
+      "lead": "Ежегодная обязательная отчётность БРОО «Синяя птица» перед Управлением Минюста России по Белгородской области за 2016–2025 годы (ст. 32 Федерального закона № 7-ФЗ).",
+      "position": 15,
+      "in_navigation": true
+    },
+    {
       "path": "/otchety/rekvizity/",
       "parent_path": "/otchety/",
       "slug": "rekvizity",

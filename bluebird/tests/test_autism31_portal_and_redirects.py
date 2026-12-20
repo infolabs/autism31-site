@@ -368,6 +368,12 @@ def test_unpack_portal_pdfs_populates_routes_reviews_and_annual_reports(client):
         assert resp.status_code == 200
         assert marker in resp.content.decode("utf-8")
 
+    r_minyust = client.get("/otchety/minyust/")
+    assert r_minyust.status_code == 200
+    minyust_html = r_minyust.content.decode("utf-8")
+    assert "Стандарт информационной открытости НКО" in minyust_html
+    assert 'href="/otchety/minyust/"' in minyust_html
+
     # Verify ope_media_gate allows /media/avatars/person-<pk>-<hash>-<size>.webp derivatives for live specialists
     import io
     from PIL import Image as PilImage

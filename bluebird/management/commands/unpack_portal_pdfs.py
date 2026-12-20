@@ -21,10 +21,11 @@ from django.db import transaction
 from filer.models import File as FilerFile, Folder, Image as FilerImage
 from PIL import Image as PilImage
 
+from edw.models.term import TermModel as Term
 from edw_publisher.knowledge.indexer import index_entity
 from edw_publisher.knowledge.signals import suspend_knowledge_signals
 
-from bluebird.models import ContentBlock, DataMart, EntityImage, Page, Person, Publication
+from bluebird.models import ContentBlock, DataMart, EntityImage, LegacyRedirect, Page, Person, Publication
 
 
 DATA_FILE = Path(__file__).resolve().parent.parent.parent / "data" / "unpacked_portal_pdfs.json"
@@ -762,13 +763,36 @@ class Command(BaseCommand):
                 touched_entities.append(pub50)
 
             # ==================================================================
-            # 6. /otchety/46.html — Ministry of Justice NKO Statutory Reports
+            # 6. /otchety/minyust/ (Page) & /otchety/46.html — Ministry of Justice NKO Statutory Reports (2016–2025)
             # ==================================================================
+            minjust_folder, _ = Folder.objects.get_or_create(name="Синяя птица")
+            ff_2023 = FilerFile.objects.filter(original_filename="2023.pdf").order_by("-pk").first()
+            if assets_dir and (assets_dir / "2023.pdf").is_file():
+                raw_2023 = (assets_dir / "2023.pdf").read_bytes()
+                if ff_2023 is None:
+                    ff_2023 = FilerFile.objects.create(
+                        folder=minjust_folder,
+                        original_filename="2023.pdf",
+                        name="Отчёт в Минюст России за 2023 год",
+                        file=ContentFile(raw_2023, name="2023.pdf"),
+                    )
+                LegacyRedirect.objects.update_or_create(
+                    old_path="/wp-content/uploads/2026/03/2023.pdf",
+                    defaults={
+                        "target_file": ff_2023,
+                        "target_entity": None,
+                        "target_url": "",
+                        "http_status": 301,
+                        "is_active": True,
+                        "note": "MinJust 2023 PDF",
+                    },
+                )
+
             pub46 = Publication.objects.filter(pk=46).first()
+            minjust_by_year: dict[str, int] = {}
+            seen_fids: set[int] = set()
             if pub46 is not None:
                 att_b = ContentBlock.objects.filter(entity_id=46, block_type="file_attachments").first()
-                clean_minjust_items = []
-                seen_fids: set[int] = set()
                 if att_b is not None:
                     for it in (att_b.data or {}).get("items") or []:
                         fid = it.get("file_id")
@@ -778,61 +802,143 @@ class Command(BaseCommand):
                         if ff is None:
                             continue
                         seen_fids.add(int(fid))
-                        yr_match = re.search(r"(20\d{2})", ff.original_filename or it.get("title") or "")
-                        yr = yr_match.group(1) if yr_match else (it.get("title") or "").strip()
-                        clean_minjust_items.append({
-                            "file_id": int(fid),
-                            "title": f"Отчётность БРОО «Синяя птица» в Минюст России за {yr} год",
-                            "description": f"Официальная ежегодная отчётность некоммерческой организации за {yr} отчётный год (Управление Минюста России по Белгородской области).",
-                        })
+                        yr_match = re.search(r"(20\d{2})", (ff.original_filename or "") + " " + (it.get("title") or ""))
+                        yr = yr_match.group(1) if yr_match else str(len(minjust_by_year))
+                        minjust_by_year.setdefault(yr, int(fid))
+            if ff_2023 is not None and "2023" not in minjust_by_year:
+                minjust_by_year["2023"] = int(ff_2023.pk)
 
-                pub46.title = "Отчёты в Министерство юстиции Российской Федерации"
-                pub46.lead = (
-                    "Ежегодная обязательная отчётность БРОО «Синяя птица» перед Управлением Минюста России "
-                    "по Белгородской области о продолжении уставной деятельности, органах управления и целевом использовании имущества."
-                )
-                pub46.geo_summary = (
-                    "Архив официальных ежегодных отчётов БРОО «Синяя птица» (ОГРН 1153100000830, ИНН 3123370104) "
-                    "в Министерство юстиции РФ за 2016–2025 годы в соответствии со статьёй 32 Федерального закона № 7-ФЗ «О некоммерческих организациях»."
-                )
-                pub46.key_facts = [
-                    "Публикуется ежегодно в соответствии со ст. 32 Федерального закона № 7-ФЗ «О некоммерческих организациях»",
-                    "Содержит сведения о персональном составе руководящих органов и целевом расходовании денежных средств",
-                    "Архив включает официальные отчёты организации с 2016 по 2025 год",
-                ]
-                pub46.meta_description = pub46.lead[:250]
+            sorted_minjust_items = [
+                {
+                    "file_id": fid,
+                    "title": f"Отчётность БРОО «Синяя птица» в Минюст России за {yr} год",
+                    "description": f"Официальная ежегодная отчётность некоммерческой организации за {yr} отчётный год (Управление Минюста России по Белгородской области).",
+                }
+                for yr, fid in sorted(minjust_by_year.items(), key=lambda kv: kv[0], reverse=True)
+            ]
+
+            minjust_title = "Отчёты в Министерство юстиции Российской Федерации"
+            minjust_lead = (
+                "Ежегодная обязательная отчётность БРОО «Синяя птица» перед Управлением Минюста России "
+                "по Белгородской области о продолжении уставной деятельности, органах управления и целевом использовании имущества."
+            )
+            minjust_geo = (
+                "Архив официальных ежегодных отчётов БРОО «Синяя птица» (ОГРН 1153100000547, ИНН 3123369763) "
+                "в Министерство юстиции РФ за 2016–2025 годы в соответствии со статьёй 32 Федерального закона № 7-ФЗ «О некоммерческих организациях»."
+            )
+            minjust_facts = [
+                "Публикуется ежегодно в соответствии со ст. 32 Федерального закона № 7-ФЗ «О некоммерческих организациях»",
+                "Содержит сведения о персональном составе руководящих органов и целевом расходовании денежных средств",
+                "Архив включает официальные ежегодные отчёты организации за 2016–2025 годы",
+            ]
+            b46: list[tuple[str, dict[str, Any]]] = [
+                (
+                    "callout",
+                    {
+                        "style": "info",
+                        "title": "Стандарт информационной открытости НКО (7-ФЗ)",
+                        "text": "В соответствии с Федеральным законом № 7-ФЗ «О некоммерческих организациях» БРОО «Синяя птица» ежегодно представляет в Управление Министерства юстиции РФ по Белгородской области отчётность по формам ОН0001 / ОН0002 (и единой форме отчётности НКО) и публикует копии документов в открытом доступе.",
+                    },
+                ),
+            ]
+            if sorted_minjust_items:
+                b46.append((
+                    "file_attachments",
+                    {
+                        "title": "Официальные отчёты в Минюст России по годам (2016–2025)",
+                        "items": sorted_minjust_items,
+                    },
+                ))
+
+            if pub46 is not None:
+                from datetime import datetime, timezone as dt_tz
+
+                pub46.title = minjust_title
+                pub46.lead = minjust_lead
+                pub46.geo_summary = minjust_geo
+                pub46.key_facts = minjust_facts
+                pub46.meta_description = minjust_lead[:250]
+                if not pub46.published_at or pub46.published_at.year < 2025:
+                    pub46.published_at = datetime(2026, 4, 15, 10, 0, tzinfo=dt_tz.utc)
                 pub46.save()
-
-                b46: list[tuple[str, dict[str, Any]]] = [
-                    (
-                        "callout",
-                        {
-                            "style": "info",
-                            "title": "Стандарт информационной открытости НКО (7-ФЗ)",
-                            "text": "В соответствии с Федеральным законом № 7-ФЗ «О некоммерческих организациях» БРОО «Синяя птица» ежегодно представляет в Управление Министерства юстиции РФ по Белгородской области отчётность по формам ОН0001 / ОН0002 (и единой форме отчётности НКО) и публикует копии документов в открытом доступе.",
-                        },
-                    ),
-                ]
-                if clean_minjust_items:
-                    b46.append((
-                        "file_attachments",
-                        {
-                            "title": "Официальные отчёты в Минюст России по годам",
-                            "items": list(reversed(clean_minjust_items)),
-                        },
-                    ))
                 _replace_blocks(pub46, b46)
                 touched_entities.append(pub46)
 
-            # Ensure reports belong to bluebird-reports DataMart terms
-            dm_rep = DataMart.objects.filter(slug="bluebird-reports").first()
-            if dm_rep is not None and dm_rep.active_terms_ids:
-                for rep_pub in (pub49, pub50, pub46):
-                    if rep_pub is not None:
-                        cur_tids = set(rep_pub.terms.values_list("id", flat=True))
-                        add_tids = [t for t in dm_rep.active_terms_ids if t not in cur_tids]
-                        if add_tids:
-                            rep_pub.terms.add(*add_tids)
+            otchety_parent = Page.objects.filter(path="/otchety/").first()
+            if otchety_parent is not None:
+                minyust_page = Page.objects.filter(path="/otchety/minyust/").first()
+                if minyust_page is None:
+                    minyust_page = Page(parent=otchety_parent, slug="minyust")
+                minyust_page.parent = otchety_parent
+                minyust_page.slug = "minyust"
+                minyust_page.title = minjust_title
+                minyust_page.menu_title = "Отчёты в Минюст России"
+                minyust_page.position = 15
+                minyust_page.in_navigation = True
+                minyust_page.in_sitemaps = True
+                minyust_page.is_published = True
+                minyust_page.active = True
+                minyust_page.lead = minjust_lead
+                minyust_page.geo_summary = minjust_geo
+                minyust_page.key_facts = minjust_facts
+                minyust_page.meta_description = minjust_lead[:250]
+                minyust_page.save()
+
+                page_term = Term.objects.filter(path="entity/page").first()
+                if page_term is not None and not minyust_page.terms.filter(pk=page_term.pk).exists():
+                    minyust_page.terms.add(page_term)
+
+                _replace_blocks(minyust_page, b46)
+                touched_entities.append(minyust_page)
+
+                LegacyRedirect.objects.update_or_create(
+                    old_path="/dokumenty-i-otchety/otchety-v-upravlenie-minyusta-rossii/",
+                    defaults={
+                        "target_entity": minyust_page,
+                        "target_url": "",
+                        "http_status": 301,
+                        "is_active": True,
+                        "note": "Отчёты в Минюст России",
+                    },
+                )
+
+                # Upgrade /otchety/ hub: remove redundant static card duplicating .bb-subnav and enable rubric facet sidebar
+                ContentBlock.objects.filter(
+                    entity_id=otchety_parent.pk,
+                    block_type="rich_text",
+                    data__html__icontains="Официальные документы организации:",
+                ).delete()
+                for emb in ContentBlock.objects.filter(entity_id=otchety_parent.pk, block_type="datamart_embed"):
+                    d_emb = dict(emb.data or {})
+                    if d_emb.get("show_tree") is not True or d_emb.get("template_name") != "data_mart":
+                        d_emb["show_tree"] = True
+                        d_emb["template_name"] = "data_mart"
+                        emb.data = d_emb
+                        emb.save(update_fields=["data"])
+
+            # Assign exact report genre terms (instead of adding all OR-group terms to every report)
+            base_rep_terms = list(Term.objects.filter(path__in=("entity/publication", "publication-origin/own")))
+            all_rep_genres = list(
+                Term.objects.filter(
+                    path__in=(
+                        "publication-genre/monthly-report",
+                        "publication-genre/annual-report",
+                        "publication-genre/financial-report",
+                        "publication-genre/minjust-report",
+                    )
+                )
+            )
+            genre_by_slug = {t.slug: t for t in all_rep_genres}
+            for rep_pub, target_slug in ((pub49, "annual-report"), (pub50, "annual-report"), (pub46, "minjust-report")):
+                if rep_pub is None:
+                    continue
+                target_t = genre_by_slug.get(target_slug)
+                wrong_genres = [t.pk for t in all_rep_genres if t.slug != target_slug]
+                if wrong_genres:
+                    rep_pub.terms.remove(*wrong_genres)
+                wanted = [t.pk for t in base_rep_terms] + ([target_t.pk] if target_t else [])
+                if wanted:
+                    rep_pub.terms.add(*wanted)
 
         if not options.get("skip_rag"):
             for ent in touched_entities:

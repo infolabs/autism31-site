@@ -781,25 +781,11 @@ class Command(BaseCommand):
                 ],
             )
 
-        # 3. /otchety/ (with v0.2 interactive temporal toolbar + quick links to statutory docs)
+        # 3. /otchety/ (with v0.2 interactive temporal toolbar + rubric facet sidebar)
         if "/otchety/" in pages_by_path:
             _set_blocks(
                 pages_by_path["/otchety/"],
                 [
-                    (
-                        "rich_text",
-                        {
-                            "html": (
-                                '<div class="bb-card" style="margin-bottom:8px;">'
-                                "<strong>Официальные документы организации:</strong> "
-                                '<a href="/otchety/dokumenty/">Устав и свидетельства о регистрации</a> · '
-                                '<a href="/otchety/rekvizity/">Банковские реквизиты</a> · '
-                                '<a href="/otchety/oferta/">Публичная оферта пожертвования</a> · '
-                                '<a href="/otchety/personal-data/">Политика обработки ПДн (152-ФЗ)</a>'
-                                "</div>"
-                            )
-                        },
-                    ),
                     (
                         "datamart_embed",
                         {
@@ -807,8 +793,8 @@ class Command(BaseCommand):
                             "title": "Ежемесячные, годовые и финансовые отчёты",
                             "limit": 20,
                             "view": "list",
-                            "template_name": "data_mart_no_tree",
-                            "show_tree": False,
+                            "template_name": "data_mart",
+                            "show_tree": True,
                             "date_filter": "toolbar",
                             "date_label": "Период отчётов",
                         },
