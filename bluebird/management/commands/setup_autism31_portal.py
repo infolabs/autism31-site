@@ -307,6 +307,9 @@ class Command(BaseCommand):
             obj, _ = Term.objects.get_or_create(
                 slug=slug, parent=orig_root, defaults={"name": name, "description": desc, "semantic_rule": Term.OR_RULE}
             )
+            if not (obj.description or "").strip():
+                obj.description = desc
+                obj.save(update_fields=["description"])
             t_map[slug] = obj
 
         genre_root, _ = Term.objects.get_or_create(
@@ -325,6 +328,9 @@ class Command(BaseCommand):
             obj, _ = Term.objects.get_or_create(
                 slug=slug, parent=genre_root, defaults={"name": name, "description": desc, "semantic_rule": Term.OR_RULE}
             )
+            if not (obj.description or "").strip():
+                obj.description = desc
+                obj.save(update_fields=["description"])
             t_map[slug] = obj
 
         dir_root, _ = Term.objects.get_or_create(
@@ -341,6 +347,9 @@ class Command(BaseCommand):
             obj, _ = Term.objects.get_or_create(
                 slug=slug, parent=dir_root, defaults={"name": name, "description": desc, "semantic_rule": Term.OR_RULE}
             )
+            if not (obj.description or "").strip():
+                obj.description = desc
+                obj.save(update_fields=["description"])
             t_map[slug] = obj
 
         # Person taxonomy roots

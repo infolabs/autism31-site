@@ -115,6 +115,21 @@ def test_legacy_redirect_matrix_trailing_slash_wp_query_and_pdf_files(client):
     redir_row = LegacyRedirect.objects.get(old_path="/wp-content/uploads/2024/05/ustav_2025.pdf")
     assert redir_row.hits_count >= 1
 
+    # 4. Percent-encoded Unicode slugs (№ = %E2%84%96 / %e2%84%96 and emoji %f0%9f%92%99)
+    register_legacy_redirect(
+        "https://autism31.ru/shkola-%e2%84%96-19-i-den-autizma-%f0%9f%92%99/",
+        target_entity=kons_page,
+        note="WP Unicode slug",
+    )
+    for uni_req in (
+        "/shkola-%E2%84%96-19-i-den-autizma-%F0%9F%92%99/",
+        "/shkola-%e2%84%96-19-i-den-autizma-%f0%9f%92%99",
+        "/shkola-№-19-i-den-autizma-💙/",
+    ):
+        r_uni = client.get(uni_req)
+        assert r_uni.status_code == 301
+        assert r_uni["Location"] == "/roditelyam/konsultaciya/"
+
 
 def test_elementor_html_decompiler_strips_bloat_and_extracts_lead():
     sample_elementor = """
