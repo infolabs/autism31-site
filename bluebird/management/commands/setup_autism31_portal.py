@@ -356,12 +356,15 @@ class Command(BaseCommand):
                 obj.save(update_fields=["description"])
             t_map[slug] = obj
 
-        # Person taxonomy roots
+        # Person taxonomy roots (XOR_RULE so staff directory /o-nas/komanda/ and documentary mothers /proekty/spasibo/ stay mutually exclusive)
         pg_root, _ = Term.objects.get_or_create(
             slug="person-group",
             parent=None,
-            defaults={"name": "Группы специалистов", "semantic_rule": Term.OR_RULE, "active": True},
+            defaults={"name": "Группы специалистов", "semantic_rule": Term.XOR_RULE, "active": True},
         )
+        if pg_root.semantic_rule != Term.XOR_RULE:
+            pg_root.semantic_rule = Term.XOR_RULE
+            pg_root.save(update_fields=["semantic_rule"])
         team_term, _ = Term.objects.get_or_create(
             slug="team",
             parent=pg_root,

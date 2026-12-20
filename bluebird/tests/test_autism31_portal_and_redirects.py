@@ -612,6 +612,77 @@ def test_import_smi_publications_redirect_datamart_and_http_302(client):
     assert qs_smi.filter(pk=ext_pub.pk).exists()
 
 
+@pytest.mark.django_db
+def test_bulk_s1_autotag_admin_action_and_cli_for_workers_and_parents(client):
+    from django.contrib.auth import get_user_model
+    from django.urls import reverse
+    from bluebird.models import Person, Term
+
+    call_command("setup_autism31_portal", "--skip-network")
+    call_command("import_spasibo31", "--skip-network")
+
+    pg_root = Term.objects.get(slug="person-group")
+    assert pg_root.semantic_rule == Term.XOR_RULE
+
+    mother = Person.objects.filter(section_path="/proekty/spasibo/", active=True).first()
+    assert mother is not None
+    assert mother.layout_key == "person_story"
+
+    worker = Person.objects.filter(section_path="/o-nas/komanda/", is_service_agent=False, active=True).first()
+    assert worker is not None
+
+    # 1. Verify CLI batch autotag_s1 runs across all workers and parents without breaking XOR groups or person_story layout
+    call_command("autotag_s1", "--kind", "person")
+    mother.refresh_from_db()
+    worker.refresh_from_db()
+    assert mother.layout_key == "person_story"
+    assert mother.terms.filter(slug="spasibo-mothers").exists()
+    assert not mother.terms.filter(slug="team").exists()
+    assert worker.terms.filter(slug="team").exists()
+    assert not worker.terms.filter(slug="spasibo-mothers").exists()
+
+    # 2. Verify Django Admin changelist action bulk_ai_autotag_entities (confirmation + apply_bulk=1)
+    User = get_user_model()
+    chief = User.objects.create_superuser("chief_bulk_s1", "chief@example.org", "pass12345")
+    Person.objects.create(
+        slug="chief-bulk-s1-agent",
+        user=chief,
+        name="Главред теста S1",
+        role="editor_in_chief",
+        is_service_agent=True,
+        is_published=False,
+        active=True,
+    )
+    client.force_login(chief)
+    changelist_url = reverse("admin:bluebird_person_changelist")
+
+    # Step A: open bulk action confirmation screen
+    r_confirm = client.post(
+        changelist_url,
+        {
+            "action": "bulk_ai_autotag_entities",
+            "_selected_action": [str(worker.pk), str(mother.pk)],
+        },
+    )
+    assert r_confirm.status_code == 200
+    assert "Массовая ИИ-авторазметка терминов EDW" in r_confirm.content.decode("utf-8")
+
+    # Step B: apply bulk S1 auto-tagging
+    r_apply = client.post(
+        changelist_url,
+        {
+            "action": "bulk_ai_autotag_entities",
+            "apply_bulk": "1",
+            "mode": "add",
+            "_selected_action": [str(worker.pk), str(mother.pk)],
+        },
+        follow=True,
+    )
+    assert r_apply.status_code == 200
+    assert "ИИ-авторазметка Laya" in r_apply.content.decode("utf-8")
+
+
+
 
 
 
