@@ -395,6 +395,13 @@ class Command(BaseCommand):
             stream = parsed["stream"] or [
                 ("rich_text", {"html": f"<p>{first_para}</p>"}),
             ]
+            # Drop leading uncaptioned portrait image block — heroine portrait is already featured in .bb-story-hero header
+            if (
+                stream
+                and stream[0][0] == "image"
+                and not (stream[0][1].get("caption") or "").strip()
+            ):
+                stream = stream[1:]
             for skind, spayload in stream:
                 if skind == "rich_text":
                     ContentBlock.objects.create(
@@ -494,6 +501,7 @@ class Command(BaseCommand):
                     "view": "tile",
                     "ordering": "sort_order",
                     "template_name": "data_mart_no_tree",
+                    "grid_class": "ex-catalog-grid-3-col",
                     "show_tree": False,
                 },
             ),

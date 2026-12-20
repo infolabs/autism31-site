@@ -489,6 +489,32 @@ def test_double_underscore_thumbnails_rss_feed_and_legacy_link_repairs(client):
     dm_home = BluebirdDataMart.objects.get(slug="bluebird-own-highlights")
     assert dm_home.limit == 8
 
+    # 6. Spasibo mother story strips leading duplicate uncaptioned portrait figure
+    mother = Person.objects.create(
+        name="Виктория Корбан",
+        slug="viktoriya-korban-test",
+        section_path="/proekty/spasibo/",
+        layout_key="person_story",
+        is_published=True,
+        active=True,
+    )
+    ContentBlock.objects.create(
+        entity=mother,
+        position=0,
+        block_type="figure",
+        data={"file_id": f_img.pk, "align": "wide", "caption": "", "alt": "Виктория Корбан", "author": "Наталья Малыхина"},
+    )
+    ContentBlock.objects.create(
+        entity=mother,
+        position=1,
+        block_type="rich_text",
+        data={"html": "<p>История семьи Виктории Корбан.</p>"},
+    )
+    call_command("fix_portal_links_and_assets")
+    rem_types = list(ContentBlock.objects.filter(entity_id=mother.pk).order_by("position").values_list("block_type", flat=True))
+    assert rem_types == ["rich_text"]
+
+
 
 
 

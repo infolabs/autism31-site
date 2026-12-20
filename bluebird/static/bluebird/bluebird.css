@@ -2123,7 +2123,32 @@ html[data-bb-theme] {
   margin: 0 0 28px;
 }
 
-.blk-figure img {
+.blk-figure:not(.blk-figure--left):not(.blk-figure--right) {
+  text-align: center;
+}
+
+.blk-figure:not(.blk-figure--left):not(.blk-figure--right) .blk-figure__media {
+  display: inline-block;
+  max-width: 100%;
+  border-radius: var(--bb-radius-lg);
+  border: 1px solid var(--bb-border);
+  background: var(--bb-card);
+  box-shadow: 0 10px 28px rgba(17, 17, 17, 0.05);
+  overflow: hidden;
+  vertical-align: top;
+}
+
+.blk-figure:not(.blk-figure--left):not(.blk-figure--right) img {
+  width: auto;
+  max-width: 100%;
+  max-height: min(70vh, 560px);
+  height: auto;
+  border-radius: 0;
+  display: block;
+}
+
+.blk-figure--left img,
+.blk-figure--right img {
   width: 100%;
   height: auto;
   border-radius: var(--bb-radius-lg);
@@ -2132,7 +2157,7 @@ html[data-bb-theme] {
 
 .blk-figure--left,
 .blk-figure--right {
-  max-width: min(100%, 380px);
+  max-width: min(100%, 360px);
 }
 
 .blk-figure--left {
@@ -2158,6 +2183,7 @@ html[data-bb-theme] {
   margin-top: 10px;
   font-size: 0.9rem;
   color: var(--bb-muted);
+  text-align: left;
 }
 
 .blk-gallery {

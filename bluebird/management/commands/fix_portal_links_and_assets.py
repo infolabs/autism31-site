@@ -7,7 +7,7 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 from filer.models import File as FilerFile
 
-from bluebird.models import ContentBlock, DataMart, LegacyRedirect, Page, Publication, SyndicationFeed
+from bluebird.models import ContentBlock, DataMart, LegacyRedirect, Page, Person, Publication, SyndicationFeed
 from edw_publisher.knowledge.signals import suspend_knowledge_signals
 
 
@@ -399,6 +399,20 @@ class Command(BaseCommand):
                         emb.data = d_emb
                         emb.save(update_fields=["data"])
                         updated_blocks += 1
+
+            # 6. Remove duplicate leading uncaptioned vertical portrait figure on «Спасибо за тебя» mother pages
+            for mother in Person.objects.filter(section_path="/proekty/spasibo/", active=True):
+                m_blocks = list(ContentBlock.objects.filter(entity_id=mother.pk).order_by("position", "id"))
+                if not m_blocks:
+                    continue
+                first_b = m_blocks[0]
+                if first_b.block_type == "figure" and not ((first_b.data or {}).get("caption") or "").strip():
+                    first_b.delete()
+                    updated_blocks += 1
+                    for new_pos, rem_b in enumerate(m_blocks[1:]):
+                        if rem_b.position != new_pos:
+                            rem_b.position = new_pos
+                            rem_b.save(update_fields=["position"])
 
         try:
             cache.clear()
