@@ -3808,9 +3808,15 @@ html[data-bb-theme] .ex-data-mart-container .entities.list-items .ex-pub-list-ru
    ========================================================================== */
 .bb-donate-grid {
   display: grid;
-  grid-template-columns: 1fr 1.15fr;
+  grid-template-columns: 1.16fr 1fr;
   gap: 28px;
   align-items: start;
+}
+
+@media (max-width: 1119.98px) {
+  .bb-donate-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .bb-qr-tabs {
@@ -3843,8 +3849,19 @@ html[data-bb-theme] .ex-data-mart-container .entities.list-items .ex-pub-list-ru
   color: #111111 !important;
   border: 1px solid var(--bb-border);
   border-radius: 22px;
-  padding: 24px;
+  padding: 22px 18px 18px;
+  min-width: min(100%, 340px);
+  min-height: 412px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
   text-align: center;
+}
+
+.bb-qr-frame[hidden] {
+  display: none !important;
 }
 
 .bb-qr-frame p,
@@ -3854,10 +3871,64 @@ html[data-bb-theme] .ex-data-mart-container .entities.list-items .ex-pub-list-ru
   color: #111111 !important;
 }
 
-.bb-qr-frame img {
-  max-width: 260px;
+.bb-qr-zoom {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
+  min-height: 320px;
+  cursor: zoom-in;
+  text-decoration: none !important;
+}
+
+.bb-qr-frame img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  min-height: 316px;
+  max-height: 340px;
+  object-fit: contain;
   border-radius: 12px;
+  image-rendering: -webkit-optimize-contrast;
+}
+
+.bb-qr-frame img.bb-qr-img--square {
+  width: min(100%, 324px);
+  min-width: min(100%, 280px);
+  aspect-ratio: 1 / 1;
+}
+
+.bb-qr-frame img.bb-qr-img--wide {
+  width: 100%;
+  max-width: 568px;
+  min-width: min(100%, 320px);
+}
+
+.bb-qr-caption {
+  margin: 2px 0 0;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  opacity: 0.78;
+}
+
+.bb-qr-hint {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+@media (max-width: 579.98px) {
+  .bb-qr-frame {
+    min-height: 330px;
+    padding: 16px 12px;
+  }
+
+  .bb-qr-zoom {
+    min-height: 240px;
+  }
+
+  .bb-qr-frame img {
+    min-height: 230px;
+  }
 }
 
 .bb-req-table {
