@@ -529,11 +529,13 @@ def test_double_underscore_thumbnails_rss_feed_and_legacy_link_repairs(client):
     rem_types = list(ContentBlock.objects.filter(entity_id=mother.pk).order_by("position").values_list("block_type", flat=True))
     assert rem_types == ["rich_text"]
 
-    # 7. Contacts page /o-nas/kontakty/ renders structured editorial contact cards without stock clipart
+    # 7. Contacts page /o-nas/kontakty/ renders structured editorial contact cards + ad-clipped Yandex Map without stock clipart
     r_cnt = client.get("/o-nas/kontakty/")
     assert r_cnt.status_code == 200
     cnt_html = r_cnt.content.decode("utf-8")
     assert "bb-contacts-people" in cnt_html
+    assert "bb-map-banner" in cnt_html
+    assert "yandex.ru/map-widget/v1/?um=constructor%3A0a6a919f1986657ac67af871ba40d18356b3d0cd383b301041cfad7696b93068" in cnt_html
     assert "+7 (4722) 37-17-85" in cnt_html
     assert "+7 (910) 224-75-74" in cnt_html
     assert "elementor-icon-list" not in cnt_html

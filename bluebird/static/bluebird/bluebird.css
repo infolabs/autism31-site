@@ -3831,8 +3831,429 @@ html[data-bb-theme] .ex-data-mart-container .entities.list-items .ex-pub-list-ru
 }
 
 /* ==========================================================================
-   12. Donation Page (/help/) & Hybrid RAG Search (/search/ + ⌘K)
+   12. Donation Page (/help/), Contacts (/o-nas/kontakty/) & Hybrid RAG Search
    ========================================================================== */
+.bb-contacts-people {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  margin-bottom: 24px;
+}
+
+.bb-contact-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--bb-card);
+  border: 1px solid var(--bb-border);
+  border-top: 3.5px solid var(--bb-primary);
+  border-radius: 24px;
+  padding: 26px 28px;
+  box-shadow: 0 12px 30px rgba(20, 24, 52, 0.04);
+}
+
+.bb-contact-card--accent {
+  border-top-color: var(--bb-accent);
+}
+
+.bb-contact-card__head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.bb-contact-card__avatar {
+  width: 76px !important;
+  height: 76px !important;
+  max-width: 76px !important;
+  border-radius: 18px !important;
+  object-fit: cover;
+  object-position: center 18%;
+  border: 1px solid var(--bb-border);
+  background: var(--bb-surface);
+  flex: 0 0 76px;
+  margin: 0 !important;
+}
+
+.bb-contact-card__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--bb-primary-soft);
+  color: var(--bb-primary);
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.bb-contact-card--accent .bb-contact-card__badge {
+  background: var(--bb-accent-soft);
+  color: var(--bb-accent);
+}
+
+.bb-contact-card__name {
+  margin: 0 !important;
+  font-size: 1.24rem !important;
+  font-weight: 800 !important;
+  line-height: 1.2 !important;
+  color: var(--bb-ink);
+}
+
+.bb-contact-card__name a {
+  color: var(--bb-ink);
+  text-decoration: none;
+}
+
+.bb-contact-card__name a:hover {
+  color: var(--bb-primary);
+}
+
+.bb-contact-card__role {
+  margin: 3px 0 0 !important;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--bb-muted);
+}
+
+.bb-contact-card__phone,
+.blk-text a.bb-contact-card__phone {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: clamp(1.32rem, 2vw, 1.6rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--bb-primary) !important;
+  text-decoration: none !important;
+  border-bottom: 0 !important;
+  margin: 2px 0 10px;
+}
+
+.bb-contact-card--accent .bb-contact-card__phone,
+.blk-text .bb-contact-card--accent a.bb-contact-card__phone {
+  color: var(--bb-accent) !important;
+}
+
+.bb-contact-card__phone:hover {
+  opacity: 0.85;
+}
+
+.bb-contact-card__desc {
+  margin: 0 0 18px !important;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--bb-muted);
+}
+
+.bb-contact-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: auto;
+}
+
+.blk-text a.bb-btn,
+.content a.bb-btn {
+  text-decoration: none !important;
+  border-bottom: 0 !important;
+}
+
+.blk-text a.bb-btn--primary,
+.content a.bb-btn--primary {
+  background: var(--bb-primary) !important;
+  color: var(--bb-on-primary) !important;
+  border-color: var(--bb-primary) !important;
+}
+
+.blk-text a.bb-btn--primary:hover,
+.content a.bb-btn--primary:hover {
+  background: var(--bb-primary-hover, #182380) !important;
+  color: var(--bb-on-primary) !important;
+}
+
+.blk-text a.bb-btn--accent,
+.content a.bb-btn--accent {
+  background: var(--bb-accent) !important;
+  color: var(--bb-on-accent) !important;
+  border-color: var(--bb-accent) !important;
+}
+
+.blk-text a.bb-btn--outline,
+.content a.bb-btn--outline {
+  background: transparent !important;
+  color: var(--bb-ink) !important;
+  border: 1.5px solid var(--bb-border-strong, rgba(17, 17, 17, 0.24)) !important;
+}
+
+.blk-text a.bb-btn--outline:hover,
+.content a.bb-btn--outline:hover {
+  border-color: var(--bb-primary) !important;
+  color: var(--bb-primary) !important;
+}
+
+.blk-text .bb-contact-card__name a,
+.blk-text .bb-contact-card__name a.entity-ref,
+.blk-text .bb-contact-card__name a.edw-entity-ref {
+  color: var(--bb-ink) !important;
+  text-decoration: none !important;
+  border-bottom: 0 !important;
+}
+
+.blk-text .bb-contact-card__name a:hover {
+  color: var(--bb-primary) !important;
+}
+
+.blk-text table.bb-req-table {
+  width: 100%;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  overflow: visible !important;
+}
+
+.blk-text table.bb-req-table tr+tr {
+  border-top: 1px solid var(--bb-border) !important;
+}
+
+.blk-text table.bb-req-table th {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 11px 14px 11px 0 !important;
+  color: var(--bb-muted) !important;
+  font-weight: 600 !important;
+  font-size: 0.92rem !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  white-space: nowrap;
+  vertical-align: top;
+}
+
+.blk-text table.bb-req-table td {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 11px 0 !important;
+  color: var(--bb-ink) !important;
+  font-size: 0.95rem !important;
+}
+
+#page .content .blk-form .il-feedback-card,
+.content .blk-form .il-feedback-card {
+  max-width: 100%;
+}
+
+.bb-contacts-venue {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 22px;
+  margin-bottom: 24px;
+  align-items: stretch;
+}
+
+.bb-venue-card {
+  background: var(--bb-card);
+  border: 1px solid var(--bb-border);
+  border-radius: 24px;
+  padding: 26px 28px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 12px 30px rgba(20, 24, 52, 0.035);
+}
+
+.bb-venue-card h2 {
+  margin: 0 0 14px !important;
+  font-size: 1.28rem !important;
+  font-weight: 800 !important;
+}
+
+.bb-venue-photo {
+  width: 100% !important;
+  height: 215px !important;
+  max-height: 215px !important;
+  object-fit: cover;
+  object-position: center 28%;
+  border-radius: 16px !important;
+  border: 1px solid var(--bb-border);
+  margin: 0 0 16px !important;
+  display: block;
+}
+
+.bb-venue-notes {
+  margin: 0 !important;
+  padding-left: 18px !important;
+  font-size: 0.93rem;
+  line-height: 1.55;
+  color: var(--bb-muted);
+}
+
+.bb-venue-notes li+li {
+  margin-top: 8px;
+}
+
+/* Interactive Yandex Map & Driving Directions (clips bottom Yandex ad strip like InfoLabs) */
+.bb-map-section {
+  background: var(--bb-card);
+  border: 1px solid var(--bb-border);
+  border-radius: 24px;
+  padding: 24px 26px 26px;
+  margin-bottom: 12px;
+  box-shadow: 0 12px 30px rgba(20, 24, 52, 0.04);
+}
+
+.bb-map-section__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.bb-map-section__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--bb-primary);
+  margin-bottom: 4px;
+}
+
+.bb-map-section__eyebrow::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--bb-accent);
+}
+
+.bb-map-section__title {
+  margin: 0 !important;
+  font-size: 1.32rem !important;
+  font-weight: 800 !important;
+  line-height: 1.25 !important;
+  color: var(--bb-ink) !important;
+}
+
+.bb-map-section__addr {
+  margin: 4px 0 0 !important;
+  font-size: 0.93rem;
+  color: var(--bb-muted);
+}
+
+.bb-map-banner {
+  position: relative;
+  height: 410px;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid var(--bb-border);
+  background: var(--bb-surface);
+}
+
+.bb-map-banner iframe {
+  width: 100% !important;
+  height: 530px !important;
+  max-width: none !important;
+  border: 0 !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  display: block !important;
+}
+
+.bb-map-badge {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.bb-map-badge__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(18, 22, 46, 0.84);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #FFFFFF;
+  font-size: 0.82rem;
+  font-weight: 700;
+  box-shadow: 0 6px 18px rgba(14, 18, 40, 0.2);
+}
+
+.bb-map-badge__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #FF7043;
+  flex-shrink: 0;
+}
+
+html[data-bb-theme] .bb-contact-card,
+html[data-bb-theme] .bb-venue-card,
+html[data-bb-theme] .bb-map-section {
+  border: 2px solid var(--bb-ink) !important;
+  box-shadow: none !important;
+}
+
+html[data-bb-theme] .bb-contact-card__badge {
+  background: transparent !important;
+  color: var(--bb-ink) !important;
+  border: 1.5px solid var(--bb-ink) !important;
+}
+
+html[data-bb-theme] .bb-map-badge__pill {
+  background: var(--bb-bg) !important;
+  color: var(--bb-ink) !important;
+  border: 2px solid var(--bb-ink) !important;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+}
+
+@media (max-width: 960px) {
+
+  .bb-contacts-people,
+  .bb-contacts-venue {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .bb-map-section {
+    padding: 18px 16px 20px;
+  }
+
+  .bb-map-banner {
+    height: 290px;
+  }
+
+  .bb-map-banner iframe {
+    height: 410px !important;
+  }
+
+  .bb-map-badge {
+    top: 12px;
+    left: 12px;
+  }
+
+  .bb-map-badge__pill {
+    font-size: 0.76rem;
+    padding: 6px 11px;
+  }
+
+  .blk-text table.bb-req-table th {
+    white-space: normal;
+  }
+}
+
 .bb-donate-grid {
   display: grid;
   grid-template-columns: 1.16fr 1fr;

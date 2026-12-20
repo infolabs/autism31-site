@@ -425,6 +425,7 @@ class Command(BaseCommand):
                     or any("elementor-" in str((b.data or {}).get("html") or "") for b in c_blocks)
                     or any('edw-entity-ref">Профиль' in str((b.data or {}).get("html") or "") for b in c_blocks)
                     or any(str((b.data or {}).get("html") or "").count("data-entity-ref=") > 2 for b in c_blocks)
+                    or not any("bb-map-banner" in str((b.data or {}).get("html") or "") for b in c_blocks)
                 )
                 if needs_contacts_rebuild:
                     from edw_publisher.blocks import registry as block_registry
@@ -522,6 +523,19 @@ class Command(BaseCommand):
                         "<li><strong>Очные встречи по записи:</strong> позвоните консультанту или оставьте заявку онлайн — мы подберём спокойное и удобное время для вашей семьи.</li>"
                         "<li><strong>Бесплатная помощь:</strong> первичная консультация и занятия в рамках программ центра проводятся для семей без оплаты.</li>"
                         "</ul></div></div>"
+                        '<section class="bb-map-section" aria-label="Схема проезда">'
+                        '<div class="bb-map-section__head">'
+                        "<div>"
+                        '<div class="bb-map-section__eyebrow">Схема проезда</div>'
+                        '<h2 class="bb-map-section__title">Семейный центр «Синяя птица» на карте Белгорода</h2>'
+                        '<p class="bb-map-section__addr">308009, г. Белгород, проспект Богдана Хмельницкого, д. 50 · остановка «Стадион»</p>'
+                        "</div>"
+                        '<a class="bb-btn bb-btn--outline bb-btn--sm" href="https://yandex.ru/maps/?text=%D0%91%D0%B5%D0%BB%D0%B3%D0%BE%D1%80%D0%BE%D0%B4%2C+%D0%BF%D1%80%D0%BE%D1%81%D0%BF%D0%B5%D0%BA%D1%82+%D0%91%D0%BE%D0%B3%D0%B4%D0%B0%D0%BD%D0%B0+%D0%A5%D0%BC%D0%B5%D0%BB%D1%8C%D0%BD%D0%B8%D1%86%D0%BA%D0%BE%D0%B3%D0%BE%2C+50" target="_blank">Построить маршрут ↗</a>'
+                        "</div>"
+                        '<div class="bb-map-banner">'
+                        '<div class="bb-map-badge"><span class="bb-map-badge__pill"><span class="bb-map-badge__dot" aria-hidden="true"></span>БРОО «Синяя птица» · пр-т Б. Хмельницкого, 50</span></div>'
+                        '<iframe src="https://yandex.ru/map-widget/v1/?um=constructor%3A0a6a919f1986657ac67af871ba40d18356b3d0cd383b301041cfad7696b93068&amp;source=constructor" width="100%" height="530" frameborder="0" title="Карта проезда в семейный центр БРОО Синяя птица (Белгород, проспект Богдана Хмельницкого, 50)"></iframe>'
+                        "</div></section>"
                     )
 
                     ContentBlock.objects.filter(entity_id=p_contacts.pk).delete()
