@@ -1,46 +1,278 @@
 {% extends "base.html" %}
-{% load publisher_tags %}
+{% load static publisher_tags %}
 
 {% block body_class %}home-page{% endblock %}
 
 {% block content %}
+<!-- 1. Editorial Magazine Hero (antontut.ru fearless typography + real Bluebird photography) -->
 <section class="bb-hero">
   <div class="container bb-hero__grid">
     <div>
-      <span class="bb-hero__badge">С 2015 года рядом с семьями Белгородской области</span>
-      <h1 class="bb-hero__title">Делаем детство детей с РАС и ментальными нарушениями тёплым, полным друзей и открытий</h1>
+      <div class="bb-eyebrow">Белгород · с 2015 года · БРОО «Синяя птица»</div>
+      <h1 class="bb-hero__title">
+        Синяя птица<br><em>тут рядом</em> — с&nbsp;детьми с&nbsp;аутизмом и&nbsp;их&nbsp;близкими
+      </h1>
       <p class="bb-hero__lead">
-        {{ page.lead|default:"Бесплатные первичные консультации для родителей, маршруты ранней помощи, инклюзивные творческие мастерские, ресурсный центр и школа наставников-волонтёров." }}
+        Системная поддержка семей Белгородской области: бесплатные маршруты ранней помощи, 17&nbsp;коррекционных и&nbsp;творческих направлений, инклюзивный театр и&nbsp;ремесленные мастерские.
       </p>
       <div class="bb-hero__ctas">
-        <a href="/roditelyam/konsultaciya/" class="bb-btn bb-btn--primary">Записаться на консультацию</a>
-        <a href="/help/" class="bb-btn bb-btn--accent">Поддержать «Синюю птицу»</a>
-        <a href="/roditelyam/marshruty-pomoshhi/" class="bb-btn bb-btn--outline">Маршруты помощи</a>
+        <a href="/help/" class="bb-btn bb-btn--accent bb-btn--lg">Поддержать центр</a>
+        <a href="/roditelyam/konsultaciya/" class="bb-btn bb-btn--outline bb-btn--lg">Записаться на консультацию</a>
+      </div>
+      <div class="bb-quick-routes">
+        <a href="/roditelyam/marshruty-pomoshhi/">Маршруты помощи →</a>
+        <a href="#masterskie">Мастерские и мерч →</a>
+        <a href="/o-nas/komanda/">34 специалиста →</a>
+        <a href="/otchety/">Публичные отчёты →</a>
       </div>
     </div>
 
-    <div class="bb-hero__cards">
-      <div class="bb-stat-card">
-        <div class="bb-stat-card__num">580+ семей</div>
-        <div class="bb-stat-card__lbl">получают регулярную поддержку и маршруты помощи</div>
+    <div class="bb-collage" aria-label="Жизнь семейного центра Синяя птица">
+      <div class="bb-collage__main">
+        <img src="{% static 'bluebird/photos/hero-sensory.webp' %}" alt="Индивидуальное сенсорное занятие со специалистом в центре Синяя птица">
+        <span class="bb-collage__tag">Семейный центр · пр-т Б. Хмельницкого, 50</span>
       </div>
-      <div class="bb-stat-card">
-        <div class="bb-stat-card__num">32 проекта</div>
-        <div class="bb-stat-card__lbl">реализовано с 2015 года · Золотой стандарт отчётности</div>
+      <a class="bb-collage__sub" href="#masterskie">
+        <img src="{% static 'bluebird/photos/hero-art.webp' %}" alt="Творческие мастерские Синей птицы" loading="lazy">
+        <span>Арт-мастерские</span>
+      </a>
+      <a class="bb-collage__sub" href="/proekty/">
+        <img src="{% static 'bluebird/photos/hero-music.webp' %}" alt="Музыкальные и групповые занятия" loading="lazy">
+        <span>Музыка и общение</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- 2. Unboxed Swiss Editorial Self-Triage Ledger (Zero pastel boxes, pure hairlines) -->
+<section class="container bb-ledger-section" aria-label="Быстрый выбор маршрута">
+  <div class="bb-ledger">
+    <a class="bb-ledger__col" href="/roditelyam/marshruty-pomoshhi/">
+      <div>
+        <div class="bb-ledger__num">01</div>
+        <h2 class="bb-ledger__title">Только узнали о РАС — с чего начать?</h2>
+        <p class="bb-ledger__desc">Пошаговый маршрут для семьи: ранняя помощь, диагностика, медицина и образование без паники.</p>
       </div>
-      <div class="bb-stat-card">
-        <div class="bb-stat-card__num">17 видов</div>
-        <div class="bb-stat-card__lbl">коррекционных, творческих и АФК-занятий для детей</div>
+      <span class="bb-ledger__link">Маршрут семьи →</span>
+    </a>
+
+    <a class="bb-ledger__col" href="/roditelyam/konsultaciya/">
+      <div>
+        <div class="bb-ledger__num">02</div>
+        <h2 class="bb-ledger__title">Бесплатная первичная консультация</h2>
+        <p class="bb-ledger__desc">Личная встреча с координатором центра и подбор логопеда, дефектолога, психолога или студии.</p>
       </div>
-      <div class="bb-stat-card">
-        <div class="bb-stat-card__num">455 м²</div>
-        <div class="bb-stat-card__lbl">доступный семейный центр в центре Белгорода</div>
+      <span class="bb-ledger__link">Записаться онлайн →</span>
+    </a>
+
+    <a class="bb-ledger__col" href="/roditelyam/gos-zanyatiya/">
+      <div>
+        <div class="bb-ledger__num">03</div>
+        <h2 class="bb-ledger__title">Льготные госзанятия и клуб родителей</h2>
+        <p class="bb-ledger__desc">Реестр бесплатных коррекционных занятий в учреждениях региона и сообщество «Со-общение».</p>
+      </div>
+      <span class="bb-ledger__link">Открыть список →</span>
+    </a>
+
+    <a class="bb-ledger__col" href="/help/">
+      <div>
+        <div class="bb-ledger__num">04</div>
+        <h2 class="bb-ledger__title">Помочь детям или стать партнёром</h2>
+        <p class="bb-ledger__desc">Пожертвование по QR-коду СБП за 10 секунд, корпоративное партнёрство и прозрачные отчёты.</p>
+      </div>
+      <span class="bb-ledger__link">Способы помощи →</span>
+    </a>
+  </div>
+</section>
+
+<!-- 3. High-Contrast Editorial Manifesto & Giant Typographic Numbers -->
+<section class="container">
+  <div class="bb-manifesto">
+    <div class="bb-manifesto__kicker">Манифест «Синей птицы»</div>
+    <p class="bb-manifesto__quote">
+      «Мы делаем детство детей с ментальными нарушениями таким же, как у всех: с друзьями, увлечениями и интересным досугом, а жизнь их родителей — спокойнее, устойчивее и полнее.»
+    </p>
+    <div class="bb-manifesto__nums">
+      <div>
+        <div class="bb-num__val">11 лет</div>
+        <div class="bb-num__lbl">системной помощи семьям Белгородской области</div>
+      </div>
+      <div>
+        <div class="bb-num__val">700+</div>
+        <div class="bb-num__lbl">семей получили маршруты помощи и регулярные занятия</div>
+      </div>
+      <div>
+        <div class="bb-num__val">32</div>
+        <div class="bb-num__lbl">реализованных проекта · «Золотой стандарт» годового отчёта</div>
+      </div>
+      <div>
+        <div class="bb-num__val">455 м²</div>
+        <div class="bb-num__lbl">доступный семейный центр и 17 видов занятий</div>
       </div>
     </div>
   </div>
 </section>
 
-<div class="content mk-section">
+<!-- 4. Integrated Craft, Art & Merch Gallery (antontut.ru Магазин + artlifting.com + the-art-of-autism.com) -->
+<section class="container bb-craft-section" id="masterskie">
+  <div class="bb-sec-head">
+    <div>
+      <div class="bb-eyebrow" style="margin-bottom:8px;">Инклюзивные мастерские · Арт-витрина</div>
+      <h2 class="bb-sec-title">Вещи, театр и искусство <span>со смыслом</span></h2>
+    </div>
+    <a class="bb-sec-link" href="/o-nas/partneram/">Корпоративный мерч и сувениры →</a>
+  </div>
+
+  <div class="bb-craft-grid">
+    <article class="bb-craft-item">
+      <a class="bb-craft-item__media" href="/proekty/">
+        <img src="{% static 'bluebird/photos/workshop-sewing.webp' %}" alt="Ручная текстильная вышивка и аппликация ученицы швейной мастерской Синяя птица" loading="lazy">
+      </a>
+      <div class="bb-craft-item__tag">Швейная мастерская · Мастер Ирина Перькова</div>
+      <h3 class="bb-craft-item__title"><a href="/proekty/">Текстиль, вышивка и уютные вещи ручной работы</a></h3>
+      <p class="bb-craft-item__desc">
+        Ребята осваивают крой, ручную и машинную строчку, создают текстильные панно, шопперы и подарочные наборы для друзей и партнёров центра.
+      </p>
+      <a class="bb-ledger__link" href="/help/">Поддержать мастерскую →</a>
+    </article>
+
+    <article class="bb-craft-item">
+      <a class="bb-craft-item__media" href="/proekty/">
+        <img src="{% static 'bluebird/photos/hero-art.webp' %}" alt="Занятие в художественной и ремесленной студии Синяя птица" loading="lazy">
+      </a>
+      <div class="bb-craft-item__tag">Студия ИЗО и ДПТ · Педагог Лидия Аулова</div>
+      <h3 class="bb-craft-item__title"><a href="/proekty/">Авторская графика, открытки и керамика</a></h3>
+      <p class="bb-craft-item__desc">
+        Искренняя визуальная оптика детей и подростков с РАС: рисунки и прикладные работы становятся основой благотворительных открыток и выставок.
+      </p>
+      <a class="bb-ledger__link" href="/o-nas/partneram/">Заказать тираж для компании →</a>
+    </article>
+
+    <article class="bb-craft-item">
+      <a class="bb-craft-item__media" href="/proekty/spasibo/">
+        <img src="{% static 'bluebird/photos/workshop-theatre.webp' %}" alt="Репетиция инклюзивной театральной студии Синяя птица" loading="lazy">
+      </a>
+      <div class="bb-craft-item__tag">Театр и фотопроекты · Режиссёр Владимир Кубриков</div>
+      <h3 class="bb-craft-item__title"><a href="/proekty/spasibo/">Инклюзивная сцена и «Спасибо за тебя»</a></h3>
+      <p class="bb-craft-item__desc">
+        Спектакли, хореографический ансамбль и документальные фотоистории семей, меняющие взгляд города на нейроразнообразие.
+      </p>
+      <a class="bb-ledger__link" href="/proekty/spasibo/">Смотреть фотоистории →</a>
+    </article>
+  </div>
+</section>
+
+<!-- 5. Unboxed Editorial Pillars (Pure Gallery Paper + Hairline Rules) -->
+<section class="container">
+  <div class="bb-sec-head">
+    <h2 class="bb-sec-title">Три направления <span>ежедневной работы</span></h2>
+    <a class="bb-sec-link" href="/proekty/">Все программы центра →</a>
+  </div>
+
+  <div class="bb-pillars">
+    <article class="bb-pillar">
+      <div class="bb-pillar__media">
+        <img src="{% static 'bluebird/photos/pillar-afk.webp' %}" alt="Занятия адаптивной физкультурой в центре Синяя птица" loading="lazy">
+      </div>
+      <div>
+        <div class="bb-pillar__num">01</div>
+        <h3 class="bb-pillar__title">Развитие детей: 17 коррекционных, учебных и спортивных программ</h3>
+        <p class="bb-pillar__desc">
+          Индивидуальные и малые групповые занятия под сопровождением дефектологов, логопедов, детских психологов, тренеров АФК и педагогов по школьным предметам и социально-бытовому ориентированию (кулинария, быт, самостоятельность).
+        </p>
+        <p class="bb-pillar__meta">
+          Логопедия · Дефектология · Психология · АФК · Подготовка к школе · Кулинария и СБО
+        </p>
+        <a href="/proekty/" class="bb-btn bb-btn--outline">Программы и расписание →</a>
+      </div>
+    </article>
+
+    <article class="bb-pillar bb-pillar--reverse">
+      <div class="bb-pillar__media">
+        <img src="{% static 'bluebird/photos/pillar-family.webp' %}" alt="Поддержка родителей и семей в Синей птице" loading="lazy">
+      </div>
+      <div>
+        <div class="bb-pillar__num">02</div>
+        <h3 class="bb-pillar__title">Поддержка родителей: чтобы семья не оставалась один на один</h3>
+        <p class="bb-pillar__desc">
+          Бесплатная первичная навигация маршрута в медицине, школе и соцзащите, встречи родительского клуба «Со-общение», консультации семейного психолога и открытые встречи с профильными ведомствами.
+        </p>
+        <p class="bb-pillar__meta">
+          Первичная встреча · Маршруты помощи · Родительский клуб · Семейный психолог
+        </p>
+        <a href="/roditelyam/konsultaciya/" class="bb-btn bb-btn--accent">Записаться на консультацию →</a>
+      </div>
+    </article>
+
+    <article class="bb-pillar">
+      <div class="bb-pillar__media">
+        <img src="{% static 'bluebird/photos/pillar-stage.webp' %}" alt="Выступление инклюзивного ансамбля и театральной студии Синяя птица" loading="lazy">
+      </div>
+      <div>
+        <div class="bb-pillar__num">03</div>
+        <h3 class="bb-pillar__title">Открытое общество: сцена, выставки и школа наставников</h3>
+        <p class="bb-pillar__desc">
+          Концерты, городские выставки, фотопроекты «Спасибо за тебя» и «Обнимая крыльями», стажировки специалистов и подготовка волонтёров-наставников.
+        </p>
+        <p class="bb-pillar__meta">
+          Театральная студия · Ансамбль · Школа волонтёров · Фотопроекты
+        </p>
+        <a href="/o-nas/komanda/" class="bb-btn bb-btn--outline">Познакомиться с командой →</a>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- 6. Editorial Magazine Pull-Quotes: Voices of Parents -->
+<section class="container">
+  <div class="bb-sec-head">
+    <h2 class="bb-sec-title">Прямая речь <span>родителей</span></h2>
+    <a class="bb-sec-link" href="/o-nas/otzyvy/">Все истории и отзывы →</a>
+  </div>
+
+  <div class="bb-voices">
+    <blockquote class="bb-voice">
+      <p class="bb-voice__text">
+        «Мы часто ходим в театр, и сын всегда хотел попробовать себя на сцене. Благодаря „Синей птице“ мечта Влада исполнилась — он выступил как настоящий артист!»
+      </p>
+      <footer class="bb-voice__author">Нина Крамарева — мама Влада</footer>
+    </blockquote>
+
+    <blockquote class="bb-voice">
+      <p class="bb-voice__text">
+        «Благодаря занятиям адаптивной физкультурой Миша поехал на велосипеде, а на музейных уроках открылся с новой стороны — с живым восторгом от экспозиций.»
+      </p>
+      <footer class="bb-voice__author">Яна Филон — мама Миши</footer>
+    </blockquote>
+
+    <blockquote class="bb-voice">
+      <p class="bb-voice__text">
+        «За год динамика колоссальная: Валера стал усидчивее, общительнее, развивается понимание речи — и в свой любимый кабинет он каждый раз бежит с радостью.»
+      </p>
+      <footer class="bb-voice__author">Ирина Тарасенко — мама Валеры</footer>
+    </blockquote>
+  </div>
+</section>
+
+<!-- 7. Stark High-Contrast Editorial Help Strip -->
+<section class="container">
+  <div class="bb-help-band">
+    <div>
+      <div class="bb-manifesto__kicker" style="margin-bottom:10px;">Помогать легко</div>
+      <h2 class="bb-help-band__title">Каждый перевод по QR-коду СБП — это реальный час занятий для ребёнка</h2>
+      <p class="bb-help-band__text">
+        Без комиссий и сложных анкет. Все поступления и целевые расходы ежемесячно публикуются в открытых ведомостях («Золотой стандарт» годового отчёта НКО и рейтинг RAEX).
+      </p>
+    </div>
+    <div class="bb-help-band__actions">
+      <a href="/help/" class="bb-btn bb-btn--white bb-btn--lg">Помочь по QR СБП или реквизитам →</a>
+      <a href="/otchety/" style="color:#FFFFFF;font-weight:600;border-bottom:1.5px solid rgba(255,255,255,0.65);padding-bottom:2px;">Ежемесячные финансовые отчёты</a>
+    </div>
+  </div>
+</section>
+
+<!-- 8. Live EDW News/Reports Photo Grid & Editorial FAQ -->
+<div class="content" style="padding-bottom:28px;">
   {% render_blocks blocks %}
 </div>
 {% endblock %}

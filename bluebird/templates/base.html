@@ -3,58 +3,37 @@
 
 {% block extra_head %}
   <link rel="icon" href="{% static 'bluebird/brand/logo-bluebird.svg' %}" type="image/svg+xml">
-  <link rel="stylesheet" href="{% static 'bluebird/bluebird.css' %}?v=1">
+  <link rel="stylesheet" href="{% static 'bluebird/bluebird.css' %}?v=6">
 {% endblock %}
 
 {% block header %}
 <div id="bb-a11y-panel" class="bb-a11y-panel" hidden role="region" aria-label="Настройки доступности (ГОСТ Р 52872)">
   <div class="container bb-a11y-panel__inner">
     <div class="bb-a11y-group">
-      <span class="bb-a11y-label">Размер шрифта:</span>
+      <span class="bb-a11y-label">Шрифт:</span>
       <button type="button" class="bb-a11y-btn is-active" data-a11y-scale="100">А</button>
       <button type="button" class="bb-a11y-btn" data-a11y-scale="125">А+</button>
       <button type="button" class="bb-a11y-btn" data-a11y-scale="150">А++</button>
     </div>
     <div class="bb-a11y-group">
-      <span class="bb-a11y-label">Цветовая схема:</span>
+      <span class="bb-a11y-label">Контраст:</span>
       <button type="button" class="bb-a11y-btn is-active" data-a11y-theme="default">Тёплая</button>
       <button type="button" class="bb-a11y-btn" data-a11y-theme="bw">Ч/Б</button>
       <button type="button" class="bb-a11y-btn" data-a11y-theme="wb">Инверсная</button>
       <button type="button" class="bb-a11y-btn" data-a11y-theme="blue">Синяя</button>
     </div>
     <div class="bb-a11y-group">
-      <button type="button" class="bb-a11y-btn" data-a11y-calm>Спокойный режим (без анимаций)</button>
-      <button type="button" class="bb-a11y-btn" data-a11y-reset>Обычная версия</button>
-    </div>
-  </div>
-</div>
-
-<div class="bb-topbar">
-  <div class="container bb-topbar__inner">
-    <span>Помощь детям с РАС и ментальными нарушениями и их семьям</span>
-    <div class="bb-topbar__right">
-      <a href="{{ ngo_consult_phone_href }}">Консультация: {{ ngo_consult_phone }}</a>
-      <button type="button" class="bb-a11y-toggle" data-toggle-a11y aria-expanded="false" aria-controls="bb-a11y-panel">
-        <span>👁</span>
-        <span>Для слабовидящих</span>
-      </button>
+      <button type="button" class="bb-a11y-btn" data-a11y-calm>Спокойный режим</button>
+      <button type="button" class="bb-a11y-btn" data-a11y-reset>Сбросить</button>
     </div>
   </div>
 </div>
 
 <header class="bb-header">
   <div class="container bb-header__main">
-    <a class="bb-brand" href="/" title="{{ ngo_org_short }}">
-      <img class="bb-brand__logo" src="{% static 'bluebird/brand/logo-bluebird.svg' %}" alt="Логотип Синяя птица">
-      <span class="bb-brand__text">
-        <span class="bb-brand__title">Синяя птица</span>
-        <span class="bb-brand__sub">Региональная общественная организация помощи семьям</span>
-      </span>
+    <a class="bb-brand" href="/" aria-label="{{ ngo_org_short }} — на главную">
+      <img class="bb-brand__logo" src="{% static 'bluebird/brand/logo-bluebird.svg' %}" alt="{{ ngo_org_short }}">
     </a>
-
-    <button type="button" class="bb-burger" data-bb-burger aria-expanded="false" aria-label="Меню">
-      ☰ Меню
-    </button>
 
     <nav class="bb-nav" data-bb-nav aria-label="Основная навигация">
       <ul class="bb-nav__list">
@@ -78,18 +57,30 @@
             {% endwith %}
           {% endif %}
         {% endfor %}
+        <li class="bb-nav__item">
+          <a class="bb-nav__link" href="/#masterskie">Мастерские</a>
+        </li>
       </ul>
     </nav>
 
     <div class="bb-header__actions">
       {% knowledge_search_config as ks_cfg %}
       {% if ks_cfg.public_ui_enabled %}
-        <button type="button" class="bb-search-btn" data-open-knowledge-search aria-label="Поиск по сайту (⌘K)">
-          🔍 <span>Поиск</span> <kbd>⌘K</kbd>
+        <button type="button" class="bb-icon-btn" data-open-knowledge-search title="Поиск по сайту (⌘K)" aria-label="Поиск по сайту">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
         </button>
       {% endif %}
-      <a href="/roditelyam/konsultaciya/" class="bb-btn bb-btn--outline">Получить помощь</a>
-      <a href="/help/" class="bb-btn bb-btn--accent">Помочь детям</a>
+      <button type="button" class="bb-calm-pill" data-a11y-calm title="Сенсорно-спокойная палитра без ярких раздражителей и анимаций">
+        <span class="bb-calm-pill__dot" aria-hidden="true"></span>
+        <span>Спокойный тон</span>
+      </button>
+      <button type="button" class="bb-icon-btn" data-toggle-a11y aria-expanded="false" aria-controls="bb-a11y-panel" title="Версия для слабовидящих (ГОСТ Р 52872)" aria-label="Настройки доступности">
+        Аа
+      </button>
+      <a href="/help/" class="bb-btn bb-btn--accent bb-btn--sm">Помочь</a>
+      <button type="button" class="bb-burger" data-bb-burger aria-expanded="false" aria-label="Открыть меню">
+        ☰ Меню
+      </button>
     </div>
   </div>
 </header>
@@ -98,51 +89,63 @@
 {% block footer %}
 <footer class="bb-footer">
   <div class="container">
+    <div class="bb-footer__top">
+      <p class="bb-footer__statement">
+        Синяя птица <span>тут рядом</span> — с детьми с аутизмом и их близкими в Белгородской области.
+      </p>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;">
+        <a href="/roditelyam/konsultaciya/" class="bb-btn bb-btn--white">Записаться на консультацию</a>
+        <a href="/help/" class="bb-btn bb-btn--accent">Поддержать работу центра</a>
+      </div>
+    </div>
+
     <div class="bb-footer__grid">
       <div>
-        <h4 class="bb-footer__heading">{{ ngo_org_short }}</h4>
-        <p style="margin:0 0 12px;font-size:0.9rem;opacity:0.9;">
-          Мы помогаем детям с расстройствами аутистического спектра и другими ментальными нарушениями расти, учиться, дружить и раскрывать свои способности.
+        <h4 class="bb-footer__heading">Об организации</h4>
+        <p style="margin:0 0 14px;font-size:0.93rem;line-height:1.55;opacity:0.86;">
+          Белгородская региональная общественная организация «Синяя птица». С 2015 года объединяем семьи, педагогов, психологов и волонтёров.
         </p>
-        <p style="margin:0;font-size:0.84rem;opacity:0.8;">
+        <p style="margin:0;font-size:0.84rem;opacity:0.65;">
           ОГРН {{ ngo_requisites.ogrn }} · ИНН {{ ngo_requisites.inn }}
         </p>
       </div>
 
       <div>
-        <h4 class="bb-footer__heading">Семьям и родителям</h4>
+        <h4 class="bb-footer__heading">Семьям и детям</h4>
         <ul class="bb-footer__list">
-          <li><a href="/roditelyam/konsultaciya/">Первичная консультация</a></li>
-          <li><a href="/roditelyam/marshruty-pomoshhi/">Маршруты помощи</a></li>
-          <li><a href="/roditelyam/gos-zanyatiya/">Бесплатные занятия</a></li>
-          <li><a href="/proekty/">Программы и студии</a></li>
+          <li><a href="/roditelyam/konsultaciya/">Бесплатная первичная консультация</a></li>
+          <li><a href="/roditelyam/marshruty-pomoshhi/">Маршруты ранней помощи</a></li>
+          <li><a href="/roditelyam/gos-zanyatiya/">Занятия в госучреждениях</a></li>
+          <li><a href="/proekty/">Инклюзивные мастерские и студии</a></li>
+          <li><a href="/proekty/spasibo/">Спецпроект «Спасибо за тебя»</a></li>
         </ul>
       </div>
 
       <div>
-        <h4 class="bb-footer__heading">Прозрачность и отчёты</h4>
+        <h4 class="bb-footer__heading">Открытость и документы</h4>
         <ul class="bb-footer__list">
-          <li><a href="/otchety/">Публичные и ежемесячные отчёты</a></li>
-          <li><a href="/otchety/dokumenty/">Устав и официальные документы</a></li>
+          <li><a href="/otchety/">Ежемесячные и годовые отчёты</a></li>
+          <li><a href="/o-nas/komanda/">Команда специалистов</a></li>
+          <li><a href="/otchety/dokumenty/">Устав и свидетельства</a></li>
           <li><a href="/otchety/oferta/">Публичная оферта пожертвования</a></li>
-          <li><a href="/otchety/personal-data/">Политика обработки ПДн</a></li>
+          <li><a href="/otchety/personal-data/">Персональные данные (152-ФЗ)</a></li>
         </ul>
       </div>
 
       <div>
-        <h4 class="bb-footer__heading">Контакты</h4>
+        <h4 class="bb-footer__heading">Семейный центр</h4>
         <ul class="bb-footer__list">
-          <li><a href="{{ ngo_consult_phone_href }}">{{ ngo_consult_phone }}</a></li>
+          <li><a href="{{ ngo_consult_phone_href }}" style="font-weight:700;font-size:1.08rem;">{{ ngo_consult_phone }}</a></li>
           <li><a href="mailto:{{ ngo_email }}">{{ ngo_email }}</a></li>
-          <li>{{ ngo_address }}</li>
-          <li style="margin-top:8px;"><a href="/help/" class="bb-btn bb-btn--accent" style="padding:7px 15px;">Поддержать организацию →</a></li>
+          <li style="opacity:0.82;">{{ ngo_address }}</li>
+          <li><a href="/o-nas/kontakty/">Схема проезда и контакты →</a></li>
         </ul>
       </div>
     </div>
 
     <div class="bb-footer__bottom">
-      <span>© {% now "Y" %} {{ ngo_org_short }}</span>
-      <span>Платформа: открытый движок <a href="https://github.com/infolabs/edw-publisher" target="_blank" rel="noopener">edw-publisher</a> (Инфолабс)</span>
+      <span>© 2015–{% now "Y" %} {{ ngo_org_short }}</span>
+      <span>Открытая платформа <a href="https://github.com/infolabs/edw-publisher" target="_blank" rel="noopener">edw-publisher</a> · <a href="/feeds/main.xml">RSS</a></span>
     </div>
   </div>
 </footer>
@@ -152,14 +155,14 @@
 <div class="bb-modal" id="bb-kb-modal" role="dialog" aria-modal="true" aria-label="Умный поиск по базе знаний">
   <div class="bb-modal__box">
     <form action="/search/" method="get" class="bb-kb-head">
-      <span>🔍</span>
-      <input type="search" name="q" data-kb-input placeholder="Маршруты помощи, консультация, студии, отчёты…" autocomplete="off">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+      <input type="search" name="q" data-kb-input placeholder="Консультация логопеда, маршруты помощи, мастерские, отчёты…" autocomplete="off">
       <button type="button" class="bb-a11y-btn" data-kb-close>ESC</button>
     </form>
     <div class="bb-kb-body" data-kb-results></div>
     <div class="bb-kb-foot">
-      <span style="color:var(--bb-muted);">Гибридный поиск по материалам портала</span>
-      <a href="/search/" data-kb-all-link style="font-weight:600;">Страница поиска →</a>
+      <span style="color:var(--bb-muted);">Гибридный поиск по материалам «Синей птицы»</span>
+      <a href="/search/" data-kb-all-link style="font-weight:700;color:var(--bb-primary);">Все результаты →</a>
     </div>
   </div>
 </div>
@@ -168,5 +171,5 @@
 
 {% block scripts %}
   <script src="{% static 'edw_publisher/forms.js' %}?v=2" defer></script>
-  <script src="{% static 'bluebird/site.js' %}?v=1" defer></script>
+  <script src="{% static 'bluebird/site.js' %}?v=5" defer></script>
 {% endblock %}

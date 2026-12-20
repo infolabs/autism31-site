@@ -7,18 +7,18 @@
 <section class="mk-page-header">
   <div class="container">
     {% include "partials/breadcrumbs.html" %}
-    <div style="display:flex;align-items:center;gap:24px;flex-wrap:wrap;margin-top:8px;">
+    <div style="display:flex;align-items:center;gap:28px;flex-wrap:wrap;margin-top:12px;">
       {% if photo_url %}
-        <img src="{{ photo_url }}" alt="{{ person.name }}" style="width:128px;height:128px;border-radius:50%;object-fit:cover;border:3px solid var(--bb-card);box-shadow:var(--bb-shadow);">
+        <img src="{{ photo_url }}" alt="{{ person.name }}" style="width:152px;height:152px;border-radius:30px;object-fit:cover;object-position:center 18%;border:1px solid var(--bb-border);">
       {% else %}
-        <div style="width:112px;height:112px;border-radius:50%;background:var(--bb-primary);color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:700;">
+        <div style="width:136px;height:136px;border-radius:30px;background:var(--bb-primary);color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:2.2rem;font-weight:700;">
           {{ person.initials }}
         </div>
       {% endif %}
       <div style="flex:1;min-width:240px;">
         <h1 class="mk-page-header__title">{{ person.name }}</h1>
-        {% if person.position %}<p style="margin:6px 0 0;font-weight:700;color:var(--bb-primary);font-size:1.08rem;">{{ person.position }}</p>{% endif %}
-        {% if person.headline %}<p class="mk-page-header__lead" style="margin-top:6px;">{{ person.headline }}</p>{% endif %}
+        {% if person.position %}<p style="margin:8px 0 0;font-weight:700;color:var(--bb-accent);font-size:1.15rem;">{{ person.position }}</p>{% endif %}
+        {% if person.headline %}<p class="mk-page-header__lead" style="margin-top:8px;">{{ person.headline }}</p>{% endif %}
       </div>
     </div>
   </div>
@@ -29,8 +29,8 @@
     <div class="col-lg-8">
       {% if person.bio %}
         <div class="bb-card">
-          <h2 style="margin:0 0 10px;font-size:1.2rem;color:var(--bb-primary);">О специалисте</h2>
-          <p style="margin:0;">{{ person.bio }}</p>
+          <h2 style="margin:0 0 10px;font-size:1.25rem;color:var(--bb-ink);">О специалисте</h2>
+          <p style="margin:0;font-size:1.06rem;">{{ person.bio }}</p>
         </div>
       {% endif %}
       {% render_blocks blocks %}
@@ -41,17 +41,17 @@
           <h3 class="mk-sidebar-widget__title">Направления работы</h3>
           <div style="display:flex;flex-wrap:wrap;gap:8px;">
             {% for comp in competencies %}
-              <span class="mk-kb-chip">{{ comp }}</span>
+              <span class="bb-tag">{{ comp }}</span>
             {% endfor %}
           </div>
         </div>
       {% endif %}
       <div class="mk-sidebar-widget">
         <h3 class="mk-sidebar-widget__title">Первичная консультация</h3>
-        <p style="margin:0 0 12px;font-size:0.92rem;color:var(--bb-muted);">
-          Свяжитесь с координатором, чтобы подобрать удобное время очной встречи.
+        <p style="margin:0 0 14px;font-size:0.94rem;color:var(--bb-muted);">
+          Свяжитесь с координатором семейного центра, чтобы подобрать удобное время очной встречи.
         </p>
-        <a href="/roditelyam/konsultaciya/" class="bb-btn bb-btn--primary w-100">Записаться на консультацию</a>
+        <a href="/roditelyam/konsultaciya/" class="bb-btn bb-btn--accent w-100">Записаться на консультацию</a>
       </div>
     </aside>
   </div>

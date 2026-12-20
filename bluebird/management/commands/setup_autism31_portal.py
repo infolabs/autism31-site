@@ -656,9 +656,15 @@ class Command(BaseCommand):
             p_path = sk["path"]
             if p_path in pages_by_path:
                 pg = pages_by_path[p_path]
+                upd: list[str] = []
                 if sk.get("layout_key") and pg.layout_key != sk["layout_key"]:
                     pg.layout_key = sk["layout_key"]
-                    pg.save(update_fields=["layout_key"])
+                    upd.append("layout_key")
+                if sk.get("menu_title") and pg.menu_title != sk["menu_title"]:
+                    pg.menu_title = sk["menu_title"]
+                    upd.append("menu_title")
+                if upd:
+                    pg.save(update_fields=upd)
                 continue
             parent_p = sk.get("parent_path", "/")
             parent_obj = None if parent_p == "/" and p_path.count("/") == 2 else pages_by_path.get(parent_p)
@@ -688,33 +694,15 @@ class Command(BaseCommand):
                     data=block_registry.validate(bt, bd),
                 )
 
-        # 1. Home page '/'
+        # 1. Home page '/' — live EDW highlights DataMart + editorial FAQ below photographic sections
         _set_blocks(
             home,
             [
                 (
-                    "rich_text",
-                    {
-                        "html": (
-                            '<div class="row g-4">'
-                            '<div class="col-md-4"><div class="bb-card"><h3>Маршрут для родителей</h3>'
-                            '<p>Бесплатная первичная встреча, план ранней помощи, государственные коррекционные занятия и родительский клуб.</p>'
-                            '<p><a href="/roditelyam/" class="bb-btn bb-btn--outline">Перейти в раздел →</a></p></div></div>'
-                            '<div class="col-md-4"><div class="bb-card"><h3>Инклюзивные мастерские</h3>'
-                            '<p>Театральная, швейная, художественная и музыкальная студии, АФК, логопеды, дефектологи и школа наставников.</p>'
-                            '<p><a href="/proekty/" class="bb-btn bb-btn--outline">Все программы →</a></p></div></div>'
-                            '<div class="col-md-4"><div class="bb-card"><h3>Открытая отчётность</h3>'
-                            '<p>Ежемесячные отчёты о каждом пожертвовании, «Золотой стандарт» годового отчёта НКО и документы Минюста.</p>'
-                            '<p><a href="/otchety/" class="bb-btn bb-btn--outline">Смотреть отчёты →</a></p></div></div>'
-                            "</div>"
-                        )
-                    },
-                ),
-                (
                     "datamart_embed",
                     {
                         "data_mart_id": dms["own_highlights"].pk,
-                        "title": "Новости, события и свежие отчёты «Синей птицы»",
+                        "title": "Последние события и отчёты «Синей птицы»",
                         "limit": 6,
                         "view": "tile",
                         "template_name": "data_mart_no_tree",
@@ -736,7 +724,7 @@ class Command(BaseCommand):
                             },
                             {
                                 "question": "Как проверить, на что направляются благотворительные пожертвования?",
-                                "answer": "В разделе «Отчёты и документы» (/otchety/) ежемесячно публикуются ведомости поступлений и расходов, а также годовые публичные отчёты, отмеченные «Золотым стандартом» отчётности НКО.",
+                                "answer": "В разделе «Отчёты» (/otchety/) ежемесячно публикуются ведомости поступлений и расходов, а также годовые публичные отчёты, отмеченные «Золотым стандартом» отчётности НКО и рейтингом RAEX.",
                             },
                         ],
                     },
@@ -789,8 +777,8 @@ class Command(BaseCommand):
                             "title": "Ежемесячные, годовые и финансовые отчёты",
                             "limit": 20,
                             "view": "list",
-                            "template_name": "data_mart",
-                            "show_tree": True,
+                            "template_name": "data_mart_no_tree",
+                            "show_tree": False,
                             "date_filter": "toolbar",
                             "date_label": "Период отчётов",
                         },
@@ -810,8 +798,8 @@ class Command(BaseCommand):
                             "title": "Специалисты семейного центра",
                             "limit": 48,
                             "view": "tile",
-                            "template_name": "data_mart",
-                            "show_tree": True,
+                            "template_name": "data_mart_no_tree",
+                            "show_tree": False,
                         },
                     ),
                 ],

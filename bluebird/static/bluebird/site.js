@@ -237,5 +237,86 @@
         }, 180);
       });
     }
+
+    /* 6. Mount interactive django-edw React DataMart bundle (portraits, covers, rubricator, v0.2 temporal slider) */
+    if (document.querySelector(".ex-data-mart")) {
+      var RU = {
+        "Reset all filters": "Сбросить все фильтры",
+        "Active filters": "Активные фильтры",
+        "Rubricator": "Рубрикатор",
+        "Search rubrics...": "Поиск по рубрикам…",
+        "Exclude (Alt + click)": "Исключить (Alt + клик)",
+        "Filters": "Фильтры",
+        "All": "Все",
+        "Sort": "Сортировать",
+        "Sort by": "Сортировать",
+        "Quantity": "Кол-во",
+        "View as": "Вид",
+        "List view": "Список",
+        "Tile view": "Плитка",
+        "Table view": "Таблица",
+        "Map view": "На карте",
+        "list": "Список",
+        "tile": "Плитка",
+        "of": "из",
+        "from": "из",
+        "Loading...": "Загрузка…",
+        "No results": "Ничего не найдено",
+        "No data": "Нет данных",
+        "Selected": "Выбрано",
+        "Reset": "Сбросить",
+        "Clear search": "Очистить поиск",
+        "Close": "Закрыть",
+        "Collapse branch": "Свернуть ветку",
+        "Expand branch": "Раскрыть ветку",
+        "Period": "Период",
+        "7 d.": "7 дн.",
+        "30 d.": "30 дн.",
+        "Year": "Год",
+        "today": "сегодня",
+        "From": "С",
+        "To": "По",
+        "Period start": "Начало периода",
+        "Period end": "Конец периода",
+        "10 y.": "10 л.",
+        "5 y.": "5 л.",
+        "3 y.": "3 г.",
+        "1 y.": "1 г.",
+        "3 mo.": "3 мес."
+      };
+      var prevGettext = typeof window.gettext === "function" ? window.gettext : null;
+      window.gettext = function (t) {
+        if (prevGettext) {
+          var res = prevGettext(t);
+          if (res && res !== t) return res;
+        }
+        return Object.prototype.hasOwnProperty.call(RU, t) ? RU[t] : t;
+      };
+      window.ngettext = window.ngettext || function (s, p, n) { return n === 1 ? s : p; };
+      window.Urls = window.Urls || {
+        "edw:data-mart-entity-list": function (martId, fmt) {
+          return "/edw/api/data-marts/" + martId + "/entities." + (fmt || "json");
+        },
+        "edw:data-mart-entity-by-subject-list": function (martId, subjIds, fmt) {
+          return "/edw/api/data-marts/" + martId + "/entities/" + subjIds + "/subj." + (fmt || "json");
+        },
+        "edw:data-mart-term-tree": function (martId, fmt) {
+          return "/edw/api/data-marts/" + martId + "/terms/tree." + (fmt || "json");
+        },
+        "edw:entity-detail": function (entityId, fmt) {
+          return "/edw/api/entities/" + entityId + "." + (fmt || "json");
+        }
+      };
+      var loadScript = function (src, onload) {
+        var s = document.createElement("script");
+        s.src = src;
+        s.defer = true;
+        if (onload) s.onload = onload;
+        document.body.appendChild(s);
+      };
+      loadScript("/static/edw/lib/spin/spin.min.js", function () {
+        loadScript("/static/edw/js/bundle.js?v=20");
+      });
+    }
   });
 })();

@@ -27,7 +27,7 @@ from bluebird.models import (
 
 _ALLOWED_RELPATH_RE = re.compile(
     r"^(?:filer_public|filer_public_thumbnails|avatars|og_covers|logo|uploads)/"
-    r"[A-Za-z0-9_./#-]+\.(?:png|jpe?g|gif|webp|ico|svg|pdf|docx?|xlsx?|pptx?|rtf|odt|zip|mp4|webm|vtt)$",
+    r"[A-Za-z0-9_,./#-]+\.(?:png|jpe?g|gif|webp|ico|svg|pdf|docx?|xlsx?|pptx?|rtf|odt|zip|mp4|webm|vtt)$",
     re.IGNORECASE,
 )
 
