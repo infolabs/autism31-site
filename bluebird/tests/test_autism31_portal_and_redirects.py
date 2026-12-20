@@ -383,5 +383,26 @@ def test_unpack_portal_pdfs_populates_routes_reviews_and_annual_reports(client):
     assert gate_resp["X-Accel-Redirect"].startswith("/_internal_media/avatars/person-")
 
 
+@pytest.mark.django_db
+def test_search_modal_and_search_page_render_bluebird_example_queries(client):
+    call_command("setup_autism31_portal", "--skip-network")
+
+    help_resp = client.get("/help/")
+    assert help_resp.status_code == 200
+    help_html = help_resp.content.decode("utf-8")
+    assert "Примеры поисковых запросов" in help_html
+    assert 'data-kb-example="маршруты помощи и ПМПК"' in help_html
+    assert 'data-kb-example="первичная консультация для семьи"' in help_html
+
+    search_resp = client.get("/search/")
+    assert search_resp.status_code == 200
+    search_html = search_resp.content.decode("utf-8")
+    assert "Поиск по материалам" in search_html
+    assert 'class="bb-title-accent"' in search_html
+    assert "Маршруты помощи и ПМПК" in search_html
+    assert "электронный документооборот ОСК" not in search_html
+
+
+
 
 

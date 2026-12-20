@@ -22,7 +22,7 @@
   })();
 </script>
 <link rel="stylesheet" href="{% static 'lib/font-awesome/css/font-awesome.min.css' %}">
-<link rel="stylesheet" href="{% static 'bluebird/bluebird.css' %}?v=24">
+<link rel="stylesheet" href="{% static 'bluebird/bluebird.css' %}?v=25">
 {% endblock %}
 
 {% block header %}
@@ -227,7 +227,21 @@
         placeholder="Консультация логопеда, маршруты помощи, мастерские, отчёты…" autocomplete="off">
       <button type="button" class="bb-a11y-btn" data-kb-close>ESC</button>
     </form>
-    <div class="bb-kb-body" data-kb-results></div>
+    <div class="bb-kb-body">
+      <div data-kb-results hidden></div>
+      <div class="bb-kb-suggestions" data-kb-suggestions>
+        <div class="bb-kb-suggestions__label">Примеры поисковых запросов</div>
+        <div class="bb-kb-examples">
+          <button type="button" class="bb-kb-example-chip" data-kb-example="первичная консультация для семьи">Первичная консультация для семьи</button>
+          <button type="button" class="bb-kb-example-chip" data-kb-example="маршруты помощи и ПМПК">Маршруты помощи и ПМПК</button>
+          <button type="button" class="bb-kb-example-chip" data-kb-example="бесплатные занятия в госучреждениях">Бесплатные занятия в госучреждениях</button>
+          <button type="button" class="bb-kb-example-chip" data-kb-example="инклюзивные мастерские">Инклюзивные мастерские</button>
+          <button type="button" class="bb-kb-example-chip" data-kb-example="фотопроект Обнимая крыльями">Фотопроект «Обнимая крыльями»</button>
+          <button type="button" class="bb-kb-example-chip" data-kb-example="годовой отчёт 2024">Годовой отчёт 2024</button>
+          <button type="button" class="bb-kb-example-chip" data-kb-example="помощь по QR-коду и реквизиты">Помощь по QR-коду и реквизиты</button>
+        </div>
+      </div>
+    </div>
     <div class="bb-kb-foot">
       <span style="color:var(--bb-muted);">Гибридный поиск по материалам «Синей птицы»</span>
       <a href="/search/" data-kb-all-link style="font-weight:700;color:var(--bb-primary);">Все результаты →</a>
@@ -240,5 +254,5 @@
 {% block scripts %}
 <script src="{% static 'edw_publisher/forms.js' %}?v=2" defer></script>
 <script src="{% static 'edw_publisher/gallery.js' %}?v=1" defer></script>
-<script src="{% static 'bluebird/site.js' %}?v=9" defer></script>
+<script src="{% static 'bluebird/site.js' %}?v=11" defer></script>
 {% endblock %}

@@ -1,0 +1,324 @@
+{% extends "base.html" %}
+{% load publisher_tags %}
+
+{% block body_class %}page{% endblock %}
+{% block body_attrs %}id="knowledge-search"{% endblock %}
+
+{% block content %}
+<section class="mk-page-header">
+  <div class="container">
+    <nav aria-label="Хлебные крошки">
+      <ol class="mk-breadcrumbs">
+        <li>
+          <a class="mk-breadcrumbs__home" href="/" title="На главную">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 10.5L12 3l9 7.5"></path>
+              <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"></path>
+            </svg>
+            <span>Главная</span>
+          </a>
+        </li>
+        <li class="mk-breadcrumbs__sep" aria-hidden="true">/</li>
+        {% if query %}
+          <li>
+            <a href="/search/">Поиск по материалам</a>
+          </li>
+          <li class="mk-breadcrumbs__sep" aria-hidden="true">/</li>
+          <li>
+            <span aria-current="page">«{{ query|truncatechars:48 }}»</span>
+          </li>
+        {% else %}
+          <li>
+            <span aria-current="page">Поиск по материалам</span>
+          </li>
+        {% endif %}
+      </ol>
+    </nav>
+    <div class="bb-eyebrow bb-eyebrow--inner">
+      <span class="bb-eyebrow__dot" aria-hidden="true"></span>
+      <span>База знаний · БРОО «Синяя птица»</span>
+    </div>
+    <h1 class="mk-page-header__title">{{ "Поиск по материалам «Синей птицы»"|accent_quotes }}</h1>
+    <p class="mk-page-header__lead">
+      Гибридный смысловой поиск по маршрутам помощи семье, консультациям, инклюзивным мастерским, проектам, отчётам и специалистам центра
+      {% if knowledge_status.total_chunks %}
+        <span class="mk-kb-meta-pill">
+          {{ knowledge_status.total_chunks }} фрагментов ·
+          {% if search_report.mode_used == 'hybrid' or knowledge_status.embedder_online and knowledge_status.vector_chunks %}
+            Hybrid RAG
+          {% else %}
+            Полнотекстовый поиск
+          {% endif %}
+        </span>
+      {% endif %}
+    </p>
+  </div>
+</section>
+
+<div class="content mk-kb-results-section mk-kb-wrap">
+  <div class="container">
+    <form method="get" action="/search/" class="mk-kb-search-form" role="search">
+      <div class="mk-kb-search-bar">
+        <span class="mk-kb-search-bar__icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </span>
+        <input
+          type="search"
+          name="q"
+          value="{{ query }}"
+          class="mk-kb-search-bar__input"
+          placeholder="Например: первичная консультация, маршруты помощи и ПМПК, логопед, мастерские, годовой отчёт…"
+          autocomplete="off"
+          autofocus
+        >
+        {% if active_kind %}<input type="hidden" name="kind" value="{{ active_kind }}">{% endif %}
+        {% if active_year %}<input type="hidden" name="year" value="{{ active_year }}">{% endif %}
+        {% if group_mode == 'kind' and not active_kind %}<input type="hidden" name="group" value="kind" data-kb-group-input>{% endif %}
+        <button type="submit" class="mk-kb-search-bar__submit">Найти</button>
+      </div>
+
+      <div class="mk-kb-filters">
+        <a href="/search/?q={{ query|urlencode }}{% if active_year %}&amp;year={{ active_year }}{% endif %}{% if group_mode == 'kind' %}&amp;group=kind{% endif %}"
+           class="mk-kb-chip{% if not active_kind %} is-active{% endif %}">
+          Все разделы
+          {% if query and search_report.facets.total_all_kinds %}<span>{{ search_report.facets.total_all_kinds }}</span>{% elif query and search_report.total_candidates %}<span>{{ search_report.total_candidates }}</span>{% endif %}
+        </a>
+        <a href="/search/?q={{ query|urlencode }}&amp;kind=page{% if active_year %}&amp;year={{ active_year }}{% endif %}"
+           class="mk-kb-chip{% if active_kind == 'page' %} is-active{% endif %}">
+          Разделы и памятки
+          {% if search_report.facets.by_kind.page %}<span>{{ search_report.facets.by_kind.page }}</span>{% endif %}
+        </a>
+        <a href="/search/?q={{ query|urlencode }}&amp;kind=publication{% if active_year %}&amp;year={{ active_year }}{% endif %}"
+           class="mk-kb-chip{% if active_kind == 'publication' %} is-active{% endif %}">
+          Проекты, новости и отчёты
+          {% if search_report.facets.by_kind.publication %}<span>{{ search_report.facets.by_kind.publication }}</span>{% endif %}
+        </a>
+        <a href="/search/?q={{ query|urlencode }}&amp;kind=person{% if active_year %}&amp;year={{ active_year }}{% endif %}"
+           class="mk-kb-chip{% if active_kind == 'person' %} is-active{% endif %}">
+          Команда и истории семей
+          {% if search_report.facets.by_kind.person %}<span>{{ search_report.facets.by_kind.person }}</span>{% endif %}
+        </a>
+        {% if active_year %}
+          <a href="/search/?q={{ query|urlencode }}{% if active_kind %}&amp;kind={{ active_kind }}{% endif %}"
+             class="mk-kb-chip is-active" title="Сбросить фильтр года">
+            Год: {{ active_year }} &times;
+          </a>
+        {% endif %}
+      </div>
+    </form>
+
+    {% if not query %}
+      <div class="mk-kb-empty mk-kb-empty--welcome">
+        <h3>Введите жизненную ситуацию, направление занятий или вопрос своими словами</h3>
+        <p>Поисковая система понимает как названия программ, документов и специалистов, так и вопросы родителей на естественном языке.</p>
+        <div class="mk-kb-examples">
+          <a href="/search/?q=%D0%BF%D0%B5%D1%80%D0%B2%D0%B8%D1%87%D0%BD%D0%B0%D1%8F+%D0%BA%D0%BE%D0%BD%D1%81%D1%83%D0%BB%D1%8C%D1%82%D0%B0%D1%86%D0%B8%D1%8F+%D0%B4%D0%BB%D1%8F+%D1%81%D0%B5%D0%BC%D1%8C%D0%B8" class="mk-kb-example">Первичная консультация для семьи</a>
+          <a href="/search/?q=%D0%BC%D0%B0%D1%80%D1%88%D1%80%D1%83%D1%82%D1%8B+%D0%BF%D0%BE%D0%BC%D0%BE%D1%89%D0%B8+%D0%B8+%D0%9F%D0%9C%D0%9F%D0%9A" class="mk-kb-example">Маршруты помощи и ПМПК</a>
+          <a href="/search/?q=%D0%B1%D0%B5%D1%81%D0%BF%D0%BB%D0%B0%D1%82%D0%BD%D1%8B%D0%B5+%D0%B7%D0%B0%D0%BD%D1%8F%D1%82%D0%B8%D1%8F+%D0%B2+%D0%B3%D0%BE%D1%81%D1%83%D1%87%D1%80%D0%B5%D0%B6%D0%B4%D0%B5%D0%BD%D0%B8%D1%8F%D1%85" class="mk-kb-example">Бесплатные занятия в госучреждениях</a>
+          <a href="/search/?q=%D0%B8%D0%BD%D0%BA%D0%BB%D1%8E%D0%B7%D0%B8%D0%B2%D0%BD%D1%8B%D0%B5+%D0%BC%D0%B0%D1%81%D1%82%D0%B5%D1%80%D1%81%D0%BA%D0%B8%D0%B5" class="mk-kb-example">Инклюзивные мастерские</a>
+          <a href="/search/?q=%D1%84%D0%BE%D1%82%D0%BE%D0%BF%D1%80%D0%BE%D0%B5%D0%BA%D1%82+%D0%9E%D0%B1%D0%BD%D0%B8%D0%BC%D0%B0%D1%8F+%D0%BA%D1%80%D1%8B%D0%BB%D1%8C%D1%8F%D0%BC%D0%B8" class="mk-kb-example">Фотопроект «Обнимая крыльями»</a>
+          <a href="/search/?q=%D0%B3%D0%BE%D0%B4%D0%BE%D0%B2%D0%BE%D0%B9+%D0%BE%D1%82%D1%87%D1%91%D1%82+2024" class="mk-kb-example">Годовой отчёт 2024</a>
+          <a href="/search/?q=%D0%BF%D0%BE%D0%BC%D0%BE%D1%89%D1%8C+%D0%BF%D0%BE+QR-%D0%BA%D0%BE%D0%B4%D1%83+%D0%B8+%D1%80%D0%B5%D0%BA%D0%B2%D0%B8%D0%B7%D0%B8%D1%82%D1%8B" class="mk-kb-example">Помощь по QR-коду и реквизиты</a>
+        </div>
+      </div>
+    {% else %}
+      <div class="mk-kb-status-row">
+        <span>
+          По запросу <strong>«{{ query }}»</strong> найдено материалов: <strong>{{ search_report.total_candidates }}</strong>{% if search_report.pagination.total_pages > 1 %} (показаны {{ search_report.pagination.start_index }}–{{ search_report.pagination.end_index }}, стр. {{ search_report.pagination.page }} из {{ search_report.pagination.total_pages }}){% endif %}
+        </span>
+        <div class="mk-kb-status-row__right">
+          {% if not active_kind and search_report.sections|length > 1 %}
+            <div class="mk-kb-view-toggle" role="group" aria-label="Группировка выдачи">
+              <a href="/search/?q={{ query|urlencode }}{% if active_year %}&amp;year={{ active_year }}{% endif %}{% if search_report.pagination.page > 1 %}&amp;page={{ search_report.pagination.page }}{% endif %}"
+                 class="mk-kb-view-toggle__btn{% if group_mode != 'kind' %} is-active{% endif %}"
+                 data-kb-view-switch="relevance">
+                По релевантности
+              </a>
+              <a href="/search/?q={{ query|urlencode }}{% if active_year %}&amp;year={{ active_year }}{% endif %}&amp;group=kind{% if search_report.pagination.page > 1 %}&amp;page={{ search_report.pagination.page }}{% endif %}"
+                 class="mk-kb-view-toggle__btn{% if group_mode == 'kind' %} is-active{% endif %}"
+                 data-kb-view-switch="kind">
+                По разделам
+              </a>
+            </div>
+          {% endif %}
+          <span class="mk-kb-status-row__tech">
+            {% if search_report.mode_used == 'hybrid' %}
+              Hybrid RAG
+            {% else %}
+              FTS
+            {% endif %}
+            · {{ search_report.elapsed_ms }} мс
+          </span>
+        </div>
+      </div>
+
+      {% if search_report.answer_capsule and search_report.answer_capsule.facts %}
+        <aside class="mk-kb-capsule" aria-label="Ключевые факты из базы знаний">
+          <div class="mk-kb-capsule__badge">
+            Проверенные факты портала
+          </div>
+          <ul class="mk-kb-capsule__facts">
+            {% for f in search_report.answer_capsule.facts %}
+              <li>
+                <span>{{ f.fact }}</span>
+                <a href="{{ f.url }}" class="mk-kb-cite">[{{ f.source_index }}] {{ f.title }} →</a>
+              </li>
+            {% endfor %}
+          </ul>
+        </aside>
+      {% endif %}
+
+      {% if search_report.documents %}
+        <div class="mk-kb-list" data-kb-view-panel="relevance"{% if group_mode == 'kind' %} hidden{% endif %}>
+          {% for doc in search_report.documents %}
+            <article class="mk-kb-card">
+              <div class="mk-kb-card__meta">
+                <span class="mk-kb-kind mk-kb-kind--{{ doc.entity_kind }}">{{ doc.entity_kind_label }}</span>
+                {% if doc.published_year %}
+                  <a href="/search/?q={{ query|urlencode }}&amp;year={{ doc.published_year }}" class="mk-kb-year">{{ doc.published_year }} г.</a>
+                {% endif %}
+                <span class="mk-kb-url">{{ doc.base_url }}</span>
+              </div>
+              <h2 class="mk-kb-card__title">
+                <a href="{{ doc.url }}">
+                  {{ doc.title }}{% if doc.primary_section %}<span class="mk-kb-card__subpath"> → {{ doc.primary_section }}</span>{% endif %}
+                </a>
+              </h2>
+              <p class="mk-kb-card__snippet">{{ doc.snippet_html|safe }}</p>
+
+              {% if doc.matched_sections %}
+                <div class="mk-kb-subhits">
+                  {% for sub in doc.matched_sections %}
+                    <div class="mk-kb-subhit">
+                      <a href="{{ sub.url }}" class="mk-kb-subhit__head">
+                        <span class="mk-kb-subhit__arrow" aria-hidden="true">↳</span>
+                        <span>{{ sub.section_title }}</span>
+                      </a>
+                      <p class="mk-kb-subhit__snippet">{{ sub.snippet_html|safe }}</p>
+                    </div>
+                  {% endfor %}
+                </div>
+              {% endif %}
+
+              {% if doc.key_facts %}
+                <div class="mk-kb-card__facts">
+                  {% for kf in doc.key_facts|slice:":3" %}
+                    <span class="mk-kb-fact-tag">{{ kf|truncatechars:95 }}</span>
+                  {% endfor %}
+                </div>
+              {% endif %}
+            </article>
+          {% endfor %}
+        </div>
+
+        {% if not active_kind and search_report.sections|length > 1 %}
+          <div class="mk-kb-sections-wrap" data-kb-view-panel="kind"{% if group_mode != 'kind' %} hidden{% endif %}>
+            {% for sec in search_report.sections %}
+              <section class="mk-kb-section-group">
+                <div class="mk-kb-section-group__head">
+                  <h2 class="mk-kb-section-group__title">
+                    <span>{{ sec.title }}</span>
+                    <span class="mk-kb-section-group__count">{{ sec.count }}</span>
+                  </h2>
+                  <a href="/search/?q={{ query|urlencode }}&amp;kind={{ sec.kind }}{% if active_year %}&amp;year={{ active_year }}{% endif %}"
+                     class="mk-kb-section-group__more">
+                    Фильтр по разделу →
+                  </a>
+                </div>
+                <div class="mk-kb-list">
+                  {% for doc in sec.documents %}
+                    <article class="mk-kb-card">
+                      <div class="mk-kb-card__meta">
+                        <span class="mk-kb-kind mk-kb-kind--{{ doc.entity_kind }}">{{ doc.entity_kind_label }}</span>
+                        {% if doc.published_year %}
+                          <a href="/search/?q={{ query|urlencode }}&amp;year={{ doc.published_year }}" class="mk-kb-year">{{ doc.published_year }} г.</a>
+                        {% endif %}
+                        <span class="mk-kb-url">{{ doc.base_url }}</span>
+                      </div>
+                      <h3 class="mk-kb-card__title">
+                        <a href="{{ doc.url }}">
+                          {{ doc.title }}{% if doc.primary_section %}<span class="mk-kb-card__subpath"> → {{ doc.primary_section }}</span>{% endif %}
+                        </a>
+                      </h3>
+                      <p class="mk-kb-card__snippet">{{ doc.snippet_html|safe }}</p>
+
+                      {% if doc.matched_sections %}
+                        <div class="mk-kb-subhits">
+                          {% for sub in doc.matched_sections %}
+                            <div class="mk-kb-subhit">
+                              <a href="{{ sub.url }}" class="mk-kb-subhit__head">
+                                <span class="mk-kb-subhit__arrow" aria-hidden="true">↳</span>
+                                <span>{{ sub.section_title }}</span>
+                              </a>
+                              <p class="mk-kb-subhit__snippet">{{ sub.snippet_html|safe }}</p>
+                            </div>
+                          {% endfor %}
+                        </div>
+                      {% endif %}
+
+                      {% if doc.key_facts %}
+                        <div class="mk-kb-card__facts">
+                          {% for kf in doc.key_facts|slice:":3" %}
+                            <span class="mk-kb-fact-tag">{{ kf|truncatechars:95 }}</span>
+                          {% endfor %}
+                        </div>
+                      {% endif %}
+                    </article>
+                  {% endfor %}
+                </div>
+              </section>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        {% if search_report.pagination.total_pages > 1 %}
+          <nav class="mk-kb-pagination" aria-label="Страницы результатов поиска">
+            {% if search_report.pagination.has_prev %}
+              <a class="mk-kb-page-btn mk-kb-page-btn--nav"
+                 href="/search/?q={{ query|urlencode }}{% if active_kind %}&amp;kind={{ active_kind }}{% endif %}{% if active_year %}&amp;year={{ active_year }}{% endif %}{% if group_mode == 'kind' and not active_kind %}&amp;group=kind{% endif %}&amp;page={{ search_report.pagination.prev_page }}"
+                 data-kb-page-link>
+                ← Назад
+              </a>
+            {% endif %}
+
+            {% for pnum in search_report.pagination.page_numbers %}
+              {% if pnum %}
+                <a class="mk-kb-page-btn{% if pnum == search_report.pagination.page %} is-active{% endif %}"
+                   href="/search/?q={{ query|urlencode }}{% if active_kind %}&amp;kind={{ active_kind }}{% endif %}{% if active_year %}&amp;year={{ active_year }}{% endif %}{% if group_mode == 'kind' and not active_kind %}&amp;group=kind{% endif %}&amp;page={{ pnum }}"
+                   data-kb-page-link
+                   {% if pnum == search_report.pagination.page %}aria-current="page"{% endif %}>
+                  {{ pnum }}
+                </a>
+              {% else %}
+                <span class="mk-kb-page-ellipsis" aria-hidden="true">…</span>
+              {% endif %}
+            {% endfor %}
+
+            {% if search_report.pagination.has_next %}
+              <a class="mk-kb-page-btn mk-kb-page-btn--nav"
+                 href="/search/?q={{ query|urlencode }}{% if active_kind %}&amp;kind={{ active_kind }}{% endif %}{% if active_year %}&amp;year={{ active_year }}{% endif %}{% if group_mode == 'kind' and not active_kind %}&amp;group=kind{% endif %}&amp;page={{ search_report.pagination.next_page }}"
+                 data-kb-page-link>
+                Вперёд →
+              </a>
+            {% endif %}
+          </nav>
+        {% endif %}
+      {% else %}
+        <div class="mk-kb-empty">
+          <h3>Материалы по запросу «{{ query }}» не найдены</h3>
+          <p>Попробуйте переформулировать вопрос, снять фильтр рубрики или выбрать один из популярных запросов:</p>
+          <div class="mk-kb-examples">
+            <a href="/search/?q=%D0%BF%D0%B5%D1%80%D0%B2%D0%B8%D1%87%D0%BD%D0%B0%D1%8F+%D0%BA%D0%BE%D0%BD%D1%81%D1%83%D0%BB%D1%8C%D1%82%D0%B0%D1%86%D0%B8%D1%8F+%D0%B4%D0%BB%D1%8F+%D1%81%D0%B5%D0%BC%D1%8C%D0%B8" class="mk-kb-example">Первичная консультация для семьи</a>
+            <a href="/search/?q=%D0%BC%D0%B0%D1%80%D1%88%D1%80%D1%83%D1%82%D1%8B+%D0%BF%D0%BE%D0%BC%D0%BE%D1%89%D0%B8+%D0%B8+%D0%9F%D0%9C%D0%9F%D0%9A" class="mk-kb-example">Маршруты помощи и ПМПК</a>
+            <a href="/search/?q=%D0%B8%D0%BD%D0%BA%D0%BB%D1%8E%D0%B7%D0%B8%D0%B2%D0%BD%D1%8B%D0%B5+%D0%BC%D0%B0%D1%81%D1%82%D0%B5%D1%80%D1%81%D0%BA%D0%B8%D0%B5" class="mk-kb-example">Инклюзивные мастерские</a>
+            <a href="/search/?q=%D0%B3%D0%BE%D0%B4%D0%BE%D0%B2%D0%BE%D0%B9+%D0%BE%D1%82%D1%87%D1%91%D1%82+2024" class="mk-kb-example">Годовой отчёт 2024</a>
+          </div>
+        </div>
+      {% endif %}
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -287,12 +287,76 @@
     var kbModal = document.getElementById("bb-kb-modal");
     var kbInput = kbModal ? kbModal.querySelector("[data-kb-input]") : null;
     var kbResults = kbModal ? kbModal.querySelector("[data-kb-results]") : null;
+    var kbSuggestions = kbModal ? kbModal.querySelector("[data-kb-suggestions]") : null;
     var kbAllLink = kbModal ? kbModal.querySelector("[data-kb-all-link]") : null;
     var timer = null;
+    var kbReqSeq = 0;
+
+    function resetKbSuggestions() {
+      if (kbResults) {
+        kbResults.innerHTML = "";
+        kbResults.setAttribute("hidden", "");
+      }
+      if (kbSuggestions) {
+        kbSuggestions.removeAttribute("hidden");
+      }
+      if (kbAllLink) {
+        kbAllLink.href = "/search/";
+        kbAllLink.textContent = "Все результаты →";
+      }
+    }
+
+    function executeKbQuery(q) {
+      if (!kbResults) return;
+      var seq = ++kbReqSeq;
+      if (kbAllLink) {
+        kbAllLink.href = "/search/?q=" + encodeURIComponent(q);
+      }
+      if (!kbResults.innerHTML) {
+        kbResults.removeAttribute("hidden");
+        kbResults.innerHTML = '<p class="bb-kb-empty-note">Ищем по материалам центра…</p>';
+      }
+      fetch("/api/publisher/knowledge/search/?limit=6&q=" + encodeURIComponent(q))
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          if (seq !== kbReqSeq) return;
+          var docs = data.documents || [];
+          kbResults.removeAttribute("hidden");
+          if (!docs.length) {
+            kbResults.innerHTML =
+              '<p class="bb-kb-empty-note">По запросу ничего не найдено. Попробуйте переформулировать вопрос или выберите один из примеров ниже:</p>';
+            if (kbSuggestions) kbSuggestions.removeAttribute("hidden");
+            if (kbAllLink) {
+              kbAllLink.href = "/search/?q=" + encodeURIComponent(q);
+              kbAllLink.textContent = "Страница поиска →";
+            }
+            return;
+          }
+          if (kbSuggestions) kbSuggestions.setAttribute("hidden", "");
+          kbResults.innerHTML = docs.map(function (d) {
+            return (
+              '<a class="bb-kb-hit" href="' + d.url + '">' +
+              '<div class="bb-kb-hit__kind">' + (d.entity_kind_label || "") + "</div>" +
+              '<div class="bb-kb-hit__title">' + d.title + "</div>" +
+              '<div class="bb-kb-hit__snippet">' + (d.snippet_html || "") + "</div>" +
+              "</a>"
+            );
+          }).join("");
+          if (kbAllLink) {
+            var tot = data.total_candidates || docs.length;
+            kbAllLink.href = "/search/?q=" + encodeURIComponent(q);
+            kbAllLink.textContent = "Все материалы (" + tot + ") →";
+          }
+        })
+        .catch(function () {});
+    }
 
     function openKb() {
       if (!kbModal) return;
       kbModal.classList.add("is-open");
+      if (kbInput && kbInput.value.trim().length < 2) {
+        resetKbSuggestions();
+      }
       if (kbInput) setTimeout(function () { kbInput.focus(); }, 30);
     }
 
@@ -310,6 +374,16 @@
       kbModal.addEventListener("click", function (ev) {
         if (ev.target === kbModal) closeKb();
       });
+      kbModal.querySelectorAll("[data-kb-example]").forEach(function (chip) {
+        chip.addEventListener("click", function () {
+          var q = (chip.getAttribute("data-kb-example") || "").trim();
+          if (!q || !kbInput) return;
+          clearTimeout(timer);
+          kbInput.value = q;
+          kbInput.focus();
+          executeKbQuery(q);
+        });
+      });
     }
     document.addEventListener("keydown", function (ev) {
       if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === "k") {
@@ -325,38 +399,12 @@
         var q = kbInput.value.trim();
         clearTimeout(timer);
         if (q.length < 2) {
-          kbResults.innerHTML = "";
-          if (kbAllLink) {
-            kbAllLink.href = "/search/";
-            kbAllLink.textContent = "Страница поиска →";
-          }
+          kbReqSeq++;
+          resetKbSuggestions();
           return;
         }
         timer = setTimeout(function () {
-          fetch("/api/publisher/knowledge/search/?limit=6&q=" + encodeURIComponent(q))
-            .then(function (r) { return r.json(); })
-            .then(function (data) {
-              var docs = data.documents || [];
-              if (!docs.length) {
-                kbResults.innerHTML = '<p style="color:var(--bb-muted);margin:8px 0;">Ничего не найдено. Попробуйте переформулировать запрос.</p>';
-                return;
-              }
-              kbResults.innerHTML = docs.map(function (d) {
-                return (
-                  '<a class="bb-kb-hit" href="' + d.url + '">' +
-                  '<div style="font-size:0.76rem;color:var(--bb-primary);font-weight:700;">' + (d.entity_kind_label || "") + "</div>" +
-                  '<div style="font-weight:700;margin:2px 0 4px;">' + d.title + "</div>" +
-                  '<div style="font-size:0.88rem;color:var(--bb-muted);">' + (d.snippet_html || "") + "</div>" +
-                  "</a>"
-                );
-              }).join("");
-              if (kbAllLink) {
-                var tot = data.total_candidates || docs.length;
-                kbAllLink.href = "/search/?q=" + encodeURIComponent(q);
-                kbAllLink.textContent = "Все материалы (" + tot + ") на странице поиска →";
-              }
-            })
-            .catch(function () {});
+          executeKbQuery(q);
         }, 180);
       });
     }
