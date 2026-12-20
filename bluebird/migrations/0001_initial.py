@@ -253,7 +253,7 @@ class Migration(migrations.Migration):
                 ('archived_at', models.DateTimeField(blank=True, null=True, verbose_name='В архиве с')),
                 ('pinned', models.BooleanField(default=False, verbose_name='Закрепить')),
                 ('erid', models.CharField(blank=True, max_length=64, verbose_name='Маркировка рекламы (erid)')),
-                ('origin_source', models.CharField(choices=[('web', 'Редакция'), ('mcp', 'MCP-агент'), ('vk', 'VK'), ('max', 'MAX'), ('legacy_alder', 'Миграция Alder')], default='web', max_length=20, verbose_name='Источник')),
+                ('origin_source', models.CharField(choices=[('web', 'Редакция'), ('mcp', 'MCP-агент'), ('vk', 'VK'), ('max', 'MAX'), ('legacy_alder', 'Миграция Alder'), ('legacy_wp', 'Миграция WordPress')], default='web', max_length=20, verbose_name='Источник')),
                 ('layout_key', models.CharField(blank=True, max_length=64, verbose_name='Шаблон (авто)')),
                 ('pinned_layout', models.CharField(blank=True, max_length=64, verbose_name='Шаблон (закреплён)')),
                 ('seo_title', models.CharField(blank=True, max_length=255, verbose_name='SEO title')),
