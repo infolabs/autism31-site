@@ -205,3 +205,99 @@ def test_import_spasibo31_mothers_datamart_and_decommission_redirects(client):
         r_pref = client.get(pref_url)
         assert r_pref.status_code == 301
         assert r_pref["Location"] == "/proekty/spasibo/viktoriya-korban/"
+
+
+@pytest.mark.django_db
+def test_universal_gallery_and_lightbox_rendering_and_caption_sanitization(client):
+    import io
+    from PIL import Image as PilImage
+    from filer.models import Image as FilerImage
+    from edw_publisher.templatetags.publisher_tags import clean_media_caption
+    from bluebird.models import ContentBlock, Publication
+
+    call_command("setup_autism31_portal", "--skip-network")
+
+    # 1. Verify caption sanitizer filters WP technical junk while keeping human prose
+    assert clean_media_caption("% postname%") == ""
+    assert clean_media_caption("elzh2474.jpg__750x415_q75_crop-True_subsampling-2_upscale") == ""
+    assert clean_media_caption("IMG_20260601_111851") == ""
+    assert clean_media_caption("Снимок экрана 2026-04-03 155952") == ""
+    assert clean_media_caption("7b4963e409bbce7f10204d0562d7a6f5") == ""
+    assert clean_media_caption("🔹") == ""
+    assert clean_media_caption("Публичный годовой отчёт за 2025 год") == "Публичный годовой отчёт за 2025 год"
+
+    # 2. Create test images with 16:9 slide, 16:10 collage, and A4 portrait dimensions
+    folder, _ = Folder.objects.get_or_create(name="test-gallery")
+
+    def _make_filer_img(name: str, w: int, h: int) -> FilerImage:
+        buf = io.BytesIO()
+        PilImage.new("RGB", (w, h), (32, 44, 156)).save(buf, format="WEBP")
+        return FilerImage.objects.create(
+            folder=folder,
+            original_filename=name,
+            file=ContentFile(buf.getvalue(), name=name),
+        )
+
+    im_slide = _make_filer_img("slide-16x9.webp", 960, 540)
+    im_photo = _make_filer_img("photo-16x10.webp", 800, 500)
+    im_cert = _make_filer_img("cert-a4.webp", 420, 594)
+    im_fig = _make_filer_img("figure-doc.webp", 600, 400)
+
+    pub = Publication.objects.create(
+        title="Тест универсальной галереи",
+        section_path="/otchety/",
+        status="published",
+        active=True,
+    )
+    ContentBlock.objects.create(
+        entity=pub,
+        position=0,
+        block_type="figure",
+        data={
+            "file_id": im_fig.pk,
+            "align": "wide",
+            "caption": "Творческая мастерская центра",
+            "author": "Наталья Малыхина",
+            "alt": "Творческая мастерская",
+        },
+    )
+    ContentBlock.objects.create(
+        entity=pub,
+        position=1,
+        block_type="gallery",
+        data={
+            "title": "Фотоматериалы",
+            "layout": "showcase",
+            "items": [
+                {"file_id": im_slide.pk, "caption": "Годовой отчёт организации", "author": "", "alt": "Слайд отчёта"},
+                {"file_id": im_photo.pk, "caption": "% postname%", "author": "", "alt": "IMG_20260601_111851"},
+                {"file_id": im_cert.pk, "caption": "img024.jpg", "author": "Архив центра", "alt": "Свидетельство"},
+            ],
+        },
+    )
+
+    resp = client.get(pub.get_detail_url())
+    assert resp.status_code == 200
+    html = resp.content.decode("utf-8")
+
+    # Assets & universal hooks
+    assert "edw_publisher/gallery.css" in html
+    assert "edw_publisher/gallery.js" in html
+    assert 'data-edw-gallery' in html
+    assert 'data-gallery-view="showcase"' in html
+    assert 'data-gallery-count="3"' in html
+    assert 'data-gallery-filmstrip' in html
+    assert 'data-edw-lightbox="entity-figures"' in html
+
+    # Aspect-aware fit hints prevent cropping 16:9 slides and vertical A4 certificates
+    assert 'data-orientation="wide"' in html
+    assert 'data-orientation="portrait"' in html
+    assert 'data-fit="contain"' in html
+    assert 'data-fit="cover"' in html
+
+    # Human captions kept, WP filename/placeholder junk suppressed
+    assert "Годовой отчёт организации" in html
+    assert "Творческая мастерская центра" in html
+    assert "% postname%" not in html
+    assert "img024.jpg" not in html
+

@@ -9,7 +9,10 @@
     {% include "partials/breadcrumbs.html" %}
     <div style="display:flex;align-items:center;gap:28px;flex-wrap:wrap;margin-top:12px;">
       {% if photo_url %}
-        <img src="{{ photo_url }}" alt="{{ person.name }}" style="width:152px;height:152px;border-radius:30px;object-fit:cover;object-position:center 18%;border:1px solid var(--bb-border);">
+        <a class="edw-lightbox-trigger" href="{% if person.photo and person.photo.url %}{{ person.photo.url }}{% else %}{{ photo_url }}{% endif %}" data-edw-lightbox="person-portrait" data-full-src="{% if person.photo and person.photo.url %}{{ person.photo.url }}{% else %}{{ photo_url }}{% endif %}" data-caption="{{ person.name }}{% if person.position %} — {{ person.position }}{% endif %}" data-alt="{{ person.name }}" style="width:152px;height:152px;border-radius:30px;border:1px solid var(--bb-border);flex:0 0 auto;">
+          <img src="{{ photo_url }}" alt="{{ person.name }}" style="width:100%;height:100%;object-fit:cover;object-position:center 18%;display:block;">
+          <span class="edw-figure__zoom" aria-hidden="true">⤢</span>
+        </a>
       {% else %}
         <div style="width:136px;height:136px;border-radius:30px;background:var(--bb-primary);color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:2.2rem;font-weight:700;">
           {{ person.initials }}

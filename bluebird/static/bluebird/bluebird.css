@@ -1915,15 +1915,55 @@ html[data-bb-theme="blue"] .bb-help-band a:not(.bb-btn) {
   font-weight: 700;
 }
 
-/* Figure & Photo Gallery */
+/* Figure & Universal Editorial Photo Gallery (edw_publisher/gallery.css integration) */
+:root,
+html[data-bb-calm="1"],
+html[data-bb-theme] {
+  --edw-gal-bg: var(--bb-card);
+  --edw-gal-stage-bg: var(--bb-surface-alt);
+  --edw-gal-surface: var(--bb-surface);
+  --edw-gal-ink: var(--bb-ink);
+  --edw-gal-muted: var(--bb-muted);
+  --edw-gal-border: var(--bb-border);
+  --edw-gal-accent: var(--bb-primary);
+  --edw-gal-on-accent: var(--bb-on-primary, #FFFFFF);
+  --edw-gal-radius: 22px;
+  --edw-gal-radius-sm: 14px;
+}
+
 .blk-figure {
   margin: 0 0 28px;
 }
 
 .blk-figure img {
   width: 100%;
+  height: auto;
   border-radius: var(--bb-radius-lg);
   display: block;
+}
+
+.blk-figure--left,
+.blk-figure--right {
+  max-width: min(100%, 380px);
+}
+
+.blk-figure--left {
+  float: left;
+  margin: 4px 24px 18px 0;
+}
+
+.blk-figure--right {
+  float: right;
+  margin: 4px 0 18px 24px;
+}
+
+@media (max-width: 680px) {
+  .blk-figure--left,
+  .blk-figure--right {
+    float: none;
+    max-width: 100%;
+    margin: 0 0 22px;
+  }
 }
 
 .blk-figure figcaption {
@@ -1933,40 +1973,77 @@ html[data-bb-theme="blue"] .bb-help-band a:not(.bb-btn) {
 }
 
 .blk-gallery {
-  margin: 0 0 34px;
+  margin: 0 0 36px;
 }
 
-.blk-gallery__title {
+.edw-gallery__title {
   font-size: 1.35rem;
   font-weight: 700;
-  margin-bottom: 16px;
+  color: var(--bb-ink);
 }
 
-.blk-gallery__track {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 16px;
+/* ГОСТ Р 52872 High-Contrast Adaptations for Inline Gallery & Fullscreen Lightbox */
+html[data-bb-theme] .edw-gallery__stage,
+html[data-bb-theme] .edw-gallery__item,
+html[data-bb-theme] .edw-gallery__modes,
+html[data-bb-theme] .edw-gallery__expand-btn,
+html[data-bb-theme] .edw-gallery__nav,
+html[data-bb-theme] .edw-gallery__caption-bar {
+  border-width: 2px;
+  border-color: var(--bb-border);
 }
 
-.blk-gallery__item {
-  display: block;
-  border-radius: 22px;
-  overflow: hidden;
-  background: var(--bb-surface-alt);
-  aspect-ratio: 4 / 3;
-  position: relative;
+html[data-bb-theme] .edw-gallery__counter,
+html[data-bb-theme] .edw-gallery__zoom-pill,
+html[data-bb-theme] .edw-gallery__item-zoom,
+html[data-bb-theme] .edw-figure__zoom {
+  background: var(--bb-ink);
+  color: var(--bb-on-ink);
+  border: 2px solid var(--bb-on-ink);
+  opacity: 1;
 }
 
-.blk-gallery__item img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  transition: transform 0.32s ease;
+html[data-bb-theme] .edw-lightbox {
+  background: var(--bb-bg);
+  color: var(--bb-ink);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
-.blk-gallery__item:hover img {
-  transform: scale(1.05);
+html[data-bb-theme] .edw-lightbox__counter,
+html[data-bb-theme] .edw-lightbox__caption-wrap,
+html[data-bb-theme] .edw-lightbox__author {
+  color: var(--bb-ink);
+}
+
+html[data-bb-theme] .edw-lightbox__counter {
+  background: var(--bb-card);
+  border: 2px solid var(--bb-border);
+}
+
+html[data-bb-theme] .edw-lightbox__btn,
+html[data-bb-theme] .edw-lightbox__nav {
+  background: var(--bb-card);
+  color: var(--bb-ink);
+  border: 2px solid var(--bb-border);
+}
+
+html[data-bb-theme] .edw-lightbox__btn:hover,
+html[data-bb-theme] .edw-lightbox__btn.is-active,
+html[data-bb-theme] .edw-lightbox__nav:hover {
+  background: var(--bb-primary);
+  color: var(--bb-on-primary);
+  border-color: var(--bb-primary);
+}
+
+html[data-bb-theme] .edw-lightbox__thumb {
+  border-color: var(--bb-border);
+  background: var(--bb-surface);
+}
+
+html[data-bb-theme] .edw-lightbox__thumb.is-active {
+  border-color: var(--bb-primary);
+  box-shadow: 0 0 0 2px var(--bb-primary);
 }
 
 /* Editorial FAQ Accordion */
@@ -3586,6 +3663,13 @@ html[data-bb-theme="blue"] .bb-infolabs-logo {
   background: var(--bb-surface-alt);
   border: 1px solid var(--bb-border);
   box-shadow: 0 18px 38px rgba(32, 44, 156, 0.1);
+}
+
+.bb-story-hero__portrait-link {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
 }
 
 .bb-story-hero__portrait {

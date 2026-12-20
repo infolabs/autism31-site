@@ -10,9 +10,15 @@
     <div class="bb-story-hero__grid">
       <div class="bb-story-hero__portrait-wrap">
         {% if person.photo and person.photo.url %}
-          <img class="bb-story-hero__portrait" src="{{ person.photo.url }}" alt="{{ person.name }}">
+          <a class="bb-story-hero__portrait-link edw-lightbox-trigger" href="{{ person.photo.url }}" data-edw-lightbox="entity-figures" data-full-src="{{ person.photo.url }}" data-caption="{{ person.name }} — Спецпроект «Спасибо за тебя»" data-author="Наталья Малыхина" data-alt="{{ person.name }}" aria-label="Увеличить портрет: {{ person.name }}">
+            <img class="bb-story-hero__portrait" src="{{ person.photo.url }}" alt="{{ person.name }}">
+            <span class="edw-figure__zoom" aria-hidden="true">⤢</span>
+          </a>
         {% elif photo_url %}
-          <img class="bb-story-hero__portrait" src="{{ photo_url }}" alt="{{ person.name }}">
+          <a class="bb-story-hero__portrait-link edw-lightbox-trigger" href="{{ photo_url }}" data-edw-lightbox="entity-figures" data-full-src="{{ photo_url }}" data-caption="{{ person.name }} — Спецпроект «Спасибо за тебя»" data-author="Наталья Малыхина" data-alt="{{ person.name }}" aria-label="Увеличить портрет: {{ person.name }}">
+            <img class="bb-story-hero__portrait" src="{{ photo_url }}" alt="{{ person.name }}">
+            <span class="edw-figure__zoom" aria-hidden="true">⤢</span>
+          </a>
         {% else %}
           <div class="bb-story-hero__initials">{{ person.initials }}</div>
         {% endif %}
