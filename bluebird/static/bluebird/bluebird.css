@@ -3407,7 +3407,9 @@ html[data-bb-calm="1"] .ex-data-mart-container .entities.ex-tiles .ex-wrap-actio
 }
 
 /* Hybrid RAG Search */
-.mk-kb-wrap {
+.mk-kb-wrap,
+.mk-kb-results-section {
+  padding-top: 36px;
   padding-bottom: 56px;
 }
 
@@ -4112,7 +4114,7 @@ html[data-bb-theme] .bb-subnav-card:hover {
   display: inline-flex;
   align-items: center;
   color: var(--bb-muted);
-  margin-left: 10px;
+  flex: 0 0 auto;
 }
 
 .bb-kb-foot {
