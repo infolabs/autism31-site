@@ -6028,6 +6028,159 @@ html[data-bb-theme] .bb-wings-chapter-num {
   border-top: 3.5px solid var(--bb-primary);
 }
 
+/* Flex, grid & spacing utilities used by edw_publisher structural blocks (step_timeline, feature_cards, doc_links) */
+.blk-step-timeline .d-flex,
+.blk-feature-cards .d-flex,
+.blk-doc-links .d-flex {
+  display: flex;
+}
+
+.blk-step-timeline .flex-column,
+.blk-feature-cards .flex-column,
+.blk-doc-links .flex-column {
+  flex-direction: column;
+}
+
+.blk-step-timeline .flex-wrap,
+.blk-feature-cards .flex-wrap {
+  flex-wrap: wrap;
+}
+
+.blk-step-timeline .align-items-start {
+  align-items: flex-start;
+}
+
+.blk-step-timeline .align-items-center,
+.blk-feature-cards .align-items-center {
+  align-items: center;
+}
+
+.blk-feature-cards .justify-content-between {
+  justify-content: space-between;
+}
+
+.blk-step-timeline .flex-grow-1 {
+  flex: 1 1 0%;
+  min-width: 0;
+}
+
+.blk-step-timeline .flex-shrink-0 {
+  flex-shrink: 0;
+}
+
+.blk-feature-cards .gap-1 {
+  gap: 6px;
+}
+
+.blk-step-timeline .gap-2,
+.blk-feature-cards .gap-2,
+.blk-doc-links .gap-2 {
+  gap: 10px;
+}
+
+.blk-step-timeline .gap-3 {
+  gap: 16px;
+}
+
+.blk-step-timeline .pb-3 {
+  padding-bottom: 18px;
+}
+
+.blk-step-timeline .border-bottom {
+  border-bottom: 1px solid var(--bb-border);
+}
+
+.blk-step-timeline .mb-0,
+.blk-feature-cards .mb-0 {
+  margin-bottom: 0 !important;
+}
+
+.blk-step-timeline .mb-1 {
+  margin-bottom: 6px !important;
+}
+
+.blk-step-timeline .mb-2,
+.blk-feature-cards .mb-2,
+.blk-doc-links .mb-2 {
+  margin-bottom: 8px !important;
+}
+
+.blk-step-timeline .mb-3,
+.blk-feature-cards .mb-3,
+.blk-doc-links .mb-3 {
+  margin-bottom: 18px !important;
+}
+
+.blk-feature-cards .mb-4 {
+  margin-bottom: 22px !important;
+}
+
+.blk-step-timeline .text-muted,
+.blk-feature-cards .text-muted,
+.blk-doc-links .text-muted {
+  color: var(--bb-muted);
+}
+
+.blk-feature-cards .h-100 {
+  height: 100%;
+}
+
+.blk-feature-cards .w-100 {
+  width: 100%;
+}
+
+.blk-doc-links .ms-auto {
+  margin-left: auto;
+}
+
+/* Step Timeline typography & optical alignment of numbered badge right before title */
+.blk-step-timeline .mk-card>h2 {
+  margin: 0 0 8px !important;
+  font-size: 1.42rem !important;
+  font-weight: 800 !important;
+  line-height: 1.25 !important;
+}
+
+.blk-step-timeline .mk-badge {
+  min-width: 38px;
+  height: 38px;
+  margin-top: -2px;
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.blk-step-timeline h3 {
+  margin: 0 !important;
+  font-size: 1.08rem !important;
+  font-weight: 700 !important;
+  line-height: 1.35 !important;
+  color: var(--bb-ink);
+}
+
+.blk-step-timeline .flex-grow-1>p {
+  font-size: 0.96rem;
+  line-height: 1.6;
+  color: var(--bb-ink);
+}
+
+html[data-bb-theme] .blk-step-timeline .mk-badge {
+  background: var(--bb-ink) !important;
+  color: var(--bb-bg) !important;
+  border: 2px solid var(--bb-ink) !important;
+}
+
+@media (max-width: 575.98px) {
+  .blk-step-timeline .gap-3 {
+    gap: 12px;
+  }
+
+  .blk-step-timeline .mk-badge {
+    min-width: 34px;
+    height: 34px;
+    font-size: 0.8rem;
+  }
+}
+
 .mk-badge {
   display: inline-flex;
   align-items: center;
