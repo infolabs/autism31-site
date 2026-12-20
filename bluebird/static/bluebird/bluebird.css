@@ -3765,6 +3765,7 @@ html[data-bb-theme] .ex-data-mart-container .entities.list-items .ex-pub-list-ru
 }
 
 @media (max-width: 639.98px) {
+
   .ex-data-mart-container .entities.list-items>.list-item .wrap-list-item,
   .ex-data-mart-container .entities.list-items>.list-item.ex-state-description .wrap-list-item {
     padding: 16px !important;
