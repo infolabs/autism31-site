@@ -583,6 +583,7 @@
       var ripples = [];
       var pieces = [];
       var isDark = paletteMode === "dark";
+      var isInner = paletteMode === "inner";
 
       // Anchors biased around open stage & collage periphery so editorial copy stays razor-sharp
       var LAYOUT = isDark
@@ -594,6 +595,18 @@
             { rx: 0.91, ry: 0.68, s: 28, hue: "white", tabs: [1, 0, -1, 1], depth: 0.9 },
             { rx: 0.73, ry: 0.78, s: 24, hue: "teal", tabs: [-1, 1, 0, 1], depth: 0.6 },
             { rx: 0.46, ry: 0.82, s: 22, hue: "white", tabs: [1, -1, 1, -1], depth: 0.5 }
+          ]
+        : isInner
+        ? [
+            { rx: 0.56, ry: 0.20, s: 24, hue: "cobalt", tabs: [1, 1, -1, 0], depth: 0.85 },
+            { rx: 0.66, ry: 0.72, s: 22, hue: "teal", tabs: [-1, 1, 1, -1], depth: 0.75 },
+            { rx: 0.75, ry: 0.24, s: 28, hue: "coral", tabs: [1, -1, 1, 1], depth: 1.1 },
+            { rx: 0.83, ry: 0.64, s: 26, hue: "cobalt", tabs: [0, 1, -1, 1], depth: 0.95 },
+            { rx: 0.91, ry: 0.22, s: 31, hue: "coral", tabs: [1, 0, 1, -1], depth: 1.2 },
+            { rx: 0.95, ry: 0.76, s: 25, hue: "teal", tabs: [1, 1, -1, -1], depth: 0.9 },
+            { rx: 0.61, ry: 0.46, s: 20, hue: "coral", tabs: [0, -1, 1, 1], depth: 0.65 },
+            { rx: 0.87, ry: 0.44, s: 23, hue: "cobalt", tabs: [-1, 0, 1, 1], depth: 0.8 },
+            { rx: 0.03, ry: 0.86, s: 22, hue: "cobalt", tabs: [-1, 1, 1, 0], depth: 0.6 }
           ]
         : [
             { rx: 0.47, ry: 0.14, s: 28, hue: "cobalt", tabs: [1, 1, -1, 0], depth: 0.9 },
@@ -684,10 +697,12 @@
         var parY = pointer.active ? (pointer.y / height - 0.5) * -16 : Math.cos(ts * 0.00038) * 6;
 
         // 1. Soaring Bluebird Wing silhouette & flowing feather streamlines
-        var wingCx = isDark ? width * 0.84 : width * 0.51;
-        var wingCy = isDark ? height * 0.44 : height * 0.47;
+        var wingCx = isDark ? width * 0.84 : (isInner ? width * 0.78 : width * 0.51);
+        var wingCy = isDark ? height * 0.44 : (isInner ? height * 0.54 : height * 0.47);
         var wingFlap = Math.sin(ts * 0.0011) * 0.045;
-        var wingScale = Math.max(1.3, Math.min(2.6, Math.min(width, height) / 215));
+        var wingScale = isInner
+          ? Math.max(1.05, Math.min(2.05, height / 155))
+          : Math.max(1.3, Math.min(2.6, Math.min(width, height) / 215));
 
         if (birdPath2D) {
           for (var layer = 0; layer < 2; layer++) {
@@ -714,17 +729,18 @@
         }
 
         // Flowing feather-arc ribbons across stage
+        var ribbonStartX = isInner ? 0.46 : 0.34;
         for (var f = 0; f < 3; f++) {
           var lift = Math.sin(ts * 0.0008 + f * 0.9) * 14;
           ctx.beginPath();
-          ctx.moveTo(width * 0.34 + parX * 0.3, height * (0.76 - f * 0.11) + parY * 0.3);
+          ctx.moveTo(width * ribbonStartX + parX * 0.3, height * (0.82 - f * 0.11) + parY * 0.3);
           ctx.bezierCurveTo(
-            width * 0.48,
+            width * (ribbonStartX + 0.15),
             height * (0.36 - f * 0.06) + lift,
-            width * 0.68,
+            width * (ribbonStartX + 0.34),
             height * (0.58 - f * 0.08) - lift,
-            width * 0.96 + parX * 0.5,
-            height * (0.18 + f * 0.10) + parY * 0.5
+            width * 0.97 + parX * 0.5,
+            height * (0.16 + f * 0.10) + parY * 0.5
           );
           ctx.strokeStyle = isDark
             ? "rgba(255, 255, 255, " + (0.07 - f * 0.015).toFixed(3) + ")"
@@ -912,7 +928,11 @@
     var stages = [
       mountPuzzleWingStage(document.querySelector(".bb-hero"), "bb-hero__canvas", "light"),
       mountPuzzleWingStage(document.querySelector(".bb-manifesto"), "bb-manifesto__canvas", "dark")
-    ].filter(Boolean);
+    ];
+    document.querySelectorAll(".mk-page-header").forEach(function (hdr) {
+      stages.push(mountPuzzleWingStage(hdr, "mk-page-header__canvas", "inner"));
+    });
+    stages = stages.filter(Boolean);
 
     if (stages.length && "MutationObserver" in window) {
       var mo = new MutationObserver(function () {

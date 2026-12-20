@@ -1,11 +1,28 @@
 {% if breadcrumbs %}
-<nav aria-label="Навигационная цепочка">
+<nav class="bb-breadcrumbs-nav" aria-label="Навигационная цепочка">
   <ol class="mk-breadcrumbs">
     {% for label, url in breadcrumbs %}
+      {% if forloop.first and url != '/' %}
+        <li class="mk-breadcrumbs__item mk-breadcrumbs__item--home">
+          <a href="/">
+            <svg class="mk-breadcrumbs__home-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"></path><path d="M5 9.5V20h14V9.5"></path></svg>
+            <span>Главная</span>
+          </a>
+        </li>
+      {% endif %}
       {% if forloop.last %}
-        <li aria-current="page">{{ label }}</li>
+        <li class="mk-breadcrumbs__item is-current" aria-current="page"><span>{{ label }}</span></li>
       {% else %}
-        <li><a href="{{ url }}">{% if forloop.first %}Главная{% else %}{{ label }}{% endif %}</a></li>
+        <li class="mk-breadcrumbs__item{% if url == '/' %} mk-breadcrumbs__item--home{% endif %}">
+          <a href="{{ url }}">
+            {% if url == '/' %}
+              <svg class="mk-breadcrumbs__home-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"></path><path d="M5 9.5V20h14V9.5"></path></svg>
+              <span>Главная</span>
+            {% else %}
+              <span>{{ label }}</span>
+            {% endif %}
+          </a>
+        </li>
       {% endif %}
     {% endfor %}
   </ol>

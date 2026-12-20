@@ -323,5 +323,65 @@ def test_import_obnimaya_krylyami_rebuilds_project_card_with_stories_and_person_
     assert "Павел Колядин" in body
     assert 'data-gallery-count="27"' in body
     assert "/o-nas/komanda/olga-dimchenko/" in body
+    # Redesigned breadcrumbs include Home + parent Проекты section, monochrome vector calendar, and serif title accent
+    assert 'href="/proekty/"' in body
+    assert 'class="bb-meta-icon"' in body
+    assert "📅" not in body
+    assert 'class="bb-title-accent"' in body
+
+
+@pytest.mark.django_db
+def test_unpack_portal_pdfs_populates_routes_reviews_and_annual_reports(client):
+    from bluebird.models import Publication
+
+    call_command("setup_autism31_portal", "--skip-network")
+    pub49 = Publication.objects.create(pk=49, title="Отчёт 2023", section_path="/otchety/", status="published", active=True)
+    pub50 = Publication.objects.create(pk=50, title="Отчёт 2024", section_path="/otchety/", status="published", active=True)
+    pub46 = Publication.objects.create(pk=46, title="Отчёты Минюст", section_path="/otchety/", status="published", active=True)
+
+    call_command("unpack_portal_pdfs", "--generate-placeholder-assets", "--skip-rag")
+
+    r_routes = client.get("/roditelyam/marshruty-pomoshhi/")
+    assert r_routes.status_code == 200
+    routes_html = r_routes.content.decode("utf-8")
+    assert "Базовый алгоритм семьи: первые 5 шагов" in routes_html
+    assert "Оформление инвалидности ребёнку" in routes_html
+    assert 'href="/roditelyam/"' in routes_html
+
+    r_rev = client.get("/o-nas/otzyvy/")
+    assert r_rev.status_code == 200
+    rev_html = r_rev.content.decode("utf-8")
+    assert "Галина Пятых" in rev_html
+    assert "Голоса родителей: 2025 год от «первых лиц»" in rev_html
+
+    for pub_obj, marker in ((pub49, "8 584 648,49"), (pub50, "18 130 539,01"), (pub46, "Стандарт информационной открытости НКО")):
+        resp = client.get(pub_obj.get_detail_url())
+        assert resp.status_code == 200
+        assert marker in resp.content.decode("utf-8")
+
+    # Verify ope_media_gate allows /media/avatars/person-<pk>-<hash>-<size>.webp derivatives for live specialists
+    import io
+    from PIL import Image as PilImage
+    from filer.models import Image as FilerImage
+    from edw_publisher.seo.og import person_avatar_url
+
+    folder, _ = Folder.objects.get_or_create(name="test-avatars")
+    buf = io.BytesIO()
+    PilImage.new("RGB", (500, 600), (32, 44, 156)).save(buf, format="WEBP")
+    f_img = FilerImage.objects.create(folder=folder, original_filename="spec.webp", file=ContentFile(buf.getvalue(), name="spec.webp"))
+    spec = Person.objects.filter(section_path="/o-nas/komanda/", is_published=True, active=True).first()
+    spec.photo = f_img
+    spec.save(update_fields=["photo"])
+    from django.test import RequestFactory
+    from bluebird.media_gate import ope_media_gate
+
+    av_url = person_avatar_url(spec, size=240)
+    assert av_url.startswith("/media/avatars/person-")
+    req = RequestFactory().get(av_url, HTTP_X_OPE_MEDIA_GATE="1")
+    gate_resp = ope_media_gate(req, relpath=av_url.removeprefix("/media/"))
+    assert gate_resp.status_code == 200
+    assert gate_resp["X-Accel-Redirect"].startswith("/_internal_media/avatars/person-")
+
+
 
 

@@ -8,7 +8,12 @@
 <section class="mk-page-header">
   <div class="container">
     {% include "partials/breadcrumbs.html" %}
-    <h1 class="mk-page-header__title">{{ page.title }}</h1>
+    {% if page.parent and not page.parent.is_home %}
+      <div class="bb-eyebrow bb-eyebrow--inner">{{ page.parent.menu_title|default:page.parent.title }} · БРОО «Синяя птица»</div>
+    {% else %}
+      <div class="bb-eyebrow bb-eyebrow--inner">БРОО «Синяя птица» · Белгород</div>
+    {% endif %}
+    <h1 class="mk-page-header__title">{{ page.title|accent_quotes }}</h1>
     {% if page.lead %}<p class="mk-page-header__lead">{{ page.lead }}</p>{% endif %}
   </div>
 </section>

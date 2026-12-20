@@ -40,7 +40,7 @@ def _extract_original_filer_relpath(relpath: str) -> str:
 
 
 def _is_public_live_asset(relpath: str) -> bool:
-    cache_key = "ope:mediagate:bb:v1:" + hashlib.sha1(relpath.encode("utf-8")).hexdigest()
+    cache_key = "ope:mediagate:bb:v2:" + hashlib.sha1(relpath.encode("utf-8")).hexdigest()
     cached = cache.get(cache_key)
     if cached is not None:
         return bool(cached)
@@ -50,6 +50,16 @@ def _is_public_live_asset(relpath: str) -> bool:
 
     if relpath == "favicon.ico" or relpath.startswith("logo/"):
         allowed = True
+    elif relpath.startswith("avatars/"):
+        m_av = re.match(r"^avatars/person-(\d+)-[0-9a-f]+-\d+\.webp$", relpath, re.IGNORECASE)
+        if m_av:
+            allowed = Person.objects.filter(
+                pk=int(m_av.group(1)),
+                active=True,
+                is_published=True,
+                is_anonymous=False,
+                is_service_agent=False,
+            ).exists()
     elif relpath.startswith("og_covers/"):
         allowed = Publication.objects.filter(active=True).filter(live_q()).filter(og_image_path=full_media_url).exists()
     else:
