@@ -38,6 +38,12 @@ class Page(PageMixin, Entity):
 
 
 class Publication(PublicationMixin, Entity):
+    ORDERING_MODES = (
+        ("-published_at", "Сначала новые"),
+        ("published_at", "Сначала старые"),
+        ("title", "По алфавиту"),
+    )
+
     objects = EntityManager()
 
     class Meta:
