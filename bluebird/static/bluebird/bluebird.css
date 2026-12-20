@@ -774,12 +774,10 @@ html[data-bb-a11y-open="1"] .bb-icon-btn[data-toggle-a11y]:hover {
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(
-    280px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(32, 44, 156, 0.055),
-    rgba(218, 65, 23, 0.03) 48%,
-    transparent 74%
-  );
+  background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%),
+      rgba(32, 44, 156, 0.055),
+      rgba(218, 65, 23, 0.03) 48%,
+      transparent 74%);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.25s ease;
@@ -1304,7 +1302,7 @@ html[data-bb-theme="bw"] .bb-manifesto {
   z-index: 0;
 }
 
-.bb-manifesto > *:not(.bb-manifesto__canvas) {
+.bb-manifesto>*:not(.bb-manifesto__canvas) {
   position: relative;
   z-index: 1;
 }
