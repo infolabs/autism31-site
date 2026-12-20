@@ -3,8 +3,25 @@
 
 {% block extra_head %}
 <link rel="icon" href="{% static 'bluebird/brand/logo-bluebird.svg' %}" type="image/svg+xml">
+<script>
+  (function () {
+    try {
+      var m = document.cookie.match(/(?:^|;\s*)bb_a11y=([^;]+)/);
+      if (!m) return;
+      var p = {}, r = document.documentElement;
+      decodeURIComponent(m[1]).replace(/^"|"$/g, "").split(/[.&\s]+/).forEach(function (kv) {
+        var a = kv.split(/[:=]/);
+        if (a.length === 2) p[a[0]] = a[1];
+      });
+      if (p.s && p.s !== "100") r.setAttribute("data-bb-scale", p.s);
+      if (p.t && p.t !== "default") r.setAttribute("data-bb-theme", p.t);
+      if (p.c === "1") r.setAttribute("data-bb-calm", "1");
+      if (p.o === "1") r.setAttribute("data-bb-a11y-open", "1");
+    } catch (e) {}
+  })();
+</script>
 <link rel="stylesheet" href="{% static 'lib/font-awesome/css/font-awesome.min.css' %}">
-<link rel="stylesheet" href="{% static 'bluebird/bluebird.css' %}?v=7">
+<link rel="stylesheet" href="{% static 'bluebird/bluebird.css' %}?v=10">
 {% endblock %}
 
 {% block header %}
@@ -12,9 +29,10 @@
   <div class="container bb-a11y-panel__inner">
     <div class="bb-a11y-group">
       <span class="bb-a11y-label">Шрифт:</span>
-      <button type="button" class="bb-a11y-btn is-active" data-a11y-scale="100">А</button>
-      <button type="button" class="bb-a11y-btn" data-a11y-scale="125">А+</button>
-      <button type="button" class="bb-a11y-btn" data-a11y-scale="150">А++</button>
+      <button type="button" class="bb-a11y-btn" data-a11y-scale="85" title="Уменьшить шрифт">А-</button>
+      <button type="button" class="bb-a11y-btn is-active" data-a11y-scale="100" title="Обычный шрифт">А</button>
+      <button type="button" class="bb-a11y-btn" data-a11y-scale="125" title="Увеличить шрифт">А+</button>
+      <button type="button" class="bb-a11y-btn" data-a11y-scale="150" title="Крупный шрифт">А++</button>
     </div>
     <div class="bb-a11y-group">
       <span class="bb-a11y-label">Контраст:</span>
@@ -26,6 +44,8 @@
     <div class="bb-a11y-group">
       <button type="button" class="bb-a11y-btn" data-a11y-calm>Спокойный режим</button>
       <button type="button" class="bb-a11y-btn" data-a11y-reset>Сбросить</button>
+      <button type="button" class="bb-a11y-btn bb-a11y-btn--close" data-close-a11y
+        title="Скрыть панель настроек" aria-label="Скрыть панель настроек">✕</button>
     </div>
   </div>
 </div>
@@ -82,8 +102,9 @@
         <span class="bb-calm-pill__dot" aria-hidden="true"></span>
         <span>Спокойный тон</span>
       </button>
-      <button type="button" class="bb-icon-btn" data-toggle-a11y aria-expanded="false" aria-controls="bb-a11y-panel"
-        title="Версия для слабовидящих (ГОСТ Р 52872)" aria-label="Настройки доступности">
+      <button type="button" class="bb-icon-btn" data-toggle-a11y aria-expanded="false" aria-pressed="false"
+        aria-controls="bb-a11y-panel" title="Версия для слабовидящих и размер шрифта (ГОСТ Р 52872)"
+        aria-label="Настройки доступности">
         Аа
       </button>
       <a href="/help/" class="bb-btn bb-btn--accent bb-btn--sm">Помочь</a>
@@ -145,8 +166,7 @@
       <div>
         <h4 class="bb-footer__heading">Семейный центр</h4>
         <ul class="bb-footer__list">
-          <li><a href="{{ ngo_consult_phone_href }}" style="font-weight:700;font-size:1.08rem;">{{ ngo_consult_phone
-              }}</a></li>
+          <li><a href="{{ ngo_consult_phone_href }}" style="font-weight:700;font-size:1.08rem;">{{ ngo_consult_phone }}</a></li>
           <li><a href="mailto:{{ ngo_email }}">{{ ngo_email }}</a></li>
           <li style="opacity:0.82;">{{ ngo_address }}</li>
           <li><a href="/o-nas/kontakty/">Схема проезда и контакты →</a></li>
@@ -188,5 +208,5 @@
 
 {% block scripts %}
 <script src="{% static 'edw_publisher/forms.js' %}?v=2" defer></script>
-<script src="{% static 'bluebird/site.js' %}?v=5" defer></script>
+<script src="{% static 'bluebird/site.js' %}?v=7" defer></script>
 {% endblock %}

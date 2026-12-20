@@ -6,65 +6,186 @@
   "use strict";
 
   var root = document.documentElement;
-  var STORAGE_KEY = "bb_a11y_prefs_v1";
+  var COOKIE_NAME = "bb_a11y";
+  var LEGACY_STORAGE_KEY = "bb_a11y_prefs_v1";
+  // 10 years in seconds; modern browsers clamp to their max allowed cap (e.g. 400 days rolling in Chrome/Safari, 10y in Firefox).
+  var COOKIE_MAX_AGE = 315360000;
+  var VALID_SCALES = { "85": 1, "100": 1, "125": 1, "150": 1 };
+  var VALID_THEMES = { "default": 1, "bw": 1, "wb": 1, "blue": 1 };
 
-  function loadPrefs() {
-    try {
-      return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") || {};
-    } catch (e) {
-      return {};
-    }
+  function normalizePrefs(raw) {
+    var p = raw || {};
+    var scale = String(p.scale || "100");
+    var theme = String(p.theme || "default");
+    return {
+      scale: VALID_SCALES[scale] ? scale : "100",
+      theme: VALID_THEMES[theme] ? theme : "default",
+      calm: Boolean(p.calm),
+      open: Boolean(p.open)
+    };
   }
 
-  function applyPrefs(prefs) {
-    if (prefs.scale && prefs.scale !== "100") {
-      root.setAttribute("data-bb-scale", prefs.scale);
+  function hasCustomVisualPrefs(p) {
+    return p.scale !== "100" || p.theme !== "default" || Boolean(p.calm);
+  }
+
+  function isAllDefault(p) {
+    return !hasCustomVisualPrefs(p) && !p.open;
+  }
+
+  function serializeCookieValue(p) {
+    return (
+      "s:" + p.scale +
+      ".t:" + p.theme +
+      ".c:" + (p.calm ? "1" : "0") +
+      ".o:" + (p.open ? "1" : "0")
+    );
+  }
+
+  function parseCookieValue(str) {
+    var map = {};
+    decodeURIComponent(str || "").replace(/^"|"$/g, "").split(/[.&\s]+/).forEach(function (kv) {
+      var parts = kv.split(/[:=]/);
+      if (parts.length === 2) map[parts[0]] = parts[1];
+    });
+    return normalizePrefs({
+      scale: map.s,
+      theme: map.t,
+      calm: map.c === "1",
+      open: map.o === "1"
+    });
+  }
+
+  function writeCookie(p) {
+    var norm = normalizePrefs(p);
+    var exp = new Date(Date.now() + COOKIE_MAX_AGE * 1000).toUTCString();
+    var secure = window.location && window.location.protocol === "https:" ? "; Secure" : "";
+    document.cookie =
+      COOKIE_NAME + "=" + serializeCookieValue(norm) +
+      "; Max-Age=" + COOKIE_MAX_AGE +
+      "; Expires=" + exp +
+      "; Path=/; SameSite=Lax" + secure;
+  }
+
+  function clearCookie() {
+    var secure = window.location && window.location.protocol === "https:" ? "; Secure" : "";
+    document.cookie = COOKIE_NAME + "=; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Path=/; SameSite=Lax" + secure;
+    document.cookie = COOKIE_NAME + "=; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Path=/";
+    try {
+      localStorage.removeItem(LEGACY_STORAGE_KEY);
+    } catch (e) {}
+  }
+
+  function loadPrefs() {
+    var match = document.cookie.match(/(?:^|;\s*)bb_a11y=([^;]+)/);
+    if (match && match[1]) {
+      var fromCookie = parseCookieValue(match[1]);
+      if (!isAllDefault(fromCookie)) {
+        writeCookie(fromCookie);
+      }
+      return fromCookie;
+    }
+    try {
+      var legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
+      if (legacyRaw) {
+        var migrated = normalizePrefs(JSON.parse(legacyRaw));
+        localStorage.removeItem(LEGACY_STORAGE_KEY);
+        if (!isAllDefault(migrated)) {
+          writeCookie(migrated);
+        }
+        return migrated;
+      }
+    } catch (e) {}
+    return normalizePrefs({});
+  }
+
+  function applyPrefs(rawPrefs) {
+    var p = normalizePrefs(rawPrefs);
+    if (p.scale !== "100") {
+      root.setAttribute("data-bb-scale", p.scale);
     } else {
       root.removeAttribute("data-bb-scale");
     }
-    if (prefs.theme && prefs.theme !== "default") {
-      root.setAttribute("data-bb-theme", prefs.theme);
+    if (p.theme !== "default") {
+      root.setAttribute("data-bb-theme", p.theme);
     } else {
       root.removeAttribute("data-bb-theme");
     }
-    if (prefs.calm) {
+    if (p.calm) {
       root.setAttribute("data-bb-calm", "1");
     } else {
       root.removeAttribute("data-bb-calm");
     }
+    if (p.open) {
+      root.setAttribute("data-bb-a11y-open", "1");
+    } else {
+      root.removeAttribute("data-bb-a11y-open");
+    }
+
+    var panel = document.getElementById("bb-a11y-panel");
+    if (panel) {
+      if (p.open) panel.removeAttribute("hidden");
+      else panel.setAttribute("hidden", "");
+    }
+
+    var customActive = hasCustomVisualPrefs(p);
+    document.querySelectorAll("[data-toggle-a11y]").forEach(function (btn) {
+      btn.classList.toggle("is-active", p.open);
+      btn.classList.toggle("has-custom-prefs", customActive);
+      btn.setAttribute("aria-expanded", p.open ? "true" : "false");
+      btn.setAttribute("aria-pressed", p.open ? "true" : "false");
+      btn.setAttribute(
+        "title",
+        p.open
+          ? "Скрыть панель настроек вида"
+          : "Версия для слабовидящих и размер шрифта (ГОСТ Р 52872)"
+      );
+    });
+
     document.querySelectorAll("[data-a11y-scale]").forEach(function (btn) {
-      btn.classList.toggle("is-active", (prefs.scale || "100") === btn.getAttribute("data-a11y-scale"));
+      var active = p.scale === btn.getAttribute("data-a11y-scale");
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
     });
     document.querySelectorAll("[data-a11y-theme]").forEach(function (btn) {
-      btn.classList.toggle("is-active", (prefs.theme || "default") === btn.getAttribute("data-a11y-theme"));
+      var active = p.theme === btn.getAttribute("data-a11y-theme");
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
     });
     document.querySelectorAll("[data-a11y-calm]").forEach(function (btn) {
-      btn.classList.toggle("is-active", Boolean(prefs.calm));
+      btn.classList.toggle("is-active", Boolean(p.calm));
+      btn.setAttribute("aria-pressed", p.calm ? "true" : "false");
     });
   }
 
-  function savePrefs(prefs) {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
-    } catch (e) {}
+  function savePrefs(nextPrefs) {
+    prefs = normalizePrefs(nextPrefs);
+    if (isAllDefault(prefs)) {
+      clearCookie();
+    } else {
+      writeCookie(prefs);
+    }
     applyPrefs(prefs);
   }
 
   var prefs = loadPrefs();
   applyPrefs(prefs);
 
-  document.addEventListener("DOMContentLoaded", function () {
+  function initBluebirdUI() {
     applyPrefs(prefs);
 
     /* 1. Accessibility panel toggle & controls */
-    var panel = document.getElementById("bb-a11y-panel");
     document.querySelectorAll("[data-toggle-a11y]").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        if (!panel) return;
-        var hidden = panel.hasAttribute("hidden");
-        if (hidden) panel.removeAttribute("hidden");
-        else panel.setAttribute("hidden", "");
-        btn.setAttribute("aria-expanded", hidden ? "true" : "false");
+        prefs.open = !prefs.open;
+        savePrefs(prefs);
+      });
+    });
+
+    document.querySelectorAll("[data-close-a11y]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        prefs.open = false;
+        savePrefs(prefs);
       });
     });
 
@@ -91,8 +212,10 @@
 
     document.querySelectorAll("[data-a11y-reset]").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        prefs = {};
-        savePrefs(prefs);
+        var keepOpen = prefs.open;
+        prefs = normalizePrefs({ scale: "100", theme: "default", calm: false, open: keepOpen });
+        clearCookie();
+        applyPrefs(prefs);
       });
     });
 
@@ -318,5 +441,11 @@
         loadScript("/static/edw/js/bundle.js?v=20");
       });
     }
-  });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initBluebirdUI);
+  } else {
+    initBluebirdUI();
+  }
 })();

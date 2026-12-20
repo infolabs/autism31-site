@@ -49,8 +49,21 @@ def test_setup_autism31_portal_ia_datamarts_a11y_and_zero_pii_form(client):
     assert resp["X-Robots-Tag"] == "noindex, nofollow, noarchive"
     body = resp.content.decode("utf-8")
     assert 'id="bb-a11y-panel"' in body
+    assert 'data-a11y-scale="85"' in body
     assert 'data-a11y-theme="bw"' in body
+    assert 'data-close-a11y' in body
+    assert 'aria-pressed="false"' in body
     assert "Синяя птица" in body
+    assert "bb_a11y" not in resp.cookies
+
+    # 4b. Valid bb_a11y cookie is refreshed with long-lived Max-Age (10 years / RFC 6265bis max rolling window)
+    client.cookies["bb_a11y"] = "s:85.t:default.c:0.o:1"
+    cookie_resp = client.get("/")
+    assert cookie_resp.status_code == 200
+    assert "bb_a11y" in cookie_resp.cookies
+    assert cookie_resp.cookies["bb_a11y"].value == "s:85.t:default.c:0.o:1"
+    assert int(cookie_resp.cookies["bb_a11y"]["max-age"]) == 315_360_000
+    del client.cookies["bb_a11y"]
 
     # 5. /help/ renders QR tabs and 1-click copy requisites without WooCommerce
     help_resp = client.get("/help/")
