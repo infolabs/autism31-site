@@ -1925,7 +1925,8 @@ html[data-bb-theme] .bb-meta-icon {
 }
 
 .content>.block,
-.content>.blk {
+.content>.blk,
+.content>.cv-block {
   max-width: 1360px;
   margin-left: auto;
   margin-right: auto;
@@ -1933,12 +1934,35 @@ html[data-bb-theme] .bb-meta-icon {
   padding-right: 28px;
 }
 
+/* Self-bordered card blocks inside full-width .content align their outer border with .container's 1304px inner column */
+.content>.blk.blk-callout,
+.content>.blk.blk-official,
+.content>.blk.blk-quote,
+.content>.blk.blk-files,
+.content>.blk.blk-poll,
+.content>.blk.blk-incut {
+  width: calc(100% - 56px);
+  max-width: 1304px;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
 @media (max-width: 640px) {
 
   .content>.block,
-  .content>.blk {
+  .content>.blk,
+  .content>.cv-block {
     padding-left: 18px;
     padding-right: 18px;
+  }
+
+  .content>.blk.blk-callout,
+  .content>.blk.blk-official,
+  .content>.blk.blk-quote,
+  .content>.blk.blk-files,
+  .content>.blk.blk-poll,
+  .content>.blk.blk-incut {
+    width: calc(100% - 36px);
   }
 }
 
@@ -2120,7 +2144,8 @@ html[data-bb-theme] {
 }
 
 .blk-figure {
-  margin: 0 0 28px;
+  margin-top: 0;
+  margin-bottom: 28px;
 }
 
 .blk-figure:not(.blk-figure--left):not(.blk-figure--right) {
@@ -2188,7 +2213,8 @@ html[data-bb-theme] {
 }
 
 .blk-gallery {
-  margin: 0 0 36px;
+  margin-top: 0;
+  margin-bottom: 36px;
 }
 
 .edw-gallery__title {
@@ -5218,7 +5244,8 @@ html[data-bb-theme="blue"] .bb-infolabs-logo {
    16. KPI Metrics Block (.blk-kpi) & Photoproject «Обнимая крыльями»
    ========================================================================== */
 .blk-kpi {
-  margin: 0 0 32px;
+  margin-top: 0;
+  margin-bottom: 32px;
 }
 
 .blk-kpi>h3 {
@@ -5474,7 +5501,9 @@ html[data-bb-theme] .bb-wings-chapter-num {
    ========================================================================== */
 .content>.blk.blk-step-timeline,
 .content>.blk.blk-comparison-table,
-.content>.blk.blk-feature-cards {
+.content>.blk.blk-feature-cards,
+.content>.blk.blk-doc-links,
+.content>.blk.blk-video {
   padding-left: 0;
   padding-right: 0;
   max-width: none;
@@ -5583,7 +5612,8 @@ html[data-bb-theme] .bb-wings-chapter-num {
 /* Official Comment & Expert Quote (.blk-official, .blk-quote) */
 .blk.blk-official,
 .blk-official {
-  margin: 0 0 32px;
+  margin-top: 0;
+  margin-bottom: 32px;
   padding: 26px 30px !important;
   background: var(--bb-card);
   border: 1px solid var(--bb-border);
@@ -5624,7 +5654,8 @@ html[data-bb-theme] .bb-wings-chapter-num {
 
 .blk.blk-quote,
 .blk-quote {
-  margin: 0 0 32px;
+  margin-top: 0;
+  margin-bottom: 32px;
   padding: 26px 30px !important;
   background: var(--bb-card);
   border: 1px solid var(--bb-border);
