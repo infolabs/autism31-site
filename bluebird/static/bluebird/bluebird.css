@@ -3102,13 +3102,13 @@ html[data-bb-theme] .ex-data-mart-container .dm-date-year-chip:not(.is-active) {
   color: #FFFFFF !important;
 }
 
-/* Fixed-height title slot + upward-rising card plate on hover (zero vertical shift of lower rows) */
+/* Fixed-height title & summary slot + upward-rising card plate on hover (zero vertical shift of lower rows) */
 .ex-data-mart-container .entities.ex-tiles .ex-wrap-action:not(.ex-wrap-action--person) .ex-wrap-title {
   position: relative !important;
-  height: 4.18em !important;
-  min-height: 4.18em !important;
-  max-height: 4.18em !important;
-  font-size: 1.08rem !important;
+  height: 7.75em !important;
+  min-height: 7.75em !important;
+  max-height: 7.75em !important;
+  font-size: 1.04rem !important;
   margin: 0 !important;
   padding: 0 !important;
   background: transparent !important;
@@ -3116,7 +3116,7 @@ html[data-bb-theme] .ex-data-mart-container .dm-date-year-chip:not(.is-active) {
   overflow: visible !important;
 }
 
-.ex-data-mart-container .entities.ex-tiles .ex-wrap-action:not(.ex-wrap-action--person) .ex-wrap-title .ex-title {
+.ex-data-mart-container .entities.ex-tiles .ex-wrap-action:not(.ex-wrap-action--person) .ex-wrap-title .ex-pub-tile-body {
   position: absolute !important;
   left: -10px !important;
   right: -10px !important;
@@ -3124,21 +3124,68 @@ html[data-bb-theme] .ex-data-mart-container .dm-date-year-chip:not(.is-active) {
   top: auto !important;
   z-index: 10 !important;
   margin: 0 !important;
-  padding: 0.42em 0.72em 0.44em !important;
-  min-height: 3.66em !important;
-  max-height: 3.66em !important;
+  padding: 0.52em 0.72em 0.48em !important;
+  min-height: 7.35em !important;
+  max-height: 7.35em !important;
   overflow: hidden !important;
   background: transparent !important;
   border: 1px solid transparent !important;
   border-radius: 16px !important;
   box-shadow: none !important;
-  font-size: 1.08rem !important;
-  font-weight: 700 !important;
-  line-height: 1.32 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
   transition: max-height 0.24s cubic-bezier(0.22, 1, 0.36, 1),
     background-color 0.18s ease,
     border-color 0.18s ease,
     box-shadow 0.2s ease !important;
+}
+
+.ex-data-mart-container .entities.ex-tiles .ex-pub-tile-meta {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  gap: 7px !important;
+  min-width: 0 !important;
+  margin: 0 0 1px !important;
+  line-height: 1.2 !important;
+}
+
+.ex-data-mart-container .entities.ex-tiles .ex-pub-tile-rubric {
+  display: inline-block !important;
+  max-width: 72% !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  padding: 2px 8px !important;
+  border-radius: 999px !important;
+  background: var(--bb-primary-soft) !important;
+  color: var(--bb-primary) !important;
+  font-size: 0.7rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.01em !important;
+}
+
+.ex-data-mart-container .entities.ex-tiles .ex-pub-tile-date {
+  flex-shrink: 0 !important;
+  font-size: 0.73rem !important;
+  font-weight: 600 !important;
+  color: var(--bb-muted) !important;
+  white-space: nowrap !important;
+}
+
+.ex-data-mart-container .entities.ex-tiles .ex-wrap-action:not(.ex-wrap-action--person) .ex-wrap-title .ex-title {
+  position: static !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  font-size: 1.04rem !important;
+  font-weight: 700 !important;
+  line-height: 1.28 !important;
 }
 
 .ex-data-mart-container .entities.ex-tiles .ex-wrap-action:not(.ex-wrap-action--person) .ex-wrap-title .ex-title a {
@@ -3150,10 +3197,22 @@ html[data-bb-theme] .ex-data-mart-container .dm-date-year-chip:not(.is-active) {
   overflow: hidden !important;
 }
 
-.ex-data-mart-container .entities.ex-tiles .ex-catalog-item:hover .ex-wrap-action:not(.ex-wrap-action--person) .ex-wrap-title .ex-title,
-.ex-data-mart-container .entities.ex-tiles .ex-catalog-item:focus-within .ex-wrap-action:not(.ex-wrap-action--person) .ex-wrap-title .ex-title,
-.ex-data-mart-container .entities.ex-tiles .ex-catalog-item.ex-state-description .ex-wrap-action:not(.ex-wrap-action--person) .ex-wrap-title .ex-title {
-  max-height: 15em !important;
+.ex-data-mart-container .entities.ex-tiles .ex-pub-tile-lead {
+  margin: 1px 0 0 !important;
+  font-size: 0.83rem !important;
+  font-weight: 400 !important;
+  line-height: 1.38 !important;
+  color: var(--bb-muted) !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+}
+
+.ex-data-mart-container .entities.ex-tiles .ex-catalog-item:hover .ex-wrap-action:not(.ex-wrap-action--person) .ex-wrap-title .ex-pub-tile-body,
+.ex-data-mart-container .entities.ex-tiles .ex-catalog-item:focus-within .ex-wrap-action:not(.ex-wrap-action--person) .ex-wrap-title .ex-pub-tile-body,
+.ex-data-mart-container .entities.ex-tiles .ex-catalog-item.ex-state-description .ex-wrap-action:not(.ex-wrap-action--person) .ex-wrap-title .ex-pub-tile-body {
+  max-height: 17.5em !important;
   background: var(--bb-card) !important;
   border-color: var(--bb-border) !important;
   box-shadow: 0 -10px 28px rgba(17, 17, 17, 0.13), 0 8px 20px rgba(17, 17, 17, 0.07) !important;
@@ -3169,14 +3228,26 @@ html[data-bb-theme] .ex-data-mart-container .dm-date-year-chip:not(.is-active) {
   text-decoration: none !important;
 }
 
-html[data-bb-theme] .ex-data-mart-container .entities.ex-tiles .ex-catalog-item:hover .ex-wrap-action:not(.ex-wrap-action--person) .ex-wrap-title .ex-title,
-html[data-bb-theme] .ex-data-mart-container .entities.ex-tiles .ex-catalog-item:focus-within .ex-wrap-action:not(.ex-wrap-action--person) .ex-wrap-title .ex-title,
-html[data-bb-theme] .ex-data-mart-container .entities.ex-tiles .ex-catalog-item.ex-state-description .ex-wrap-action:not(.ex-wrap-action--person) .ex-wrap-title .ex-title {
+.ex-data-mart-container .entities.ex-tiles .ex-catalog-item:hover .ex-pub-tile-lead,
+.ex-data-mart-container .entities.ex-tiles .ex-catalog-item:focus-within .ex-pub-tile-lead,
+.ex-data-mart-container .entities.ex-tiles .ex-catalog-item.ex-state-description .ex-pub-tile-lead {
+  -webkit-line-clamp: 4 !important;
+}
+
+html[data-bb-theme] .ex-data-mart-container .entities.ex-tiles .ex-pub-tile-rubric {
+  background: transparent !important;
+  color: var(--bb-ink) !important;
+  border: 1.5px solid var(--bb-ink) !important;
+}
+
+html[data-bb-theme] .ex-data-mart-container .entities.ex-tiles .ex-catalog-item:hover .ex-wrap-action:not(.ex-wrap-action--person) .ex-wrap-title .ex-pub-tile-body,
+html[data-bb-theme] .ex-data-mart-container .entities.ex-tiles .ex-catalog-item:focus-within .ex-wrap-action:not(.ex-wrap-action--person) .ex-wrap-title .ex-pub-tile-body,
+html[data-bb-theme] .ex-data-mart-container .entities.ex-tiles .ex-catalog-item.ex-state-description .ex-wrap-action:not(.ex-wrap-action--person) .ex-wrap-title .ex-pub-tile-body {
   border-width: 2px !important;
   box-shadow: none !important;
 }
 
-html[data-bb-calm="1"] .ex-data-mart-container .entities.ex-tiles .ex-wrap-action:not(.ex-wrap-action--person) .ex-wrap-title .ex-title {
+html[data-bb-calm="1"] .ex-data-mart-container .entities.ex-tiles .ex-wrap-action:not(.ex-wrap-action--person) .ex-wrap-title .ex-pub-tile-body {
   transition: none !important;
 }
 

@@ -342,6 +342,10 @@ class Command(BaseCommand):
             parent=None,
             defaults={"name": "Направление программы", "semantic_rule": Term.OR_RULE, "active": True},
         )
+        if hasattr(dir_root, "attributes") and not dir_root.attributes.is_characteristic:
+            dir_root.attributes.is_characteristic = True
+            dir_root.save()
+        t_map["root/help-direction"] = dir_root
         for slug, name, desc in (
             ("creative-studios", "Инклюзивные студии и мастерские", "Театральная студия, швейная, художественная и творческие мастерские для детей с РАС."),
             ("family-resource", "Ресурсный центр и поддержка семей", "Первичные консультации родителей, маршруты помощи, психологическая и ресурсная поддержка."),
@@ -355,6 +359,29 @@ class Command(BaseCommand):
                 obj.description = desc
                 obj.save(update_fields=["description"])
             t_map[slug] = obj
+
+        sup_root, _ = Term.objects.get_or_create(
+            slug="project-support",
+            parent=None,
+            defaults={"name": "Поддержка и формат проекта", "semantic_rule": Term.OR_RULE, "active": True},
+        )
+        if hasattr(sup_root, "attributes") and not sup_root.attributes.is_characteristic:
+            sup_root.attributes.is_characteristic = True
+            sup_root.save()
+        t_map["root/project-support"] = sup_root
+        for slug, name, desc in (
+            ("presidential-grant", "Фонд президентских грантов", "Социальные программы БРОО «Синяя птица», реализованные с использованием гранта Президента РФ."),
+            ("regional-subsidy", "Субсидия Белгородской области", "Проекты поддержки детей с РАС и их семей при поддержке бюджета Белгородской области."),
+            ("asi-nko-sokrat", "Программа «НКО-СОКРАТ» (АСИ)", "Стажировки и профессиональный обмен опытом при поддержке Агентства социальной информации."),
+            ("special-project", "Спецпроекты центра и партнёров", "Документальные, просветительские и партнёрские проекты БРОО «Синяя птица»."),
+        ):
+            obj, _ = Term.objects.get_or_create(
+                slug=slug, parent=sup_root, defaults={"name": name, "description": desc, "semantic_rule": Term.OR_RULE}
+            )
+            if not (obj.description or "").strip():
+                obj.description = desc
+                obj.save(update_fields=["description"])
+            t_map[f"support/{slug}"] = obj
 
         # Person taxonomy roots (XOR_RULE so staff directory /o-nas/komanda/ and documentary mothers /proekty/spasibo/ stay mutually exclusive)
         pg_root, _ = Term.objects.get_or_create(
@@ -483,7 +510,7 @@ class Command(BaseCommand):
         pub_ent_term = Term.objects.filter(path__in=["entity/publication_wrapper/publication", "entity/publication"]).first()
         person_ent_term = Term.objects.filter(path__in=["entity/person_wrapper/person", "entity/person"]).first()
 
-        # 1. Projects DataMart
+        # 1. Projects DataMart (includes help-direction & project-support roots so left rubrication tree renders both axes)
         dm_projects, _ = DataMart.objects.update_or_create(
             slug="bluebird-projects",
             defaults={
@@ -494,7 +521,11 @@ class Command(BaseCommand):
                 "limit": 12,
             },
         )
-        proj_terms = [terms["program-project"].pk]
+        proj_terms = [
+            terms["program-project"].pk,
+            terms["root/help-direction"].pk,
+            terms["root/project-support"].pk,
+        ]
         if pub_ent_term:
             proj_terms.append(pub_ent_term.pk)
         dm_projects.terms.set(proj_terms)

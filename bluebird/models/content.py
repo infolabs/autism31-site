@@ -50,6 +50,25 @@ class Publication(PublicationMixin, Entity):
         verbose_name = "Публикация"
         verbose_name_plural = "Публикации"
 
+    def validate_terms(self, origin, **kwargs):
+        super().validate_terms(origin, **kwargs)
+        if not self.pk:
+            return
+        from edw.models.term import TermModel
+
+        if self.terms.filter(path="publication-genre/program-project").exists():
+            extra_tids: list[int] = []
+            if not self.terms.filter(path__startswith="help-direction/").exists():
+                def_dir = TermModel.objects.filter(path="help-direction/family-resource").first()
+                if def_dir is not None:
+                    extra_tids.append(def_dir.pk)
+            if not self.terms.filter(path__startswith="project-support/").exists():
+                def_sup = TermModel.objects.filter(path="project-support/special-project").first()
+                if def_sup is not None:
+                    extra_tids.append(def_sup.pk)
+            if extra_tids:
+                self.terms.add(*extra_tids)
+
 
 class Person(PersonMixin, Entity):
     ORDERING_MODES = (

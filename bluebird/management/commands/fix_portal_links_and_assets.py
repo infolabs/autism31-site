@@ -620,6 +620,160 @@ class Command(BaseCommand):
                         co.save(update_fields=["data"])
                         updated_blocks += 1
 
+            # 9. Enrich /proekty/ (bluebird-projects) rubrication tree & editorial card metadata
+            from bluebird.models import Term as _BluebirdTerm
+
+            dir_root, _ = _BluebirdTerm.objects.get_or_create(
+                slug="help-direction",
+                parent=None,
+                defaults={"name": "Направление программы", "semantic_rule": _BluebirdTerm.OR_RULE, "active": True},
+            )
+            if hasattr(dir_root, "attributes") and not dir_root.attributes.is_characteristic:
+                dir_root.attributes.is_characteristic = True
+                dir_root.save()
+
+            sup_root, _ = _BluebirdTerm.objects.get_or_create(
+                slug="project-support",
+                parent=None,
+                defaults={"name": "Поддержка и формат проекта", "semantic_rule": _BluebirdTerm.OR_RULE, "active": True},
+            )
+            if hasattr(sup_root, "attributes") and not sup_root.attributes.is_characteristic:
+                sup_root.attributes.is_characteristic = True
+                sup_root.save()
+
+            sup_terms: dict[str, _BluebirdTerm] = {}
+            for s_slug, s_name, s_desc in (
+                ("presidential-grant", "Фонд президентских грантов", "Социальные программы БРОО «Синяя птица», реализованные с использованием гранта Президента РФ."),
+                ("regional-subsidy", "Субсидия Белгородской области", "Проекты поддержки детей с РАС и их семей при поддержке бюджета Белгородской области."),
+                ("asi-nko-sokrat", "Программа «НКО-СОКРАТ» (АСИ)", "Стажировки и профессиональный обмен опытом при поддержке Агентства социальной информации."),
+                ("special-project", "Спецпроекты центра и партнёров", "Документальные, просветительские и партнёрские проекты БРОО «Синяя птица»."),
+            ):
+                st_obj, _ = _BluebirdTerm.objects.get_or_create(
+                    slug=s_slug,
+                    parent=sup_root,
+                    defaults={"name": s_name, "description": s_desc, "semantic_rule": _BluebirdTerm.OR_RULE, "active": True},
+                )
+                sup_terms[s_slug] = st_obj
+
+            dir_terms = {t.slug: t for t in _BluebirdTerm.objects.filter(parent=dir_root)}
+
+            dm_proj = DataMart.objects.filter(slug="bluebird-projects").first()
+            if dm_proj is not None:
+                dm_proj.terms.add(dir_root.pk, sup_root.pk)
+
+            project_enrichment_by_slug = {
+                "/inklyuzivnaya-tvorcheskaya-studiya-sinyaya-ptica/": {
+                    "subtitle": "Фонд президентских грантов · ТОП-100 лучших проектов России",
+                    "dirs": ["creative-studios"],
+                    "supports": ["presidential-grant"],
+                },
+                "/inklyuzivnaya-tvorcheskaya-studiya-sinyaya-ptica-v-2019/": {
+                    "subtitle": "Инклюзивные театральные и творческие мастерские · 2019",
+                    "dirs": ["creative-studios"],
+                    "supports": ["presidential-grant"],
+                },
+                "/resursnyy-centr-dlya-roditeley-detey-s-mentalnymi-narusheniyami/": {
+                    "subtitle": "Консультационная, психологическая и правовая поддержка семей · ФПГ",
+                    "lead_fix": ("родилетей", "родителей"),
+                    "dirs": ["family-resource"],
+                    "supports": ["presidential-grant"],
+                },
+                "/proekt-inklyuzivnoy-studii-teatralnogo-tvorchestva-sinyaya-ptica/": {
+                    "subtitle": "Первая театральная студия для детей с РАС в Белгороде · ФПГ",
+                    "dirs": ["creative-studios"],
+                    "supports": ["presidential-grant"],
+                },
+                "/shkola-nastavnikov-volonterov-dlya-detey-s-mentalnymi-narusheniyami/": {
+                    "subtitle": "Подготовка волонтёров и тьюторов сопровождения · Субсидия региона",
+                    "dirs": ["mentors-volunteers"],
+                    "supports": ["regional-subsidy"],
+                },
+                "/stazhirovka-v-inklyuzivnyh-masterskih-prostye-veshchi-g-sankt-peterburg/": {
+                    "subtitle": "Профессиональная стажировка команды центра · НКО-СОКРАТ (АСИ)",
+                    "dirs": ["mentors-volunteers", "creative-studios"],
+                    "supports": ["asi-nko-sokrat"],
+                },
+                "/resursnyy-centr-podderzhki-tvorchestva-dosuga-i-poleznoy-zanyatosti-dlya-detey-s-mentalnymi/": {
+                    "subtitle": "Комплексная площадка мастерских, досуга и обучения специалистов · ФПГ",
+                    "lead_replace": (
+                        "Комплексная площадка БРОО «Синяя птица» для творческой реализации детей и подростков "
+                        "с ментальными особенностями, полезной занятости в мастерских и методического сопровождения семей."
+                    ),
+                    "dirs": ["family-resource", "creative-studios"],
+                    "supports": ["presidential-grant"],
+                },
+                "/shkola-nastavnikov-volonterov-dlya-pomoshchi-detyam-s-autizmom-iili-invalidnostyu-g-belgorod/": {
+                    "subtitle": "Индивидуальное наставничество и социализация детей с РАС",
+                    "lead_fix": ("с кратким название", "с кратким названием"),
+                    "dirs": ["mentors-volunteers"],
+                    "supports": ["regional-subsidy"],
+                },
+                "/fotoproekty/fotoproekt-obnimaya-krylyami/": {
+                    "subtitle": "Юбилейный документальный фотопроект к 10-летию центра · 27 историй",
+                    "dirs": ["photo-stories"],
+                    "supports": ["special-project"],
+                },
+            }
+
+            for proj in Publication.objects.filter(terms__path="publication-genre/program-project", active=True).distinct():
+                spec = project_enrichment_by_slug.get(proj.legacy_url or "")
+                upd_fields: list[str] = []
+                if spec:
+                    if spec.get("subtitle") and proj.subtitle != spec["subtitle"]:
+                        proj.subtitle = spec["subtitle"]
+                        upd_fields.append("subtitle")
+                    if spec.get("lead_replace") and proj.lead != spec["lead_replace"]:
+                        proj.lead = spec["lead_replace"]
+                        upd_fields.append("lead")
+                    elif spec.get("lead_fix"):
+                        bad, good = spec["lead_fix"]
+                        if bad in (proj.lead or ""):
+                            proj.lead = (proj.lead or "").replace(bad, good)
+                            upd_fields.append("lead")
+                        for blk in ContentBlock.objects.filter(entity_id=proj.pk, block_type="rich_text"):
+                            raw_h = str((blk.data or {}).get("html") or "")
+                            if bad in raw_h:
+                                blk_d = dict(blk.data or {})
+                                blk_d["html"] = raw_h.replace(bad, good)
+                                blk.data = blk_d
+                                blk.save(update_fields=["data"])
+                                updated_blocks += 1
+                    if upd_fields:
+                        proj.save(update_fields=upd_fields)
+
+                    add_tids = [dir_terms[d].pk for d in spec.get("dirs", ()) if d in dir_terms]
+                    add_tids.extend(sup_terms[s].pk for s in spec.get("supports", ()) if s in sup_terms)
+                    if add_tids:
+                        proj.terms.add(*add_tids)
+                else:
+                    low_txt = f"{proj.title} {proj.subtitle} {proj.lead}".lower()
+                    if not proj.terms.filter(parent=dir_root).exists():
+                        if any(k in low_txt for k in ("фотопроект", "фотоистор")):
+                            proj.terms.add(dir_terms["photo-stories"].pk)
+                        elif any(k in low_txt for k in ("наставник", "волонтер", "волонтёр", "стажиров")):
+                            proj.terms.add(dir_terms["mentors-volunteers"].pk)
+                        elif any(k in low_txt for k in ("студи", "мастерск", "театр", "творч")):
+                            proj.terms.add(dir_terms["creative-studios"].pk)
+                        elif "family-resource" in dir_terms:
+                            proj.terms.add(dir_terms["family-resource"].pk)
+                    if not proj.terms.filter(parent=sup_root).exists():
+                        if "президентск" in low_txt:
+                            proj.terms.add(sup_terms["presidential-grant"].pk)
+                        elif "субсиди" in low_txt:
+                            proj.terms.add(sup_terms["regional-subsidy"].pk)
+                        elif "сократ" in low_txt or "агентств" in low_txt:
+                            proj.terms.add(sup_terms["asi-nko-sokrat"].pk)
+                        else:
+                            proj.terms.add(sup_terms["special-project"].pk)
+
+            _BluebirdTerm.objects.rebuild()
+            try:
+                from edw.admin.modern import invalidate_edw_caches
+
+                invalidate_edw_caches()
+            except Exception:
+                pass
+
         try:
             cache.clear()
         except Exception:

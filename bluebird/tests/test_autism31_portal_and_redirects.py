@@ -686,6 +686,47 @@ def test_bulk_s1_autotag_admin_action_and_cli_for_workers_and_parents(client, mo
     assert "ИИ-авторазметка Laya" in r_apply.content.decode("utf-8")
 
 
+@pytest.mark.django_db
+def test_projects_datamart_rubrication_tree_and_rich_card_metadata(client):
+    import json
+    from django.urls import reverse
+    from bluebird.models import DataMart, Publication, Term
+
+    call_command("setup_autism31_portal", "--skip-network")
+
+    dm_proj = DataMart.objects.get(slug="bluebird-projects")
+    proj_genre = Term.objects.get(path="publication-genre/program-project")
+    dir_studio = Term.objects.get(path="help-direction/creative-studios")
+    sup_fpg = Term.objects.get(path="project-support/presidential-grant")
+
+    proj = Publication.objects.create(
+        title="Инклюзивная творческая студия «Синяя птица»",
+        subtitle="Фонд президентских грантов · ТОП-100 лучших проектов России",
+        lead="Комплексные занятия театральным и прикладным творчеством для детей с РАС (ТОП-100 лучших проектов России).",
+        section_path="/proekty/",
+        status="published",
+        active=True,
+    )
+    proj.terms.add(proj_genre.pk, dir_studio.pk, sup_fpg.pk)
+
+    # 1. Term-tree endpoint exposes both 'help-direction' and 'project-support' rubrication branches
+    tree_resp = client.get(reverse("edw:data-mart-term-tree", args=[dm_proj.pk, "json"]))
+    assert tree_resp.status_code == 200
+    tree_nodes = {n["slug"]: n for n in json.loads(tree_resp.content)}
+    assert tree_nodes["help-direction"]["structure"] == "limb"
+    assert len(tree_nodes["help-direction"]["children"]) == 4
+    assert tree_nodes["project-support"]["structure"] == "limb"
+    assert len(tree_nodes["project-support"]["children"]) == 4
+
+    # 2. Card summary extra prioritizes specific program rubrics and combines subtitle + lead
+    extra = proj.get_summary_extra()
+    assert "Инклюзивные студии и мастерские" in extra["rubrics"]
+    assert "Фонд президентских грантов" in extra["rubrics"]
+    assert "ТОП-100 лучших проектов России" in extra["short_subtitle"]
+    assert "Комплексные занятия" in extra["short_subtitle"]
+
+
+
 
 
 
