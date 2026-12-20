@@ -301,3 +301,27 @@ def test_universal_gallery_and_lightbox_rendering_and_caption_sanitization(clien
     assert "% postname%" not in html
     assert "img024.jpg" not in html
 
+
+@pytest.mark.django_db
+def test_import_obnimaya_krylyami_rebuilds_project_card_with_stories_and_person_links(client):
+    from bluebird.models import Publication
+
+    call_command("setup_autism31_portal", "--skip-network")
+    call_command("import_obnimaya_krylyami", "--generate-placeholder-photos", "--skip-rag")
+
+    pub = Publication.objects.get(title="Фотопроект «Обнимая крыльями»")
+    assert pub.entityimage_set.count() == 1
+    assert len(pub.key_facts) == 4
+
+    resp = client.get(pub.get_detail_url())
+    assert resp.status_code == 200
+    body = resp.content.decode("utf-8")
+
+    assert "Екатерина Севрюкова" in body
+    assert "Степан Семернин" in body
+    assert "Слово авторов фотопроекта" in body
+    assert "Павел Колядин" in body
+    assert 'data-gallery-count="27"' in body
+    assert "/o-nas/komanda/olga-dimchenko/" in body
+
+
