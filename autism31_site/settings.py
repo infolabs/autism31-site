@@ -218,7 +218,7 @@ EDW_PUBLISHER = {
     "LEGACY_REDIRECT_MODEL": "bluebird.LegacyRedirect",
     "SITE_NAME": "БРОО «Синяя птица»",
     "SITE_URL": os.environ.get("SITE_URL", "https://autism31.infolabs.ru"),
-    "ADMIN_FAVICON_URL": "/static/bluebird/brand/favicon-bluebird.svg",
+    "ADMIN_FAVICON_URL": "/static/bluebird/brand/favicon-bluebird.svg?v=2",
     "ADMIN_LOGO_URL": "/static/bluebird/brand/logo-bluebird-admin.svg",
     "ADMIN_BRAND_BADGE": "Редакция портала",
     "TEMPLATE_DIRS_PREFIX": "layouts",
