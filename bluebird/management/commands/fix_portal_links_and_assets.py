@@ -546,6 +546,66 @@ class Command(BaseCommand):
                         )
                     updated_blocks += 1
 
+            # 8. Upgrade bare path references in FAQ and Callout blocks to human-readable Markdown links
+            p_home = page_by_path.get("/")
+            if p_home is not None:
+                for fq in ContentBlock.objects.filter(entity_id=p_home.pk, block_type="faq"):
+                    items = list((fq.data or {}).get("items") or [])
+                    changed_fq = False
+                    for it in items:
+                        ans = str(it.get("answer") or "")
+                        if "/roditelyam/konsultaciya/" in ans and "[" not in ans:
+                            it["answer"] = (
+                                "Запишитесь на [бесплатную первичную консультацию](/roditelyam/konsultaciya/) "
+                                "онлайн или по телефону координатора [+7 (4722) 37-17-85](tel:+74722371785). "
+                                "Специалист поможет выстроить индивидуальный [маршрут ранней помощи](/roditelyam/marshruty-pomoshhi/) "
+                                "без ожидания и сложных формальностей."
+                            )
+                            changed_fq = True
+                        elif "(/otchety/)" in ans:
+                            it["answer"] = (
+                                "В разделе [«Отчёты и официальные документы»](/otchety/) ежемесячно публикуются "
+                                "ведомости поступлений и расходов, а также годовые публичные отчёты, отмеченные "
+                                "«Золотым стандартом» отчётности НКО и рейтингом RAEX."
+                            )
+                            changed_fq = True
+                    if changed_fq:
+                        d_fq = dict(fq.data or {})
+                        d_fq["items"] = items
+                        fq.data = d_fq
+                        fq.save(update_fields=["data"])
+                        updated_blocks += 1
+
+            p_help = page_by_path.get("/help/")
+            if p_help is not None:
+                for co in ContentBlock.objects.filter(entity_id=p_help.pk, block_type="callout"):
+                    txt = str((co.data or {}).get("text") or "")
+                    if "(/otchety/)" in txt or ("autism-31@yandex.ru" not in txt and "почту центра" in txt):
+                        d_co = dict(co.data or {})
+                        d_co["text"] = (
+                            "Все поступившие пожертвования и целевые расходы ежемесячно публикуются в разделе "
+                            "[«Отчёты и документы»](/otchety/). Для корпоративных благотворителей и договоров "
+                            "пожертвования напишите на почту [autism-31@yandex.ru](mailto:autism-31@yandex.ru)."
+                        )
+                        co.data = d_co
+                        co.save(update_fields=["data"])
+                        updated_blocks += 1
+
+            if p_rod is not None:
+                for co in ContentBlock.objects.filter(entity_id=p_rod.pk, block_type="callout"):
+                    txt = str((co.data or {}).get("text") or "")
+                    if "[" not in txt and "37-17-85" in txt:
+                        d_co = dict(co.data or {})
+                        d_co["text"] = (
+                            "Начните с [бесплатной первичной консультации](/roditelyam/konsultaciya/) координатора "
+                            "семейного центра «Синяя птица» (г. Белгород, пр-т Б. Хмельницкого, 50, "
+                            "тел. [+7 (4722) 37-17-85](tel:+74722371785)): мы спокойно разберём вашу ситуацию, "
+                            "подскажем порядок обращения в службы ранней помощи и ПМПК и подберём занятия."
+                        )
+                        co.data = d_co
+                        co.save(update_fields=["data"])
+                        updated_blocks += 1
+
         try:
             cache.clear()
         except Exception:

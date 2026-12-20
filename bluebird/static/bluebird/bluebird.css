@@ -2321,6 +2321,21 @@ html[data-bb-theme] .edw-lightbox__thumb.is-active {
   max-width: 880px;
 }
 
+.blk-faq__item>div a,
+.blk-callout a {
+  color: var(--bb-primary);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  transition: color 0.16s ease;
+}
+
+.blk-faq__item>div a:hover,
+.blk-callout a:hover {
+  color: var(--bb-accent);
+}
+
 /* File Attachments (PDF reports & statutory docs) */
 .pub-attachments,
 .file-attachments,
