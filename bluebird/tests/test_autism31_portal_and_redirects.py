@@ -163,3 +163,45 @@ def test_elementor_html_decompiler_strips_bloat_and_extracts_lead():
     assert "<style>" not in rich_html
     assert "Синяя птица" in lead
     assert len(facts) >= 2
+
+
+@pytest.mark.django_db
+def test_import_spasibo31_mothers_datamart_and_decommission_redirects(client):
+    call_command("setup_autism31_portal", "--skip-network")
+    team_before = Person.objects.filter(section_path="/o-nas/komanda/", is_published=True).count()
+
+    call_command("import_spasibo31", "--skip-network")
+
+    # 1. All 9 mothers exist under /proekty/spasibo/ with layout_key='person_story' without altering /o-nas/komanda/ count
+    mothers = list(Person.objects.filter(section_path="/proekty/spasibo/", is_published=True).order_by("sort_order"))
+    assert len(mothers) == 9
+    assert Person.objects.filter(section_path="/o-nas/komanda/", is_published=True).count() == team_before
+    assert DataMart.objects.filter(slug="bluebird-spasibo-mothers", active=True).exists()
+
+    # 2. Reorganized /proekty/spasibo/ hub page renders 200
+    hub_resp = client.get("/proekty/spasibo/")
+    assert hub_resp.status_code == 200
+    hub_html = hub_resp.content.decode("utf-8")
+    assert "Спецпроект «Спасибо за тебя»" in hub_html
+    assert "Наталья Малыхина" in hub_html
+
+    # 3. Individual mother portrait page & Markdown mirror render 200
+    vk_resp = client.get("/proekty/spasibo/viktoriya-korban/")
+    assert vk_resp.status_code == 200
+    assert "Виктория Корбан" in vk_resp.content.decode("utf-8")
+    vk_md = client.get("/proekty/spasibo/viktoriya-korban.md")
+    assert vk_md.status_code == 200
+
+    # 4. Decommissioned spasibo31.ru host 301 redirects & prefixed LegacyRedirect routes
+    r_host_story = client.get("/888.html", HTTP_HOST="spasibo31.ru")
+    assert r_host_story.status_code == 301
+    assert r_host_story["Location"].endswith("/proekty/spasibo/viktoriya-korban/")
+
+    r_host_root = client.get("/", HTTP_HOST="www.spasibo31.ru")
+    assert r_host_root.status_code == 301
+    assert r_host_root["Location"].endswith("/proekty/spasibo/")
+
+    for pref_url in ("/spasibo31/888.html", "/proekty/spasibo/888.html"):
+        r_pref = client.get(pref_url)
+        assert r_pref.status_code == 301
+        assert r_pref["Location"] == "/proekty/spasibo/viktoriya-korban/"

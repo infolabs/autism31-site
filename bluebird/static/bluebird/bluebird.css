@@ -3301,3 +3301,144 @@ html[data-bb-theme="bw"] .bb-infolabs-logo {
     width: 100% !important;
   }
 }
+
+/* ==========================================================================
+   15. Special Project «Спасибо за тебя» — Editorial Mother Portrait Longread
+   ========================================================================== */
+.bb-story-hero__grid {
+  display: grid;
+  grid-template-columns: 248px 1fr;
+  gap: 36px;
+  align-items: center;
+  margin-top: 16px;
+}
+
+.bb-story-hero__portrait-wrap {
+  width: 248px;
+  height: 248px;
+  border-radius: 22px;
+  overflow: hidden;
+  background: var(--bb-surface-alt);
+  border: 1px solid var(--bb-border);
+  box-shadow: 0 18px 38px rgba(32, 44, 156, 0.1);
+}
+
+.bb-story-hero__portrait {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  display: block;
+}
+
+.bb-story-hero__initials {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bb-primary);
+  color: #FFFFFF;
+  font-size: 3rem;
+  font-weight: 700;
+}
+
+.bb-story-facts {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+}
+
+.bb-story-facts li {
+  background: var(--bb-card);
+  border: 1px solid var(--bb-border);
+  border-radius: 999px;
+  padding: 5px 14px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--bb-primary);
+}
+
+.bb-story-role {
+  margin: 10px 0 0;
+  font-weight: 700;
+  color: var(--bb-accent);
+  font-size: 1.12rem;
+}
+
+.bb-story-pullquote {
+  margin: 18px 0 0;
+  padding: 0 0 0 18px;
+  border-left: 3px solid var(--bb-accent);
+  font-family: var(--bb-serif);
+  font-style: italic;
+  font-size: clamp(1.15rem, 1.8vw, 1.44rem);
+  line-height: 1.42;
+  color: var(--bb-ink);
+  max-width: 820px;
+}
+
+.bb-story-article {
+  font-size: 1.08rem;
+  line-height: 1.68;
+}
+
+.bb-story-credits {
+  display: grid;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--bb-border);
+  font-size: 0.9rem;
+  color: var(--bb-ink);
+}
+
+.bb-story-credits span {
+  color: var(--bb-muted);
+}
+
+.bb-story-credits a {
+  color: var(--bb-primary);
+  font-weight: 600;
+}
+
+.bb-spasibo-credits {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 28px;
+  background: var(--bb-card);
+  border: 1px solid var(--bb-border);
+  border-radius: var(--bb-radius-lg);
+  padding: 28px 32px;
+  margin-top: 16px;
+}
+
+.bb-spasibo-credits h3 {
+  margin: 0 0 12px !important;
+  font-size: 1.15rem !important;
+  color: var(--bb-primary) !important;
+}
+
+.bb-spasibo-credits ul {
+  margin: 0 !important;
+  padding-left: 1.2em !important;
+}
+
+@media (max-width: 780px) {
+  .bb-story-hero__grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .bb-story-hero__portrait-wrap {
+    width: 176px;
+    height: 176px;
+  }
+
+  .bb-spasibo-credits {
+    grid-template-columns: 1fr;
+    padding: 22px;
+  }
+}

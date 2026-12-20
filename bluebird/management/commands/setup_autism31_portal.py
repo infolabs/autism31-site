@@ -282,6 +282,7 @@ class Command(BaseCommand):
             ("article", "Развёрнутая статья / годовой отчёт", "publication"),
             ("news", "Новость / событие центра", "publication"),
             ("person", "Профиль специалиста команды", "person"),
+            ("person_story", "История героини спецпроекта «Спасибо за тебя»", "person"),
         ):
             lt = LayoutTemplate.objects.filter(key=key).first()
             if lt is None:
@@ -368,6 +369,17 @@ class Command(BaseCommand):
             },
         )
         t_map["person-team"] = team_term
+
+        spasibo_term, _ = Term.objects.get_or_create(
+            slug="spasibo-mothers",
+            parent=pg_root,
+            defaults={
+                "name": "Героини спецпроекта «Спасибо за тебя»",
+                "semantic_rule": Term.OR_RULE,
+                "description": "Девять документальных историй мам особенных детей Белгорода (спецпроект «Спасибо за тебя»).",
+            },
+        )
+        t_map["person-spasibo"] = spasibo_term
 
         comp_root, _ = Term.objects.get_or_create(
             slug="person-competency",
@@ -551,12 +563,30 @@ class Command(BaseCommand):
             own_terms.append(pub_ent_term.pk)
         dm_own.terms.set(own_terms)
 
+        # 6. «Спасибо за тебя» Mothers Stories DataMart
+        dm_spasibo, _ = DataMart.objects.update_or_create(
+            slug="bluebird-spasibo-mothers",
+            defaults={
+                "name": "Героини спецпроекта «Спасибо за тебя»",
+                "active": True,
+                "view_component": "tile",
+                "ordering": "sort_order",
+                "view_class": "hide-sidebar",
+                "limit": 12,
+            },
+        )
+        spasibo_terms = [terms["person-spasibo"].pk]
+        if person_ent_term:
+            spasibo_terms.append(person_ent_term.pk)
+        dm_spasibo.terms.set(spasibo_terms)
+
         return {
             "projects": dm_projects,
             "reports": dm_reports,
             "team": dm_team,
             "news": dm_news,
             "own_highlights": dm_own,
+            "spasibo_mothers": dm_spasibo,
         }
 
     def _seed_consultation_form(self) -> FormDefinition:

@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% load publisher_tags %}
+
+{% block body_class %}person-page person-story-page{% endblock %}
+
+{% block content %}
+<section class="mk-page-header bb-story-hero">
+  <div class="container">
+    {% include "partials/breadcrumbs.html" %}
+    <div class="bb-story-hero__grid">
+      <div class="bb-story-hero__portrait-wrap">
+        {% if person.photo and person.photo.url %}
+          <img class="bb-story-hero__portrait" src="{{ person.photo.url }}" alt="{{ person.name }}">
+        {% elif photo_url %}
+          <img class="bb-story-hero__portrait" src="{{ photo_url }}" alt="{{ person.name }}">
+        {% else %}
+          <div class="bb-story-hero__initials">{{ person.initials }}</div>
+        {% endif %}
+      </div>
+      <div class="bb-story-hero__body">
+        <div class="bb-eyebrow" style="margin-bottom:12px;">Спецпроект «Спасибо за тебя» · Истории мам</div>
+        <h1 class="mk-page-header__title">{{ person.name }}</h1>
+        {% if person.key_facts %}
+          <ul class="bb-story-facts">
+            {% for fact in person.key_facts %}
+              <li>{{ fact }}</li>
+            {% endfor %}
+          </ul>
+        {% elif person.position %}
+          <p class="bb-story-role">{{ person.position }}</p>
+        {% endif %}
+        {% if person.headline %}
+          <blockquote class="bb-story-pullquote">{{ person.headline }}</blockquote>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container mk-section">
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <article class="bb-story-article">
+        {% render_blocks blocks %}
+      </article>
+    </div>
+    <aside class="col-lg-4">
+      <div class="mk-sidebar-widget">
+        <h3 class="mk-sidebar-widget__title">Спецпроект «Спасибо за тебя»</h3>
+        <p style="margin:0 0 14px;font-size:0.94rem;color:var(--bb-muted);line-height:1.55;">
+          Девять документальных историй о женщинах Белгорода — мамах особенных детей, их силе, профессии, творчестве и любви.
+        </p>
+        <a href="/proekty/spasibo/" class="bb-btn bb-btn--outline w-100" style="margin-bottom:16px;">Все 9 историй проекта →</a>
+        <div class="bb-story-credits">
+          <div><span>Автор проекта:</span> <a href="/o-nas/komanda/olga-dimchenko/">Ольга Димченко</a></div>
+          <div><span>Автор текстов:</span> Ольга Алфёрова</div>
+          <div><span>Фотограф:</span> Наталья Малыхина</div>
+          <div><span>Редактор:</span> Любовь Шаталова</div>
+        </div>
+      </div>
+
+      {% if person.slug == "olga-dimchenko-spasibo" %}
+        <div class="mk-sidebar-widget">
+          <h3 class="mk-sidebar-widget__title">В команде «Синей птицы»</h3>
+          <p style="margin:0 0 14px;font-size:0.94rem;color:var(--bb-muted);">
+            Ольга Димченко — основатель и исполнительный директор БРОО «Синяя птица».
+          </p>
+          <a href="/o-nas/komanda/olga-dimchenko/" class="bb-btn bb-btn--primary w-100">Профиль руководителя →</a>
+        </div>
+      {% endif %}
+
+      <div class="mk-sidebar-widget">
+        <h3 class="mk-sidebar-widget__title">Поддержка семей</h3>
+        <p style="margin:0 0 14px;font-size:0.94rem;color:var(--bb-muted);">
+          Если вашей семье нужна опора, маршрут ранней помощи или консультация специалиста — запишитесь на бесплатную встречу.
+        </p>
+        <a href="/roditelyam/konsultaciya/" class="bb-btn bb-btn--accent w-100">Записаться на консультацию</a>
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}

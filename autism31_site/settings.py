@@ -30,6 +30,9 @@ def _env_bool(name: str, default: bool = False) -> bool:
 DEBUG = os.environ.get("DJANGO_DEBUG", "0") == "1"
 SECRET_KEY = _secret("DJANGO_SECRET_KEY", "dev-only-bluebird-not-secret" if DEBUG else "")
 ALLOWED_HOSTS = [h for h in os.environ.get("DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost").split(",") if h]
+for _legacy_host in ("spasibo31.ru", "www.spasibo31.ru"):
+    if _legacy_host not in ALLOWED_HOSTS and "*" not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(_legacy_host)
 CSRF_TRUSTED_ORIGINS = [o for o in os.environ.get("DJANGO_CSRF_TRUSTED", "http://127.0.0.1:8020").split(",") if o]
 
 USE_X_FORWARDED_HOST = os.environ.get("USE_X_FORWARDED_HOST", "1") == "1"

@@ -53,7 +53,7 @@ class Publication(PublicationMixin, Entity):
 
 class Person(PersonMixin, Entity):
     ORDERING_MODES = (
-        ("sort_order", "По роли в команде"),
+        ("sort_order", "По порядку"),
         ("name", "По алфавиту"),
         ("-created_at", "Сначала новые"),
     )
@@ -61,8 +61,8 @@ class Person(PersonMixin, Entity):
     objects = EntityManager()
 
     class Meta:
-        verbose_name = "Специалист команды"
-        verbose_name_plural = "Команда и специалисты"
+        verbose_name = "Персона"
+        verbose_name_plural = "Персоналии и специалисты"
 
 
 class LayoutTemplate(LayoutTemplateMixin, Entity):
