@@ -5487,6 +5487,14 @@ html[data-bb-theme] .bb-wings-chapter-num {
   margin-bottom: 0;
 }
 
+/* Comfortable longform reading column for the 27 paired story chapters on full-width Page (/proekty/obnimaya-krylyami/) */
+.content>.blk-text:has(.bb-wings-chapter-head),
+.content>.blk-text:has(.bb-wings-voice),
+.content>.blk-text:has(.bb-wings-authors),
+.content>.blk-text:has(.bb-wings-chapter-head)+.blk-figure {
+  max-width: 980px;
+}
+
 @media (max-width: 680px) {
 
   .bb-wings-manifesto,

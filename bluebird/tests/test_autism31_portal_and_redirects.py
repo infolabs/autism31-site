@@ -329,6 +329,15 @@ def test_import_obnimaya_krylyami_rebuilds_project_card_with_stories_and_person_
     assert "📅" not in body
     assert 'class="bb-title-accent"' in body
 
+    # Dedicated special-project Page /proekty/obnimaya-krylyami/ is live and listed alongside «Спасибо за тебя» under Проекты
+    r_page = client.get("/proekty/obnimaya-krylyami/")
+    assert r_page.status_code == 200
+    page_body = r_page.content.decode("utf-8")
+    assert "Екатерина Севрюкова" in page_body
+    assert 'data-gallery-count="27"' in page_body
+    assert 'href="/proekty/spasibo/"' in page_body
+    assert 'href="/proekty/obnimaya-krylyami/"' in page_body
+
 
 @pytest.mark.django_db
 def test_unpack_portal_pdfs_populates_routes_reviews_and_annual_reports(client):

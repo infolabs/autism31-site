@@ -200,6 +200,16 @@
       "in_navigation": true
     },
     {
+      "path": "/proekty/obnimaya-krylyami/",
+      "parent_path": "/proekty/",
+      "slug": "obnimaya-krylyami",
+      "title": "Фотопроект «Обнимая крыльями»",
+      "menu_title": "Фотопроект «Обнимая крыльями»",
+      "lead": "Юбилейный документальный фотопроект к 10-летию БРОО «Синяя птица»: 27 парных портретов и историй детей, подростков и сотрудников семейного центра о принятии, ежедневном труде и пути к самостоятельности.",
+      "position": 20,
+      "in_navigation": true
+    },
+    {
       "path": "/otchety/",
       "parent_path": "/",
       "slug": "otchety",

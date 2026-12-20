@@ -18,10 +18,11 @@ from django.db import transaction
 from filer.models import File as FilerFile, Folder, Image as FilerImage
 from PIL import Image as PilImage
 
+from edw.models.term import TermModel as Term
 from edw_publisher.knowledge.indexer import index_entity
 from edw_publisher.knowledge.signals import suspend_knowledge_signals
 
-from bluebird.models import ContentBlock, DataMart, EntityImage, Person, Publication
+from bluebird.models import ContentBlock, DataMart, EntityImage, LegacyRedirect, Page, Person, Publication
 
 
 DATA_FILE = Path(__file__).resolve().parent.parent.parent / "data" / "obnimaya_krylyami.json"
@@ -325,7 +326,66 @@ class Command(BaseCommand):
                     data=bdata,
                 )
 
-            # Clean companion news post Publication(pk=84) if present so it cross-links cleanly to /proekty/40.html
+            # Promote «Фотопроект "Обнимая крыльями"» to a first-class special-project Page
+            # (/proekty/obnimaya-krylyami/) under /proekty/ right alongside «Спасибо за тебя» (/proekty/spasibo/)
+            proekty_parent = Page.objects.filter(path="/proekty/").first()
+            wings_page: Page | None = None
+            if proekty_parent is not None:
+                Page.objects.filter(path="/proekty/spasibo/").exclude(position=10).update(position=10)
+                wings_page = Page.objects.filter(path="/proekty/obnimaya-krylyami/").first()
+                if wings_page is None:
+                    wings_page = Page(parent=proekty_parent, slug="obnimaya-krylyami")
+                wings_page.parent = proekty_parent
+                wings_page.slug = "obnimaya-krylyami"
+                wings_page.title = dataset["title"]
+                wings_page.menu_title = dataset["title"]
+                wings_page.position = 20
+                wings_page.in_navigation = True
+                wings_page.in_sitemaps = True
+                wings_page.is_published = True
+                wings_page.active = True
+                wings_page.lead = dataset["lead"]
+                wings_page.geo_summary = dataset["geo_summary"]
+                wings_page.key_facts = dataset["key_facts"]
+                wings_page.meta_description = dataset["lead"][:250]
+                wings_page.save()
+
+                page_term = Term.objects.filter(path="entity/page").first()
+                if page_term is not None and not wings_page.terms.filter(pk=page_term.pk).exists():
+                    wings_page.terms.add(page_term)
+
+                if cover_img is not None:
+                    EntityImage.objects.filter(entity=wings_page).exclude(image=cover_img).delete()
+                    EntityImage.objects.update_or_create(
+                        entity=wings_page,
+                        image=cover_img,
+                        defaults={"order": 0},
+                    )
+
+                ContentBlock.objects.filter(entity_id=wings_page.pk).delete()
+                for pos, (btype, bdata) in enumerate(blocks_payload):
+                    ContentBlock.objects.create(
+                        entity=wings_page,
+                        position=pos,
+                        block_type=btype,
+                        data=bdata,
+                    )
+
+                for old_p in ("/fotoproekty/fotoproekt-obnimaya-krylyami/", "/fotoproekty/obnimaya-krylyami/"):
+                    LegacyRedirect.objects.update_or_create(
+                        old_path=old_p,
+                        defaults={
+                            "target_entity": wings_page,
+                            "target_url": "",
+                            "http_status": 301,
+                            "is_active": True,
+                            "note": "Фотопроект «Обнимая крыльями»",
+                        },
+                    )
+
+            target_ref_pk = wings_page.pk if wings_page is not None else pub.pk
+
+            # Clean companion news post Publication(pk=84) if present so it cross-links cleanly to the special project
             pub84 = Publication.objects.filter(pk=84).first()
             if pub84 is not None:
                 rt84 = ContentBlock.objects.filter(entity_id=84, block_type="rich_text").order_by("position").first()
@@ -333,14 +393,14 @@ class Command(BaseCommand):
                     rt84.data = {
                         "html": (
                             "<p>Апрель — месяц информирования об аутизме. Время говорить о тех, кто часто остаётся неуслышанным.</p>\n"
-                            f'<p>Мы делимся юбилейным <a data-entity-ref="{pub.pk}">фотопроектом «Обнимая крыльями»</a>, '
+                            f'<p>Мы делимся юбилейным <a data-entity-ref="{target_ref_pk}">фотопроектом «Обнимая крыльями»</a>, '
                             "который подготовила к 10-летию нашей организации команда ИД «Мир Белогорья» "
                             "(корреспонденты Анастасия Состина и Оксана Придворева, фотокорреспондент Павел Колядин).</p>\n"
                             "<p>В кадрах есть всё — эмоции, таланты, дружба и маленькие ежедневные победы. "
                             "Каждый ребёнок может быть собой, если взрослые умеют главное: принимать, поддерживать и верить.</p>\n"
                             "<p>«Обнимая крыльями» — не просто фотографии: к каждому из 27 портретов написана живая история ребёнка и сотрудника центра. "
                             "Здесь нет случайных людей — здесь огромный труд и стремление, когда «не получается» превращается в «я смог»!</p>\n"
-                            f'<p><a data-entity-ref="{pub.pk}">Читать все 27 историй фотопроекта «Обнимая крыльями» →</a> · '
+                            f'<p><a data-entity-ref="{target_ref_pk}">Читать все 27 историй фотопроекта «Обнимая крыльями» →</a> · '
                             '<a href="/help/">Поддержать программы центра →</a></p>'
                         )
                     }
@@ -350,6 +410,8 @@ class Command(BaseCommand):
         if not options.get("skip_rag"):
             try:
                 index_entity(pub)
+                if wings_page is not None:
+                    index_entity(wings_page)
                 if pub84 is not None:
                     index_entity(pub84)
             except Exception as exc:
