@@ -902,7 +902,7 @@ class Command(BaseCommand):
                     },
                 )
 
-                # Upgrade /otchety/ hub: remove redundant static card duplicating .bb-subnav and enable rubric facet sidebar
+                # Upgrade /otchety/ hub: remove redundant static card duplicating .bb-subnav and keep full-width report list
                 ContentBlock.objects.filter(
                     entity_id=otchety_parent.pk,
                     block_type="rich_text",
@@ -910,9 +910,9 @@ class Command(BaseCommand):
                 ).delete()
                 for emb in ContentBlock.objects.filter(entity_id=otchety_parent.pk, block_type="datamart_embed"):
                     d_emb = dict(emb.data or {})
-                    if d_emb.get("show_tree") is not True or d_emb.get("template_name") != "data_mart":
-                        d_emb["show_tree"] = True
-                        d_emb["template_name"] = "data_mart"
+                    if d_emb.get("show_tree") is not False or d_emb.get("template_name") != "data_mart_no_tree":
+                        d_emb["show_tree"] = False
+                        d_emb["template_name"] = "data_mart_no_tree"
                         emb.data = d_emb
                         emb.save(update_fields=["data"])
 
