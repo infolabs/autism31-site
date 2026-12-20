@@ -474,6 +474,16 @@ def test_double_underscore_thumbnails_rss_feed_and_legacy_link_repairs(client):
     assert r_redir.status_code == 301
     assert r_redir["Location"].endswith("/o-nas/kontakty/")
 
+    # 4. Parent section /roditelyam/ renders subsection navigation cards (.bb-subnav-card)
+    r_rod = client.get("/roditelyam/")
+    assert r_rod.status_code == 200
+    rod_html = r_rod.content.decode("utf-8")
+    assert "bb-subnav-card" in rod_html
+    assert 'href="/roditelyam/konsultaciya/"' in rod_html
+    assert 'href="/roditelyam/marshruty-pomoshhi/"' in rod_html
+    assert 'href="/roditelyam/gos-zanyatiya/"' in rod_html
+
+
 
 
 

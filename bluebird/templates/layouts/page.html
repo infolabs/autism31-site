@@ -20,6 +20,33 @@
 {% endif %}
 
 <div class="content{% if not page.is_home and page.layout_key != 'bez-hlebnyh-kroshek' %} mk-section{% endif %}">
+  {% if children and not page.is_home %}
+  <section class="container bb-subnav{% if children|length == 1 %} bb-subnav--single{% elif not blocks or page.path == '/roditelyam/' %} bb-subnav--hub{% else %} bb-subnav--compact{% endif %}" aria-label="Подразделы раздела «{{ page.menu_title|default:page.title }}»">
+    {% if blocks and page.path != '/roditelyam/' and children|length > 1 %}
+      <div class="bb-subnav__head">
+        <span class="bb-subnav__eyebrow">Навигация по разделу</span>
+      </div>
+    {% endif %}
+    <div class="bb-subnav__grid">
+      {% for child in children %}
+      <a class="bb-subnav-card" href="{{ child.path }}">
+        <div class="bb-subnav-card__top">
+          <span class="bb-subnav-card__num">{{ forloop.counter|stringformat:"02d" }}</span>
+          {% if child.menu_title and child.menu_title != child.title %}
+            <span class="bb-subnav-card__tag">{{ child.menu_title }}</span>
+          {% endif %}
+          <span class="bb-subnav-card__arrow" aria-hidden="true">→</span>
+        </div>
+        <h2 class="bb-subnav-card__title">{{ child.title|accent_quotes }}</h2>
+        {% if child.lead %}
+          <p class="bb-subnav-card__lead">{{ child.lead|truncatechars:155 }}</p>
+        {% endif %}
+        <span class="bb-subnav-card__cta">Перейти в раздел →</span>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
   {% render_blocks blocks %}
 </div>
 {% endblock %}
