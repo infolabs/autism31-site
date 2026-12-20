@@ -18,6 +18,7 @@ from django.utils.text import slugify
 from edw_publisher import roles
 from edw_publisher.blocks import registry as block_registry
 from edw_publisher.editorial import ensure_relation_terms
+from edw_publisher.knowledge.signals import suspend_knowledge_signals
 from edw_publisher.wordpress_importer import (
     FilerMediaImporter,
     WordPressClient,
@@ -160,6 +161,10 @@ class Command(BaseCommand):
         parser.add_argument("--skip-network", action="store_true", help="Не обращаться к внешнему WP по сети (режим автотестов)")
 
     def handle(self, *args, **opts):
+        with suspend_knowledge_signals():
+            return self._run_setup(*args, **opts)
+
+    def _run_setup(self, *args, **opts):
         wp_url = str(opts["wp_url"]).rstrip("/")
         cache_dir = str(opts["cache_dir"] or "")
         skip_net = bool(opts["skip_network"])
