@@ -1,10 +1,8 @@
 """autism31.ru content and service models on edw-publisher mixins."""
 from django.db import models
 
+from edw.ai.models import BaseAIDecisionTrace, BaseAIJob, BaseAIModelArtifact
 from edw_publisher.models import (
-    BaseAIDecisionTrace,
-    BaseAIJob,
-    BaseAIModelArtifact,
     BaseContentBlock,
     BaseContentRevision,
     BaseEditorialEvent,

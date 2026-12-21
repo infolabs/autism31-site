@@ -225,6 +225,20 @@ EDW_REST = {
     "allowed_entity_models": ("publication", "person"),
 }
 
+EDW_AI = {
+    "enabled": True,
+    "job_model": "bluebird.AIJob",
+    "trace_model": "bluebird.AIDecisionTrace",
+    "artifact_model": "bluebird.AIModelArtifact",
+    "decision_chain": [c for c in os.environ.get("AI_CHAIN", "pull_worker,stub").split(",") if c],
+    "laya_url": os.environ.get("LAYA_URL", "http://127.0.0.1:8911"),
+    "jev_enabled": False,
+    "tag_roots": ["publication-origin", "publication-genre", "help-direction"],
+    "person_tag_roots": ["person-group", "person-competency"],
+    "worker_token": _secret("AI_WORKER_TOKEN"),
+    "gate_profile": "publisher_full",
+}
+
 EDW_PUBLISHER = {
     "PAGE_MODEL": "bluebird.Page",
     "PUBLICATION_MODEL": "bluebird.Publication",
@@ -256,14 +270,6 @@ EDW_PUBLISHER = {
     "TEMPLATE_DIRS_PREFIX": "layouts",
     "ALLOW_DB_TEMPLATES": _env_bool("ALLOW_DB_TEMPLATES", True),
     "ARTICLE_TYPE": "Article",
-    "AI": {
-        "decision_chain": [c for c in os.environ.get("AI_CHAIN", "pull_worker,stub").split(",") if c],
-        "laya_url": os.environ.get("LAYA_URL", "http://127.0.0.1:8911"),
-        "jev_enabled": False,
-        "tag_roots": ["publication-origin", "publication-genre", "help-direction"],
-        "person_tag_roots": ["person-group", "person-competency"],
-        "worker_token": _secret("AI_WORKER_TOKEN"),
-    },
     "MCP_PUBLISH_POLICY": os.environ.get("MCP_PUBLISH_POLICY", "draft_only"),
     "DESIGN_SYSTEM": {
         "theme_name": "bluebird-ui",
