@@ -907,6 +907,43 @@ class Command(BaseCommand):
                         )
                     updated_blocks += 1
 
+            # 11. Ensure /news/ (bluebird-news) exposes full Тип материала rubrication alongside Источник материала
+            genre_root = _BluebirdTerm.objects.filter(slug="publication-genre", parent__isnull=True).first()
+            dm_news = DataMart.objects.filter(slug="bluebird-news").first()
+            if genre_root is not None and dm_news is not None:
+                digest_genre, _ = _BluebirdTerm.objects.get_or_create(
+                    slug="inclusive-digest",
+                    parent=genre_root,
+                    defaults={
+                        "name": "Инклюзивное образование",
+                        "semantic_rule": _BluebirdTerm.OR_RULE,
+                        "active": True,
+                    },
+                )
+                news_genre = _BluebirdTerm.objects.filter(slug="news", parent=genre_root).first()
+                ext_origin = _BluebirdTerm.objects.filter(path="publication-origin/external-digest").first()
+                genre_child_ids = list(genre_root.get_children().values_list("pk", flat=True))
+                untagged_qs = Publication.objects.exclude(terms__in=genre_child_ids)
+                if untagged_qs.exists():
+                    ThroughModel = Publication.terms.through
+                    ext_pks = (
+                        set(untagged_qs.filter(terms=ext_origin).values_list("pk", flat=True))
+                        if ext_origin is not None
+                        else set()
+                    )
+                    all_untagged_pks = list(untagged_qs.values_list("pk", flat=True))
+                    m2m_rows = []
+                    for pub_pk in all_untagged_pks:
+                        target_tid = (
+                            digest_genre.pk
+                            if (pub_pk in ext_pks or news_genre is None)
+                            else news_genre.pk
+                        )
+                        m2m_rows.append(ThroughModel(entity_id=pub_pk, term_id=target_tid))
+                    if m2m_rows:
+                        ThroughModel.objects.bulk_create(m2m_rows, ignore_conflicts=True)
+                dm_news.terms.add(genre_root.pk)
+
             _BluebirdTerm.objects.rebuild()
             try:
                 from edw.admin.modern import invalidate_edw_caches

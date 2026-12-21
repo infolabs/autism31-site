@@ -22,7 +22,7 @@
   })();
 </script>
 <link rel="stylesheet" href="{% static 'lib/font-awesome/css/font-awesome.min.css' %}">
-<link rel="stylesheet" href="{% static 'bluebird/bluebird.css' %}?v=52">
+<link rel="stylesheet" href="{% static 'bluebird/bluebird.css' %}?v=54">
 {% endblock %}
 
 {% block header %}
@@ -274,10 +274,23 @@
   </div>
 </div>
 {% endif %}
+
+<button type="button" class="bb-to-top" data-bb-to-top aria-label="Прокрутить страницу наверх" title="Наверх"
+  aria-hidden="true" tabindex="-1" hidden>
+  <svg class="bb-to-top__ring" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+    <circle class="bb-to-top__track" cx="24" cy="24" r="21.5"></circle>
+    <circle class="bb-to-top__progress" data-bb-to-top-ring cx="24" cy="24" r="21.5"></circle>
+  </svg>
+  <svg class="bb-to-top__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+    <path d="M12 19V5"></path>
+    <path d="M5.5 11.5L12 5l6.5 6.5"></path>
+  </svg>
+</button>
 {% endblock %}
 
 {% block scripts %}
 <script src="{% static 'edw_publisher/forms.js' %}?v=3" defer></script>
 <script src="{% static 'edw_publisher/gallery.js' %}?v=1" defer></script>
-<script src="{% static 'bluebird/site.js' %}?v=13" defer></script>
+<script src="{% static 'bluebird/site.js' %}?v=15" defer></script>
 {% endblock %}

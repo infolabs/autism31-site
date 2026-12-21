@@ -287,6 +287,83 @@
     syncReviewCardClamps();
     window.addEventListener("resize", syncReviewCardClamps);
 
+    /* 3c. Floating Back-to-Top Button on Long Pages (.bb-to-top) */
+    var toTopBtn = document.querySelector("[data-bb-to-top]");
+    if (toTopBtn) {
+      var toTopRing = toTopBtn.querySelector("[data-bb-to-top-ring]");
+      var RING_CIRC = 135.09; // 2 * Math.PI * 21.5
+      if (toTopRing) {
+        toTopRing.style.strokeDasharray = String(RING_CIRC);
+        toTopRing.style.strokeDashoffset = String(RING_CIRC);
+      }
+      toTopBtn.removeAttribute("hidden");
+
+      var toTopTicking = false;
+      function syncToTopState() {
+        toTopTicking = false;
+        var scrollY = window.pageYOffset || root.scrollTop || 0;
+        var winH = window.innerHeight || root.clientHeight || 800;
+        var docH = Math.max(
+          document.body ? document.body.scrollHeight : 0,
+          root.scrollHeight || 0
+        );
+        var maxScroll = Math.max(0, docH - winH);
+        var isLongPage = maxScroll >= Math.max(520, winH * 0.65);
+        var shouldShow = isLongPage && scrollY > 380;
+
+        toTopBtn.classList.toggle("is-visible", shouldShow);
+        if (shouldShow) {
+          toTopBtn.removeAttribute("aria-hidden");
+          toTopBtn.removeAttribute("tabindex");
+        } else {
+          toTopBtn.setAttribute("aria-hidden", "true");
+          toTopBtn.setAttribute("tabindex", "-1");
+        }
+
+        if (toTopRing && maxScroll > 0) {
+          var progress = Math.min(1, Math.max(0, scrollY / maxScroll));
+          toTopRing.style.strokeDashoffset = (RING_CIRC * (1 - progress)).toFixed(2);
+        }
+      }
+
+      function requestToTopSync() {
+        if (!toTopTicking) {
+          toTopTicking = true;
+          window.requestAnimationFrame(syncToTopState);
+        }
+      }
+
+      window.addEventListener("scroll", requestToTopSync, { passive: true });
+      window.addEventListener("resize", requestToTopSync, { passive: true });
+      if ("ResizeObserver" in window && document.body) {
+        var bodyRo = new ResizeObserver(requestToTopSync);
+        bodyRo.observe(document.body);
+      }
+
+      toTopBtn.addEventListener("click", function () {
+        var instant =
+          root.getAttribute("data-bb-calm") === "1" ||
+          Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+        toTopBtn.blur();
+        if (instant) {
+          window.scrollTo({ top: 0, behavior: "instant" });
+          return;
+        }
+        var curY = window.pageYOffset || root.scrollTop || 0;
+        var winH = window.innerHeight || root.clientHeight || 800;
+        if (curY > winH * 4) {
+          window.scrollTo({ top: Math.round(winH * 1.25), behavior: "instant" });
+          window.requestAnimationFrame(function () {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+        } else {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      });
+
+      syncToTopState();
+    }
+
     /* 4. /search/ view switcher (По релевантности / По разделам) */
     document.querySelectorAll("[data-kb-view-switch]").forEach(function (sw) {
       sw.addEventListener("click", function (ev) {

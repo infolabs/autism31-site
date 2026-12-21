@@ -240,12 +240,19 @@ html[data-bb-calm="1"]:not([data-bb-theme]) {
   --bb-border: #CFD5DC;
 }
 
+html[data-bb-calm="1"],
 html[data-bb-calm="1"] *,
 html[data-bb-calm="1"] *::before,
 html[data-bb-calm="1"] *::after {
   animation-duration: 0.001ms !important;
   transition-duration: 0.001ms !important;
   scroll-behavior: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
 }
 
 *,
@@ -7282,5 +7289,158 @@ html[data-bb-theme] .bb-consult-person {
 @media (max-width: 600px) {
   .bb-consult-facts {
     grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   Floating Back-to-Top Button on Long Pages (.bb-to-top)
+   ========================================================================== */
+.bb-to-top {
+  position: fixed;
+  right: 26px;
+  bottom: 26px;
+  z-index: 940;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--bb-card);
+  color: var(--bb-primary);
+  box-shadow: 0 10px 26px rgba(22, 42, 122, 0.14), 0 2px 6px rgba(17, 17, 17, 0.06);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(12px) scale(0.94);
+  transition: opacity 0.22s ease,
+    visibility 0.22s ease,
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.18s ease,
+    box-shadow 0.2s ease,
+    background-color 0.18s ease;
+}
+
+.bb-to-top[hidden] {
+  display: none !important;
+}
+
+.bb-to-top.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+
+.bb-to-top:hover {
+  color: var(--bb-accent);
+  transform: translateY(-2px) scale(1);
+  box-shadow: 0 14px 30px rgba(22, 42, 122, 0.18), 0 4px 10px rgba(17, 17, 17, 0.08);
+}
+
+.bb-to-top:active {
+  transform: translateY(0) scale(0.97);
+}
+
+.bb-to-top:focus-visible {
+  outline: 3px solid var(--bb-primary);
+  outline-offset: 3px;
+}
+
+.bb-to-top__ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+
+.bb-to-top__track {
+  fill: none;
+  stroke: var(--bb-border);
+  stroke-width: 2.2;
+}
+
+.bb-to-top__progress {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.1s linear, stroke 0.18s ease;
+}
+
+.bb-to-top__icon {
+  position: relative;
+  z-index: 1;
+  transition: transform 0.18s ease;
+}
+
+.bb-to-top:hover .bb-to-top__icon {
+  transform: translateY(-1.5px);
+}
+
+body:has(.bb-modal.is-open) .bb-to-top,
+body:has(.edw-lightbox.is-open) .bb-to-top,
+body:has(.bb-nav.is-open) .bb-to-top {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+html[data-bb-calm="1"] .bb-to-top,
+html[data-bb-calm="1"] .bb-to-top__progress,
+html[data-bb-calm="1"] .bb-to-top__icon {
+  transition: none !important;
+}
+
+html[data-bb-calm="1"] .bb-to-top:hover,
+html[data-bb-calm="1"] .bb-to-top:hover .bb-to-top__icon {
+  transform: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bb-to-top,
+  .bb-to-top__progress,
+  .bb-to-top__icon {
+    transition: none !important;
+  }
+}
+
+html[data-bb-theme] .bb-to-top {
+  background: var(--bb-bg) !important;
+  color: var(--bb-ink) !important;
+  border: 2px solid var(--bb-ink) !important;
+  box-shadow: none !important;
+}
+
+html[data-bb-theme] .bb-to-top__track {
+  stroke: var(--bb-ink) !important;
+  opacity: 0.24;
+}
+
+html[data-bb-theme] .bb-to-top__progress {
+  stroke: var(--bb-ink) !important;
+}
+
+html[data-bb-theme] .bb-to-top:focus-visible {
+  outline-color: var(--bb-ink);
+}
+
+@media (max-width: 600px) {
+  .bb-to-top {
+    right: 16px;
+    bottom: 18px;
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@media print {
+  .bb-to-top {
+    display: none !important;
   }
 }
