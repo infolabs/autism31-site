@@ -35,12 +35,14 @@
   --bb-accent: #DA4117;
   --bb-accent-hover: #B8330F;
   --bb-accent-soft: #FCECE7;
-  --bb-surface: #FAF8F5;
-  --bb-surface-alt: #EFECE6;
+  --bb-bg: #F5F5FA;
+  --bb-header-bg: #FAF8F5;
+  --bb-surface: #F7F7FC;
+  --bb-surface-alt: #E9EAF3;
   --bb-card: #FFFFFF;
   --bb-ink: #111111;
-  --bb-muted: #524E49;
-  --bb-border: #DCD6CC;
+  --bb-muted: #4C4E5A;
+  --bb-border: #D9DBE7;
   --bb-on-ink: #FFFFFF;
   --bb-on-primary: #FFFFFF;
   --bb-on-accent: #FFFFFF;
@@ -61,8 +63,8 @@
   --mk-muted: var(--bb-muted);
   --mk-surface: var(--bb-card);
   --mk-border: var(--bb-border);
-  --mk-bg-soft: var(--bb-surface);
-  --mk-bg-gray: var(--bb-surface);
+  --mk-bg-soft: var(--bb-bg);
+  --mk-bg-gray: var(--bb-bg);
   --mk-font-heading: var(--bb-font);
 }
 
@@ -146,8 +148,10 @@ html[data-bb-theme="bw"] {
   --bb-accent: #000000;
   --bb-accent-hover: #222222;
   --bb-accent-soft: #EDEDED;
+  --bb-bg: #F6F6F6;
+  --bb-header-bg: #FFFFFF;
   --bb-surface: #FFFFFF;
-  --bb-surface-alt: #F4F4F4;
+  --bb-surface-alt: #EDEDED;
   --bb-card: #FFFFFF;
   --bb-ink: #000000;
   --bb-muted: #1A1A1A;
@@ -164,8 +168,10 @@ html[data-bb-theme="wb"] {
   --bb-accent: #FFD600;
   --bb-accent-hover: #FFE033;
   --bb-accent-soft: #262200;
+  --bb-bg: #000000;
+  --bb-header-bg: #0A0A0A;
   --bb-surface: #000000;
-  --bb-surface-alt: #121212;
+  --bb-surface-alt: #141414;
   --bb-card: #0D0D0D;
   --bb-ink: #FFFFFF;
   --bb-muted: #E0E0E0;
@@ -181,6 +187,8 @@ html[data-bb-theme="blue"] {
   --bb-primary-soft: #CBE2F8;
   --bb-accent: #063462;
   --bb-accent-soft: #CBE2F8;
+  --bb-bg: #9DD1FF;
+  --bb-header-bg: #AAD8FF;
   --bb-surface: #9DD1FF;
   --bb-surface-alt: #89C5FA;
   --bb-card: #B8DEFF;
@@ -200,11 +208,13 @@ html[data-bb-calm="1"]:not([data-bb-theme]) {
   --bb-accent: #3F6D60;
   --bb-accent-hover: #31564B;
   --bb-accent-soft: #E3ECE8;
-  --bb-surface: #F2EFE9;
-  --bb-surface-alt: #E7E3DB;
+  --bb-bg: #ECEFF3;
+  --bb-header-bg: #F3F1EC;
+  --bb-surface: #F3F5F7;
+  --bb-surface-alt: #E2E6EC;
   --bb-ink: #1E2528;
-  --bb-muted: #4E585C;
-  --bb-border: #D4CFC5;
+  --bb-muted: #4A5559;
+  --bb-border: #CFD5DC;
 }
 
 html[data-bb-calm="1"] *,
@@ -233,7 +243,7 @@ body {
   font-size: 1.0625rem;
   line-height: 1.58;
   color: var(--bb-ink);
-  background: var(--bb-surface);
+  background: var(--bb-bg);
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
 }
@@ -1675,7 +1685,7 @@ html[data-bb-theme="blue"] .bb-help-band a:not(.bb-btn) {
 .mk-page-header {
   padding: 36px 0 36px;
   border-bottom: 1.5px solid var(--bb-ink);
-  background: var(--bb-surface);
+  background: var(--bb-header-bg);
   position: relative;
   overflow: hidden;
 }
