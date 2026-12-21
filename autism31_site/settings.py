@@ -37,6 +37,8 @@ CSRF_TRUSTED_ORIGINS = [o for o in os.environ.get("DJANGO_CSRF_TRUSTED", "http:/
 
 USE_X_FORWARDED_HOST = os.environ.get("USE_X_FORWARDED_HOST", "1") == "1"
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+CSRF_COOKIE_NAME = os.environ.get("CSRF_COOKIE_NAME", "bb_csrftoken")
+SESSION_COOKIE_NAME = os.environ.get("SESSION_COOKIE_NAME", "bb_sessionid")
 if os.environ.get("DJANGO_HTTPS_ONLY", "0") == "1":
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
