@@ -946,6 +946,15 @@ class Command(BaseCommand):
 
             _BluebirdTerm.objects.rebuild()
             try:
+                from django.contrib.sites.models import Site
+
+                Site.objects.update_or_create(
+                    pk=1,
+                    defaults={"domain": "autism31.ru", "name": "БРОО «Синяя птица»"},
+                )
+            except Exception:
+                pass
+            try:
                 from edw.admin.modern import invalidate_edw_caches
 
                 invalidate_edw_caches()

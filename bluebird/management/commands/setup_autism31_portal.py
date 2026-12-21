@@ -209,7 +209,13 @@ class Command(BaseCommand):
         )
 
     def _seed_site_settings(self) -> SiteSettings:
-        site_url = os.environ.get("SITE_URL", "https://autism31.infolabs.ru")
+        from django.contrib.sites.models import Site
+
+        site_url = os.environ.get("SITE_URL", "https://autism31.ru")
+        Site.objects.update_or_create(
+            pk=1,
+            defaults={"domain": "autism31.ru", "name": "БРОО «Синяя птица»"},
+        )
         obj = SiteSettings.objects.first() or SiteSettings()
         obj.site_name = "БРОО «Синяя птица»"
         obj.site_url = site_url

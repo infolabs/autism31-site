@@ -731,6 +731,47 @@ def test_projects_datamart_rubrication_tree_and_rich_card_metadata(client):
     assert "Комплексные занятия" in extra["short_subtitle"]
 
 
+@pytest.mark.django_db
+def test_production_domain_autism31_ru_www_301_redirect_and_host_aware_indexing(client):
+    from django.contrib.sites.models import Site
+
+    call_command("setup_autism31_portal", "--skip-network")
+
+    assert Site.objects.get(pk=1).domain == "autism31.ru"
+
+    # 1. 3rd-level www.autism31.ru redirects 301 to 2nd-level autism31.ru preserving scheme, path, and query string
+    r_www_http = client.get("/proekty/?utm_source=vk", HTTP_HOST="www.autism31.ru")
+    assert r_www_http.status_code == 301
+    assert r_www_http["Location"] == "http://autism31.ru/proekty/?utm_source=vk"
+
+    r_www_https = client.get("/roditelyam/konsultaciya/", HTTP_HOST="www.autism31.ru", secure=True)
+    assert r_www_https.status_code == 301
+    assert r_www_https["Location"] == "https://autism31.ru/roditelyam/konsultaciya/"
+
+    # 2. Canonical 2nd-level autism31.ru opens 200 OK and allows indexing even when staging default is False
+    with override_settings(EDW_PUBLISHER_ALLOW_INDEX=False):
+        r_prod = client.get("/", HTTP_HOST="autism31.ru", secure=True)
+        assert r_prod.status_code == 200
+        assert "X-Robots-Tag" not in r_prod
+
+        r_prod_robots = client.get("/robots.txt", HTTP_HOST="autism31.ru", secure=True)
+        assert r_prod_robots.status_code == 200
+        robots_body = r_prod_robots.content.decode("utf-8")
+        assert "Allow: /" in robots_body
+        assert "Sitemap: https://autism31.ru/sitemap.xml" in robots_body
+        assert "X-Robots-Tag" not in r_prod_robots
+
+        # 3. Staging mirror autism31.infolabs.ru remains protected from duplicate search indexing
+        r_stage = client.get("/", HTTP_HOST="autism31.infolabs.ru", secure=True)
+        assert r_stage.status_code == 200
+        assert r_stage["X-Robots-Tag"] == "noindex, nofollow, noarchive"
+
+        r_stage_robots = client.get("/robots.txt", HTTP_HOST="autism31.infolabs.ru", secure=True)
+        assert r_stage_robots.status_code == 200
+        assert "Disallow: /" in r_stage_robots.content.decode("utf-8")
+
+
+
 
 
 

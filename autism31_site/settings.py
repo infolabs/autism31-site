@@ -28,13 +28,34 @@ def _env_bool(name: str, default: bool = False) -> bool:
     return raw.strip().lower() in ("1", "true", "yes", "on")
 
 
+CANONICAL_PRODUCTION_HOST = os.environ.get("CANONICAL_PRODUCTION_HOST", "autism31.ru").strip().lower()
+
 DEBUG = os.environ.get("DJANGO_DEBUG", "0") == "1"
 SECRET_KEY = _secret("DJANGO_SECRET_KEY", "dev-only-bluebird-not-secret" if DEBUG else "")
-ALLOWED_HOSTS = [h for h in os.environ.get("DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost").split(",") if h]
-for _legacy_host in ("spasibo31.ru", "www.spasibo31.ru"):
-    if _legacy_host not in ALLOWED_HOSTS and "*" not in ALLOWED_HOSTS:
-        ALLOWED_HOSTS.append(_legacy_host)
-CSRF_TRUSTED_ORIGINS = [o for o in os.environ.get("DJANGO_CSRF_TRUSTED", "http://127.0.0.1:8020").split(",") if o]
+ALLOWED_HOSTS = [h.strip() for h in os.environ.get("DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost").split(",") if h.strip()]
+for _required_host in (
+    CANONICAL_PRODUCTION_HOST,
+    f"www.{CANONICAL_PRODUCTION_HOST}" if CANONICAL_PRODUCTION_HOST else "",
+    "spasibo31.ru",
+    "www.spasibo31.ru",
+):
+    if _required_host and _required_host not in ALLOWED_HOSTS and "*" not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(_required_host)
+
+CSRF_TRUSTED_ORIGINS = [
+    o.strip()
+    for o in os.environ.get("DJANGO_CSRF_TRUSTED", "http://127.0.0.1:8020").split(",")
+    if o.strip()
+]
+if CANONICAL_PRODUCTION_HOST:
+    for _origin in (
+        f"https://{CANONICAL_PRODUCTION_HOST}",
+        f"http://{CANONICAL_PRODUCTION_HOST}",
+        f"https://www.{CANONICAL_PRODUCTION_HOST}",
+        f"http://www.{CANONICAL_PRODUCTION_HOST}",
+    ):
+        if _origin not in CSRF_TRUSTED_ORIGINS:
+            CSRF_TRUSTED_ORIGINS.append(_origin)
 
 USE_X_FORWARDED_HOST = os.environ.get("USE_X_FORWARDED_HOST", "1") == "1"
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
@@ -228,7 +249,7 @@ EDW_PUBLISHER = {
     "KNOWLEDGE_CHUNK_MODEL": "bluebird.KnowledgeChunk",
     "LEGACY_REDIRECT_MODEL": "bluebird.LegacyRedirect",
     "SITE_NAME": "БРОО «Синяя птица»",
-    "SITE_URL": os.environ.get("SITE_URL", "https://autism31.infolabs.ru"),
+    "SITE_URL": os.environ.get("SITE_URL", "https://autism31.ru"),
     "ADMIN_FAVICON_URL": "/static/bluebird/brand/favicon-bluebird.svg?v=2",
     "ADMIN_LOGO_URL": "/static/bluebird/brand/logo-bluebird-admin.svg",
     "ADMIN_BRAND_BADGE": "Редакция портала",
