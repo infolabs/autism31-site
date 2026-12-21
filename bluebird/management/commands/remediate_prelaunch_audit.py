@@ -36,8 +36,12 @@ MONTHLY_REPORT_TITLE_RE = re.compile(
 
 TABLE_FIXED_WIDTH_STYLE_RE = re.compile(r'(<table\b[^>]*?)\s+style="[^"]*?\bwidth\s*:\s*\d+px;?[^"]*?"', re.IGNORECASE)
 TABLE_WIDTH_ATTR_RE = re.compile(r'(<table\b[^>]*?)\s+width="\d+"', re.IGNORECASE)
+WRAPPED_REQ_TABLE_RE = re.compile(
+    r'<div class="table-responsive">\s*(<table\b[^>]*\bbb-req-table\b[\s\S]*?</table>)\s*</div>',
+    re.IGNORECASE,
+)
 UNWRAPPED_TABLE_RE = re.compile(
-    r'(?<!<div class="table-responsive">)\s*(<table\b[\s\S]*?</table>)',
+    r'(?<!<div class="table-responsive">)\s*(<table\b(?![^>]*\bbb-req-table\b)[\s\S]*?</table>)',
     re.IGNORECASE,
 )
 
@@ -242,8 +246,10 @@ class Command(BaseCommand):
             if not Page.objects.filter(path=target_path, active=True, is_published=True).exists():
                 continue
             pub = Publication.objects.filter(pk=pk).first()
-            if pub is None and pk == 40:
-                pub = Publication.objects.filter(title="Фотопроект «Обнимая крыльями»", section_path="/proekty/").first()
+            if pub is None or pub.title != title_hint:
+                by_title = Publication.objects.filter(title=title_hint).first()
+                if by_title is not None:
+                    pub = by_title
             if pub is None:
                 continue
             pub.set_redirect_url(target_path)
@@ -642,9 +648,10 @@ class Command(BaseCommand):
             html = str((blk.data or {}).get("html") or "")
             new_html = html
             if "<table" in new_html.lower():
+                new_html = WRAPPED_REQ_TABLE_RE.sub(r"\1", new_html)
                 new_html = TABLE_FIXED_WIDTH_STYLE_RE.sub(r"\1", new_html)
                 new_html = TABLE_WIDTH_ATTR_RE.sub(r"\1", new_html)
-                if 'class="table-responsive"' not in new_html:
+                if 'class="table-responsive"' not in new_html and "bb-req-table" not in new_html:
                     new_html = UNWRAPPED_TABLE_RE.sub(r'<div class="table-responsive">\1</div>', new_html)
             if blk.entity_id in page_ids and "<h1" in new_html.lower():
                 new_html = re.sub(r"<h1(\b[^>]*)>", r"<h2\1>", new_html, flags=re.IGNORECASE)

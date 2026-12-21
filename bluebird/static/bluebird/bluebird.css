@@ -4147,6 +4147,9 @@ html[data-bb-theme] .ex-data-mart-container .entities.list-items .ex-person-exp-
 .bb-contact-card {
   display: flex;
   flex-direction: column;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
   background: var(--bb-card);
   border: 1px solid var(--bb-border);
   border-top: 3.5px solid var(--bb-primary);
@@ -4164,6 +4167,11 @@ html[data-bb-theme] .ex-data-mart-container .entities.list-items .ex-person-exp-
   align-items: center;
   gap: 16px;
   margin-bottom: 16px;
+  min-width: 0;
+}
+
+.bb-contact-card__head > div {
+  min-width: 0;
 }
 
 .bb-contact-card__avatar {
@@ -4351,13 +4359,16 @@ html[data-bb-theme] .ex-data-mart-container .entities.list-items .ex-person-exp-
 
 .bb-contacts-venue {
   display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
   gap: 22px;
   margin-bottom: 24px;
   align-items: stretch;
 }
 
 .bb-venue-card {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
   background: var(--bb-card);
   border: 1px solid var(--bb-border);
   border-radius: 24px;
@@ -4399,6 +4410,9 @@ html[data-bb-theme] .ex-data-mart-container .entities.list-items .ex-person-exp-
 
 /* Interactive Yandex Map & Driving Directions (clips bottom Yandex ad strip like InfoLabs) */
 .bb-map-section {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
   background: var(--bb-card);
   border: 1px solid var(--bb-border);
   border-radius: 24px;
@@ -4526,13 +4540,27 @@ html[data-bb-theme] .bb-map-badge__pill {
 
   .bb-contacts-people,
   .bb-contacts-venue {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (max-width: 767.98px) {
+  .bb-contact-card,
+  .bb-venue-card {
+    padding: 20px 18px;
+    border-radius: 20px;
+  }
+
+  .bb-venue-card h2,
+  .bb-map-section__title {
+    font-size: 1.18rem !important;
+    line-height: 1.25 !important;
+    overflow-wrap: break-word;
+  }
+
   .bb-map-section {
     padding: 18px 16px 20px;
+    border-radius: 20px;
   }
 
   .bb-map-banner {
@@ -4544,13 +4572,19 @@ html[data-bb-theme] .bb-map-badge__pill {
   }
 
   .bb-map-badge {
-    top: 12px;
-    left: 12px;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    max-width: calc(100% - 20px);
   }
 
   .bb-map-badge__pill {
-    font-size: 0.76rem;
+    max-width: 100%;
+    font-size: 0.75rem;
+    line-height: 1.3;
     padding: 6px 11px;
+    border-radius: 14px;
+    white-space: normal;
   }
 
   .blk-text table.bb-req-table th {
@@ -4558,16 +4592,93 @@ html[data-bb-theme] .bb-map-badge__pill {
   }
 }
 
+@media (max-width: 575.98px) {
+  .bb-contact-card__head {
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .bb-contact-card__avatar {
+    width: 62px !important;
+    height: 62px !important;
+    max-width: 62px !important;
+    flex: 0 0 62px;
+    border-radius: 15px !important;
+  }
+
+  .bb-contact-card__badge {
+    white-space: normal;
+    line-height: 1.25;
+    border-radius: 10px;
+    padding: 4px 9px;
+    font-size: 0.7rem;
+  }
+
+  .blk-text table.bb-req-table,
+  .blk-text table.bb-req-table tbody {
+    display: block;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .blk-text table.bb-req-table tr {
+    display: block;
+    padding: 11px 0;
+  }
+
+  .blk-text table.bb-req-table tr:first-child {
+    padding-top: 2px;
+  }
+
+  .blk-text table.bb-req-table tr:last-child {
+    padding-bottom: 0;
+  }
+
+  .blk-text table.bb-req-table th {
+    display: block;
+    width: 100% !important;
+    padding: 0 0 3px !important;
+    font-size: 0.77rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.04em !important;
+    text-transform: uppercase !important;
+    color: var(--bb-muted) !important;
+  }
+
+  .blk-text table.bb-req-table td {
+    display: block;
+    width: 100% !important;
+    padding: 0 !important;
+    font-size: 0.95rem !important;
+    line-height: 1.48;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .bb-contact-card__actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .bb-contact-card__actions .bb-btn {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+    box-sizing: border-box;
+  }
+}
+
 .bb-donate-grid {
   display: grid;
-  grid-template-columns: 1.16fr 1fr;
+  grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr);
   gap: 28px;
   align-items: start;
 }
 
 @media (max-width: 1119.98px) {
   .bb-donate-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -7450,6 +7561,9 @@ html[data-bb-theme] .bb-to-top:focus-visible {
    ========================================================================== */
 .blk-text .table-responsive {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   margin: 1.1rem 0 1.5rem;
@@ -7458,19 +7572,27 @@ html[data-bb-theme] .bb-to-top:focus-visible {
   background: var(--bb-card);
 }
 
+.blk-text .table-responsive:has(> table.bb-req-table) {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+}
+
 .blk-text table {
   max-width: 100%;
   border-collapse: collapse;
 }
 
-.blk-text .table-responsive table {
+.blk-text .table-responsive table:not(.bb-req-table) {
   width: 100% !important;
   min-width: 420px;
   margin: 0;
 }
 
-.blk-text .table-responsive td,
-.blk-text .table-responsive th {
+.blk-text .table-responsive table:not(.bb-req-table) td,
+.blk-text .table-responsive table:not(.bb-req-table) th {
   padding: 10px 14px;
   border-bottom: 1px solid var(--bb-border);
   font-size: 0.92rem;
@@ -7478,14 +7600,14 @@ html[data-bb-theme] .bb-to-top:focus-visible {
   vertical-align: top;
 }
 
-.blk-text .table-responsive tr:first-child td,
-.blk-text .table-responsive th {
+.blk-text .table-responsive table:not(.bb-req-table) tr:first-child td,
+.blk-text .table-responsive table:not(.bb-req-table) th {
   font-weight: 700;
   background: var(--bb-surface);
   color: var(--bb-primary);
 }
 
-.blk-text .table-responsive tr:last-child td {
+.blk-text .table-responsive table:not(.bb-req-table) tr:last-child td {
   border-bottom: 0;
 }
 

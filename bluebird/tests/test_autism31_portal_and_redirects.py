@@ -863,8 +863,8 @@ def test_prelaunch_audit_remediation_p0_p1_p2(client, monkeypatch):
         parent=otchety_parent,
         defaults={"title": "Отчёты в Минюст России", "is_published": True, "active": True},
     )
-    pub40 = Publication.objects.create(pk=40, title="Фотопроект «Обнимая крыльями»", section_path="/proekty/", status="published", active=True)
-    pub46 = Publication.objects.create(pk=46, title="Отчёты в Минюст", section_path="/otchety/", status="published", active=True)
+    pub40 = Publication.objects.create(title="Фотопроект «Обнимая крыльями»", section_path="/proekty/", status="published", active=True)
+    pub46 = Publication.objects.create(title="Отчёты в Минюст", section_path="/otchety/", status="published", active=True)
 
     # Archival publication with fixed 500px table & empty figure alt + untagged archive posts
     folder, _ = Folder.objects.get_or_create(name="audit-remediation-test")
@@ -876,7 +876,6 @@ def test_prelaunch_audit_remediation_p0_p1_p2(client, monkeypatch):
         file=ContentFile(buf.getvalue(), name="audit-doc.webp"),
     )
     fin_pub = Publication.objects.create(
-        pk=52,
         title="Отчёты о пожертвованиях в 2015–2019 годах",
         section_path="/otchety/",
         status="published",
@@ -1034,6 +1033,20 @@ def test_prelaunch_audit_remediation_p0_p1_p2(client, monkeypatch):
     assert 'class="table-responsive"' in fin_html
     fig_blk = ContentBlock.objects.get(entity_id=fin_pub.pk, block_type="figure")
     assert fig_blk.data["alt"]
+
+    # Contacts key-value table.bb-req-table is never wrapped in .table-responsive (prevents mobile 420px min-width overflow)
+    kontakty_pg = Page.objects.get(path="/o-nas/kontakty/")
+    ContentBlock.objects.filter(entity=kontakty_pg).delete()
+    ContentBlock.objects.create(
+        entity=kontakty_pg,
+        position=0,
+        block_type="rich_text",
+        data={"html": '<div class="bb-venue-card"><div class="table-responsive"><table class="bb-req-table"><tr><th>Адрес</th><td>Белгород</td></tr></table></div></div>'},
+    )
+    call_command("remediate_prelaunch_audit")
+    kontakty_html = client.get("/o-nas/kontakty/").content.decode("utf-8")
+    assert '<table class="bb-req-table">' in kontakty_html
+    assert '<div class="table-responsive"><table class="bb-req-table">' not in kontakty_html
 
 
 
