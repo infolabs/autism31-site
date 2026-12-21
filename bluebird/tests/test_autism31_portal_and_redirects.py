@@ -771,6 +771,272 @@ def test_production_domain_autism31_ru_www_301_redirect_and_host_aware_indexing(
         assert "Disallow: /" in r_stage_robots.content.decode("utf-8")
 
 
+@pytest.mark.django_db
+def test_prelaunch_audit_remediation_p0_p1_p2(client, monkeypatch):
+    import io
+    import json
+    from django.contrib.auth import get_user_model
+    from django.test import RequestFactory
+    from PIL import Image as PilImage
+    from filer.models import Image as FilerImage
+    from edw_publisher.ai import backends as ai_backends
+    from edw_publisher.ai.form_triage import build_anonymized_form_state
+    from edw_publisher.ai.s1_coprocessor import simulate_form_triage
+    from edw_publisher.views.studio import preflight_check
+    from bluebird.models import ContentBlock, KnowledgeChunk, Publication
+
+    monkeypatch.setattr(ai_backends.PullWorkerBackend, "available", lambda self: False)
+
+    call_command("setup_autism31_portal", "--skip-network")
+
+    User = get_user_model()
+    auditor = User.objects.create_superuser("preflight_auditor", "audit@example.org", "pass12345")
+    rf = RequestFactory()
+
+    def _run_preflight(pg: Page) -> dict:
+        req = rf.get("/api/publisher/studio/preflight/", {"entity_kind": "page", "entity_id": str(pg.pk)}, HTTP_HOST="autism31.ru", secure=True)
+        req.user = auditor
+        return json.loads(preflight_check(req).content)
+
+    otchety_parent = Page.objects.get(path="/otchety/")
+    proekty_parent = Page.objects.get(path="/proekty/")
+
+    # Seed pre-remediation pages & legacy WP template macros
+    oferta_pg, _ = Page.objects.update_or_create(
+        slug="oferta",
+        parent=otchety_parent,
+        defaults={"title": "Публичная оферта о заключении договора пожертвования", "is_published": True, "active": True},
+    )
+    dup_terms_pg, _ = Page.objects.update_or_create(
+        slug="usloviya-pozhertvovanij",
+        parent=otchety_parent,
+        defaults={"title": "Условия сервиса сбора пожертвований", "is_published": True, "active": True},
+    )
+    ContentBlock.objects.create(
+        entity=dup_terms_pg,
+        position=0,
+        block_type="rich_text",
+        data={"html": "<p>Получатель: #LEGAL_NAME#, р/с #BANK_ACCOUNT#, БИК #BANK_BIC#.</p>"},
+    )
+    KnowledgeChunk.objects.update_or_create(
+        entity=dup_terms_pg,
+        chunk_index=0,
+        defaults={
+            "entity_kind": "page",
+            "url": dup_terms_pg.path,
+            "title": dup_terms_pg.title,
+            "content": "Шаблон #LEGAL_NAME#",
+            "content_hash": "test-dup-terms-hash",
+        },
+    )
+
+    pd_pg, _ = Page.objects.update_or_create(
+        slug="personal-data",
+        parent=otchety_parent,
+        defaults={
+            "title": "Политика обработки персональных данных",
+            "lead": "Оператор #LEGAL_NAME#",
+            "is_published": True,
+            "active": True,
+        },
+    )
+    ContentBlock.objects.create(
+        entity=pd_pg,
+        position=0,
+        block_type="rich_text",
+        data={"html": "<p>Организация «#LEGAL_NAME#», отзыв согласия: #ADMIN_EMAIL#, сайт #SITE_URL#.</p>"},
+    )
+
+    # Preflight check MUST reject unresolved #UPPERCASE_MACRO# placeholders before remediation
+    pre_report = _run_preflight(pd_pg)
+    assert pre_report["passed"] is False
+    assert any("#LEGAL_NAME#" in err for err in pre_report["errors"])
+
+    # Canonical pages & duplicate publications (#40, #46)
+    Page.objects.update_or_create(
+        slug="obnimaya-krylyami",
+        parent=proekty_parent,
+        defaults={"title": "Фотопроект «Обнимая крыльями»", "is_published": True, "active": True},
+    )
+    Page.objects.update_or_create(
+        slug="minyust",
+        parent=otchety_parent,
+        defaults={"title": "Отчёты в Минюст России", "is_published": True, "active": True},
+    )
+    pub40 = Publication.objects.create(pk=40, title="Фотопроект «Обнимая крыльями»", section_path="/proekty/", status="published", active=True)
+    pub46 = Publication.objects.create(pk=46, title="Отчёты в Минюст", section_path="/otchety/", status="published", active=True)
+
+    # Archival publication with fixed 500px table & empty figure alt + untagged archive posts
+    folder, _ = Folder.objects.get_or_create(name="audit-remediation-test")
+    buf = io.BytesIO()
+    PilImage.new("RGB", (640, 480), (32, 44, 156)).save(buf, format="WEBP")
+    f_img = FilerImage.objects.create(
+        folder=folder,
+        original_filename="audit-doc.webp",
+        file=ContentFile(buf.getvalue(), name="audit-doc.webp"),
+    )
+    fin_pub = Publication.objects.create(
+        pk=52,
+        title="Отчёты о пожертвованиях в 2015–2019 годах",
+        section_path="/otchety/",
+        status="published",
+        active=True,
+    )
+    ContentBlock.objects.create(
+        entity=fin_pub,
+        position=0,
+        block_type="rich_text",
+        data={"html": '<table style="width: 500px;" width="500"><tr><td>Пожертвования</td><td>150 000 ₽</td></tr></table>'},
+    )
+    ContentBlock.objects.create(
+        entity=fin_pub,
+        position=1,
+        block_type="figure",
+        data={"file_id": f_img.pk, "align": "wide", "caption": "", "alt": "", "author": ""},
+    )
+
+    untagged_monthly = Publication.objects.create(
+        title="Октябрь 2023 в Синей птице",
+        section_path="/news/",
+        status="published",
+        active=True,
+    )
+    untagged_event = Publication.objects.create(
+        title="Праздник осени в семейном центре",
+        section_path="/news/",
+        status="published",
+        active=True,
+    )
+
+    register_legacy_redirect("/wp-content/uploads/2024/05/large_qr-kod.jpg", target_file_id=f_img.pk, note="WP QR Sber")
+
+    # Run Track 1 pre-launch audit remediation
+    call_command("remediate_prelaunch_audit")
+
+    # P0-01: Privacy Policy populated with Zero-PII 152-FZ text and zero macros
+    pd_pg.refresh_from_db()
+    post_report = _run_preflight(pd_pg)
+    assert post_report["passed"] is True
+    assert not post_report["errors"]
+    r_pd = client.get("/otchety/personal-data/")
+    assert r_pd.status_code == 200
+    pd_html = r_pd.content.decode("utf-8")
+    assert "#LEGAL_NAME#" not in pd_html
+    assert "#ADMIN_EMAIL#" not in pd_html
+    assert "3123369763" in pd_html
+    assert "1153100000547" in pd_html
+    assert "Zero-PII" in pd_html
+    assert "autism-31@yandex.ru" in pd_html
+
+    # P0-02: Unfilled Leyka donation-service-terms retired & 301-redirected to /otchety/oferta/
+    dup_terms_pg.refresh_from_db()
+    assert dup_terms_pg.is_published is False
+    assert dup_terms_pg.active is False
+    assert KnowledgeChunk.objects.filter(entity_id=dup_terms_pg.pk).count() == 0
+    for old_offer_url in ("/otchety/usloviya-pozhertvovanij/", "/donation-service-terms/"):
+        r_dup = client.get(old_offer_url)
+        assert r_dup.status_code == 301
+        assert r_dup["Location"] == "/otchety/oferta/"
+
+    # P0-04 & Section 7: Clickable Privacy Policy link, SLA, Zero-PII parent_name masking, and 0 false-positive quarantines
+    form = FormDefinition.objects.get(slug="consultation_intake")
+    assert form.ai_spam_quarantine_threshold == pytest.approx(0.95)
+    r_kons = client.get("/roditelyam/konsultaciya/")
+    assert r_kons.status_code == 200
+    kons_html = r_kons.content.decode("utf-8")
+    assert 'href="/otchety/personal-data/"' in kons_html
+    assert "1–2 рабочих дн" in kons_html
+
+    anon_state = build_anonymized_form_state(
+        form,
+        {
+            "parent_name": "Анна Сергеевна Иванова",
+            "contact": "+7 910 000-00-00",
+            "child_age": "4 года",
+            "topic": "Первичная консультация и маршрут помощи",
+            "preferred_time": "будни после 14:00",
+        },
+        field_specs=list(form.fields.all()),
+    )
+    combined_state = f"{anon_state['lead']} {anon_state['text']}"
+    assert "Анна Сергеевна Иванова" not in combined_state
+    assert "+7 910 000-00-00" not in combined_state
+    assert "4 года" in combined_state
+    assert "Первичная консультация" in combined_state
+
+    sim = simulate_form_triage(
+        {
+            "slug": "consultation_intake",
+            "samples": [
+                "будни после 14:00",
+                "После 14:00",
+                "Нужна помощь, с чего начать?",
+                "",
+                "Предлагаем SEO продвижение казино и базы клиентов http://a.example http://b.example http://c.example http://d.example",
+            ],
+        }
+    )
+    rows = sim["simulations"]
+    for legit_idx in (0, 1, 2, 3):
+        assert rows[legit_idx]["verdict"] == "clean", rows[legit_idx]
+        assert rows[legit_idx]["would_deliver_smtp"] is True
+    assert rows[4]["verdict"] in ("suspect", "quarantine")
+
+    # P0-05: /help/ uses static WebP QR assets without /wp-content/uploads/ dependency while keeping legacy 301
+    r_help = client.get("/help/")
+    assert r_help.status_code == 200
+    help_html = r_help.content.decode("utf-8")
+    assert "bluebird/brand/qr-sber-sbp.webp" in help_html
+    assert "bluebird/brand/qr-vtb-sbp.webp" in help_html
+    assert "/wp-content/uploads/" not in help_html
+    r_old_qr = client.get("/wp-content/uploads/2024/05/large_qr-kod.jpg")
+    assert r_old_qr.status_code == 301
+
+    # P1-01: HTML <meta name="robots"> matches staging vs canonical production host
+    with override_settings(EDW_PUBLISHER_ALLOW_INDEX=False):
+        stage_html = client.get("/", HTTP_HOST="autism31.infolabs.ru", secure=True).content.decode("utf-8")
+        assert '<meta name="robots" content="noindex, nofollow">' in stage_html
+        prod_html = client.get("/", HTTP_HOST="autism31.ru", secure=True).content.decode("utf-8")
+        assert '<meta name="robots" content="index, follow">' in prod_html
+
+    # P1-02: Duplicate cards #40 & #46 redirect to canonical section pages
+    assert client.get(pub40.get_detail_url()).status_code == 302
+    assert client.get(pub40.get_detail_url())["Location"] == "/proekty/obnimaya-krylyami/"
+    assert client.get(pub46.get_detail_url()).status_code == 302
+    assert client.get(pub46.get_detail_url())["Location"] == "/otchety/minyust/"
+
+    # P1-03: 2025 Annual Public Report card created with verified figures
+    rep2025 = Publication.objects.get(legacy_url="report://annual-2025")
+    assert rep2025.terms.filter(path="publication-genre/annual-report").exists()
+    r_2025 = client.get(rep2025.get_detail_url())
+    assert r_2025.status_code == 200
+    rep2025_html = r_2025.content.decode("utf-8")
+    assert "12 832 407,51" in rep2025_html
+    assert "11 550 268,23" in rep2025_html
+    assert "Золотой стандарт" in rep2025_html
+
+    # P1-04: All publications have publication-origin/* and monthly digest gained monthly-report
+    assert not Publication.objects.exclude(terms__path__startswith="publication-origin/").exists()
+    assert untagged_monthly.terms.filter(path="publication-origin/own").exists()
+    assert untagged_monthly.terms.filter(path="publication-genre/monthly-report").exists()
+    assert untagged_event.terms.filter(path="publication-origin/own").exists()
+
+    # Sections 5.2, 6.2, 6.4: Hub GEO populated, 500px table wrapped in .table-responsive, empty figure alt filled
+    for hub_path in ("/roditelyam/", "/proekty/", "/otchety/", "/news/"):
+        hp = Page.objects.get(path=hub_path)
+        assert hp.geo_summary
+        assert len(hp.key_facts) >= 3
+        assert _run_preflight(hp)["geo_score"] == 100
+
+    fin_html = client.get(fin_pub.get_detail_url()).content.decode("utf-8")
+    assert "width: 500px" not in fin_html
+    assert 'width="500"' not in fin_html
+    assert 'class="table-responsive"' in fin_html
+    fig_blk = ContentBlock.objects.get(entity_id=fin_pub.pk, block_type="figure")
+    assert fig_blk.data["alt"]
+
+
+
 
 
 

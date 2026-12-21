@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load publisher_tags %}
+{% load static publisher_tags %}
 
 {% block body_class %}help-page{% endblock %}
 
@@ -29,15 +29,15 @@
       </div>
 
       <div class="bb-qr-frame" data-qr-pane="sber">
-        <a class="bb-qr-zoom edw-lightbox-trigger" href="/wp-content/uploads/2024/05/large_qr-kod.jpg" data-edw-lightbox="donate-qr-sber" data-full-src="/wp-content/uploads/2024/05/large_qr-kod.jpg" data-caption="QR-код Сбербанк / СБП — благотворительное пожертвование БРОО «Синяя птица»" aria-label="Увеличить QR-код Сбербанк / СБП на весь экран">
-          <img class="bb-qr-img bb-qr-img--square" src="/wp-content/uploads/2024/05/large_qr-kod.jpg" alt="QR-код для благотворительного пожертвования (Сбербанк / СБП)">
+        <a class="bb-qr-zoom edw-lightbox-trigger" href="{% static 'bluebird/brand/qr-sber-sbp.webp' %}" data-edw-lightbox="donate-qr-sber" data-full-src="{% static 'bluebird/brand/qr-sber-sbp.webp' %}" data-caption="QR-код Сбербанк / СБП — благотворительное пожертвование БРОО «Синяя птица»" aria-label="Увеличить QR-код Сбербанк / СБП на весь экран">
+          <img class="bb-qr-img bb-qr-img--square" src="{% static 'bluebird/brand/qr-sber-sbp.webp' %}" alt="QR-код для благотворительного пожертвования БРОО «Синяя птица» (Сбербанк / СБП)">
         </a>
         <p class="bb-qr-caption">Назначение: благотворительное пожертвование на уставную деятельность · <span class="bb-qr-hint">нажмите для увеличения</span></p>
       </div>
 
       <div class="bb-qr-frame" data-qr-pane="vtb" hidden>
-        <a class="bb-qr-zoom edw-lightbox-trigger" href="/wp-content/uploads/2024/05/vtb_oplata_po_qr-kodu.jpg" data-edw-lightbox="donate-qr-vtb" data-full-src="/wp-content/uploads/2024/05/vtb_oplata_po_qr-kodu.jpg" data-caption="Оплата через СБП / ВТБ Онлайн — благотворительное пожертвование БРОО «Синяя птица»" aria-label="Увеличить QR-код ВТБ / СБП на весь экран">
-          <img class="bb-qr-img bb-qr-img--wide" src="/wp-content/uploads/2024/05/vtb_oplata_po_qr-kodu.jpg" alt="QR-код для благотворительного пожертвования (ВТБ / СБП)">
+        <a class="bb-qr-zoom edw-lightbox-trigger" href="{% static 'bluebird/brand/qr-vtb-sbp.webp' %}" data-edw-lightbox="donate-qr-vtb" data-full-src="{% static 'bluebird/brand/qr-vtb-sbp.webp' %}" data-caption="Оплата через СБП / ВТБ Онлайн — благотворительное пожертвование БРОО «Синяя птица»" aria-label="Увеличить QR-код ВТБ / СБП на весь экран">
+          <img class="bb-qr-img bb-qr-img--wide" src="{% static 'bluebird/brand/qr-vtb-sbp.webp' %}" alt="QR-код для благотворительного пожертвования БРОО «Синяя птица» (ВТБ / СБП)">
         </a>
         <p class="bb-qr-caption">Оплата через СБП / ВТБ Онлайн · <span class="bb-qr-hint">нажмите для увеличения</span></p>
       </div>

@@ -7444,3 +7444,58 @@ html[data-bb-theme] .bb-to-top:focus-visible {
     display: none !important;
   }
 }
+
+/* ==========================================================================
+   Responsive Rich-Text Financial Tables & Form Consent Policy Link
+   ========================================================================== */
+.blk-text .table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 1.1rem 0 1.5rem;
+  border-radius: 14px;
+  border: 1px solid var(--bb-border);
+  background: var(--bb-card);
+}
+
+.blk-text table {
+  max-width: 100%;
+  border-collapse: collapse;
+}
+
+.blk-text .table-responsive table {
+  width: 100% !important;
+  min-width: 420px;
+  margin: 0;
+}
+
+.blk-text .table-responsive td,
+.blk-text .table-responsive th {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--bb-border);
+  font-size: 0.92rem;
+  line-height: 1.45;
+  vertical-align: top;
+}
+
+.blk-text .table-responsive tr:first-child td,
+.blk-text .table-responsive th {
+  font-weight: 700;
+  background: var(--bb-surface);
+  color: var(--bb-primary);
+}
+
+.blk-text .table-responsive tr:last-child td {
+  border-bottom: 0;
+}
+
+.pub-form-consent a {
+  color: var(--bb-primary) !important;
+  font-weight: 600;
+  text-decoration: underline !important;
+  text-underline-offset: 2px;
+}
+
+.pub-form-consent a:hover {
+  color: var(--bb-accent) !important;
+}
