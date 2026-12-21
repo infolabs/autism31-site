@@ -235,6 +235,7 @@ html {
   font-size: 100%;
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
@@ -244,7 +245,7 @@ body {
   line-height: 1.58;
   color: var(--bb-ink);
   background: var(--bb-bg);
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -1631,10 +1632,17 @@ html[data-bb-theme="blue"] .bb-manifesto__nums {
   border-radius: var(--bb-radius-xl);
   padding: clamp(32px, 4.5vw, 56px);
   display: grid;
-  grid-template-columns: 1.25fr 0.75fr;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
   gap: 32px;
   align-items: center;
   margin-bottom: 64px;
+}
+
+.bb-help-band>*,
+.bb-hero__grid>*,
+.bb-pillar>*,
+.bb-donate-grid>* {
+  min-width: 0;
 }
 
 .bb-help-band__link {
@@ -1701,6 +1709,7 @@ html[data-bb-theme="blue"] .bb-help-band a:not(.bb-btn) {
   flex-direction: column;
   align-items: flex-start;
   gap: 12px;
+  max-width: 100%;
 }
 
 /* ==========================================================================
@@ -1899,7 +1908,8 @@ html[data-bb-theme] .bb-meta-icon {
 }
 
 .mk-section {
-  padding: 40px 0 72px;
+  padding-top: 40px;
+  padding-bottom: 72px;
 }
 
 .bb-card,
@@ -5643,7 +5653,7 @@ html[data-bb-theme="blue"] .bb-infolabs-logo {
   .bb-pillar--reverse,
   .bb-help-band,
   .bb-donate-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .bb-pillar--reverse .bb-pillar__media {
@@ -5651,11 +5661,11 @@ html[data-bb-theme="blue"] .bb-infolabs-logo {
   }
 
   .bb-manifesto__nums {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .bb-voices {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .bb-voice {
@@ -5699,12 +5709,66 @@ html[data-bb-theme="blue"] .bb-infolabs-logo {
   }
 
   .bb-collage {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .bb-manifesto__nums,
   .bb-footer__grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mk-section {
+    padding-top: 24px;
+    padding-bottom: 48px;
+  }
+
+  .bb-btn,
+  .mk-btn {
+    white-space: normal;
+    text-align: center;
+    max-width: 100%;
+    line-height: 1.3;
+  }
+
+  .bb-btn--lg {
+    padding: 13px 20px;
+    font-size: 0.96rem;
+  }
+
+  .bb-help-band,
+  .bb-manifesto {
+    padding: 26px 20px;
+    gap: 22px;
+    margin-bottom: 44px;
+  }
+
+  .bb-help-band__actions {
+    width: 100%;
+    align-items: stretch;
+  }
+
+  .bb-help-band__actions .bb-btn {
+    width: 100%;
+  }
+
+  .bb-help-band__link {
+    align-self: flex-start;
+  }
+
+  .bb-card,
+  .mk-sidebar-widget,
+  .mk-kb-card,
+  .mk-card {
+    padding: 20px 18px;
+  }
+
+  .ex-data-mart-container .main-col__top.maincol-top {
+    gap: 8px 10px;
+  }
+
+  .ex-data-mart-container .maincol-top ul.ex-inline {
+    flex-wrap: wrap;
+    max-width: 100%;
   }
 
   .ex-data-mart-container .entities.list-items .wrap-list-item__content {
@@ -6629,16 +6693,25 @@ html[data-bb-theme] .bb-review-card__toggle {
 /* Family Life-Situation Route Cards (/roditelyam/marshruty-pomoshhi/) */
 .bb-routes-stack {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
   margin: 20px 0;
 }
 
 .bb-route-card {
+  min-width: 0;
+  overflow-wrap: anywhere;
   background: var(--bb-card);
   border: 1px solid var(--bb-border);
   border-radius: var(--bb-radius-lg);
   padding: 26px 30px;
   scroll-margin-top: 96px;
+}
+
+@media (max-width: 600px) {
+  .bb-route-card {
+    padding: 20px 18px;
+  }
 }
 
 .bb-route-card__head {
