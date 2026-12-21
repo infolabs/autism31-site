@@ -22,7 +22,7 @@
   })();
 </script>
 <link rel="stylesheet" href="{% static 'lib/font-awesome/css/font-awesome.min.css' %}">
-<link rel="stylesheet" href="{% static 'bluebird/bluebird.css' %}?v=50">
+<link rel="stylesheet" href="{% static 'bluebird/bluebird.css' %}?v=52">
 {% endblock %}
 
 {% block header %}
@@ -106,6 +106,18 @@
           <a class="bb-nav__link" href="/#masterskie">Мастерские</a>
         </li>
       </ul>
+      <div class="bb-nav__mobile-prefs">
+        <button type="button" class="bb-calm-pill bb-calm-pill--drawer" data-a11y-calm>
+          <span class="bb-calm-pill__dot" aria-hidden="true"></span>
+          <svg class="bb-calm-pill__icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+          <span>Спокойный тон</span>
+        </button>
+        <button type="button" class="bb-a11y-btn bb-a11y-btn--drawer" data-toggle-a11y aria-expanded="false" aria-pressed="false" aria-controls="bb-a11y-panel">
+          Аа · Размер шрифта и контраст
+        </button>
+      </div>
     </nav>
 
     <div class="bb-header__actions">
@@ -123,7 +135,11 @@
       <button type="button" class="bb-calm-pill" data-a11y-calm
         title="Сенсорно-спокойная палитра без ярких раздражителей и анимаций">
         <span class="bb-calm-pill__dot" aria-hidden="true"></span>
-        <span>Спокойный тон</span>
+        <svg class="bb-calm-pill__icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+        </svg>
+        <span class="bb-calm-pill__label-full">Спокойный тон</span>
+        <span class="bb-calm-pill__label-short">Тихий тон</span>
       </button>
       <button type="button" class="bb-icon-btn" data-toggle-a11y aria-expanded="false" aria-pressed="false"
         aria-controls="bb-a11y-panel" title="Версия для слабовидящих и размер шрифта (ГОСТ Р 52872)"
@@ -144,7 +160,7 @@
   <div class="container">
     <div class="bb-footer__top">
       <p class="bb-footer__statement">
-        Помогаем детям с аутизмом <span>расти, дружить и открывать мир</span> — вместе с семьёй.
+        Создаём бережную среду, где дети с аутизмом могут <em>дружить, учиться и творить</em> — вместе с семьёй.
       </p>
       <div style="display:flex;flex-wrap:wrap;gap:12px;">
         <a href="/roditelyam/konsultaciya/" class="bb-btn bb-btn--white">Записаться на консультацию</a>
@@ -154,9 +170,9 @@
 
     <div class="bb-footer__grid">
       <div>
-        <h4 class="bb-footer__heading">Об организации</h4>
+        <h3 class="bb-footer__heading">Об организации</h3>
         <p style="margin:0 0 14px;font-size:0.93rem;line-height:1.55;opacity:0.86;">
-          Белгородская региональная общественная организация «Синяя птица». С 2015 года объединяем семьи, педагогов,
+          Белгородская региональная общественная организация «Синяя&nbsp;птица». С&nbsp;2015&nbsp;года объединяем семьи, педагогов,
           психологов и волонтёров.
         </p>
         <p style="margin:0;font-size:0.84rem;opacity:0.65;">
@@ -165,7 +181,7 @@
       </div>
 
       <div>
-        <h4 class="bb-footer__heading">Семьям и детям</h4>
+        <h3 class="bb-footer__heading">Семьям и детям</h3>
         <ul class="bb-footer__list">
           <li><a href="/roditelyam/konsultaciya/">Бесплатная первичная консультация</a></li>
           <li><a href="/roditelyam/marshruty-pomoshhi/">Маршруты ранней помощи</a></li>
@@ -177,7 +193,7 @@
       </div>
 
       <div>
-        <h4 class="bb-footer__heading">Открытость и документы</h4>
+        <h3 class="bb-footer__heading">Открытость и документы</h3>
         <ul class="bb-footer__list">
           <li><a href="/otchety/">Ежемесячные и годовые отчёты</a></li>
           <li><a href="/otchety/minyust/">Отчёты в Минюст России</a></li>
@@ -189,7 +205,7 @@
       </div>
 
       <div>
-        <h4 class="bb-footer__heading">Семейный центр</h4>
+        <h3 class="bb-footer__heading">Семейный центр</h3>
         <ul class="bb-footer__list">
           <li><a class="bb-footer__phone" href="{{ ngo_consult_phone_href }}">{{ ngo_consult_phone }}</a></li>
           <li><a href="mailto:{{ ngo_email }}">{{ ngo_email }}</a></li>

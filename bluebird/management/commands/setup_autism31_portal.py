@@ -788,10 +788,12 @@ class Command(BaseCommand):
                     {
                         "data_mart_id": dms["own_highlights"].pk,
                         "title": "Последние события и отчёты «Синей птицы»",
-                        "limit": 8,
+                        "limit": 4,
                         "view": "tile",
                         "template_name": "data_mart_no_tree",
                         "show_tree": False,
+                        "grid_class": "ex-dm-teaser",
+                        "date_filter": "off",
                     },
                 ),
                 (

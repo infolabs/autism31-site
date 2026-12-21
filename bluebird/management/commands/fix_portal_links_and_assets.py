@@ -560,9 +560,23 @@ class Command(BaseCommand):
                         )
                     updated_blocks += 1
 
-            # 8. Upgrade bare path references in FAQ and Callout blocks to human-readable Markdown links
+            # 8. Upgrade bare path references in FAQ and Callout blocks + compact 4-card homepage news teaser
             p_home = page_by_path.get("/")
             if p_home is not None:
+                for dm_blk in ContentBlock.objects.filter(entity_id=p_home.pk, block_type="datamart_embed"):
+                    d_dm = dict(dm_blk.data or {})
+                    if (
+                        d_dm.get("limit") != 4
+                        or d_dm.get("grid_class") != "ex-dm-teaser"
+                        or d_dm.get("date_filter") != "off"
+                    ):
+                        d_dm["limit"] = 4
+                        d_dm["grid_class"] = "ex-dm-teaser"
+                        d_dm["date_filter"] = "off"
+                        dm_blk.data = d_dm
+                        dm_blk.save(update_fields=["data"])
+                        updated_blocks += 1
+
                 for fq in ContentBlock.objects.filter(entity_id=p_home.pk, block_type="faq"):
                     items = list((fq.data or {}).get("items") or [])
                     changed_fq = False
