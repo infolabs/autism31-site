@@ -30,7 +30,7 @@
 - `bluebird/` — основное приложение портала:
   - `models/` — конкретные модели `Page`, `Publication`, `Person`, `ContentBlock`, `DataMart`, `Term`, `LegacyRedirect` на базе `django-edw` и `edw-publisher`;
   - `templates/` и `static/bluebird/` — шаблоны вёрстки, дизайн-система `bluebird.css`, интерактивный клиент `site.js`, локальные шрифты и бренд-ассеты;
-  - `management/commands/` — идемпотентное развёртывание структуры и витрин (`setup_autism31_portal`), импорт спецпроектов (`import_spasibo31`, `import_obnimaya_krylyami`, `import_smi_publications`), распаковка PDF-проектов (`unpack_portal_pdfs`) и аудит редиректов (`verify_wp_redirects`);
+  - `management/commands/` — идемпотентное развёртывание структуры и витрин (`setup_autism31_portal`), импорт спецпроектов (`import_spasibo31`, `import_obnimaya_krylyami`, `import_smi_publications`), распаковка PDF-проектов (`unpack_portal_pdfs`), предпусковая нормализация политики 152-ФЗ, отчётности, GEO и адаптивных таблиц (`remediate_prelaunch_audit`) и аудит редиректов (`verify_wp_redirects`);
   - `tests/` — интеграционные автотесты портала, витрин, `301`-редиректов, `Zero-PII` форм и пакетной `S1`-разметки (`pytest`).
 - `deploy/ope/` и `Dockerfile.ope` — многостадийная сборка фронтенда `django-edw` + Python-приложения и конфигурация `nginx` для продакшен-окружения.
 
