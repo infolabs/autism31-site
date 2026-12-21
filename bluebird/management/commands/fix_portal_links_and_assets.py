@@ -766,6 +766,133 @@ class Command(BaseCommand):
                         else:
                             proj.terms.add(sup_terms["special-project"].pk)
 
+            # 10. Editorial two-column layout for /roditelyam/konsultaciya/ (intro + compact photo first, form below)
+            p_kons = page_by_path.get("/roditelyam/konsultaciya/")
+            if p_kons is not None:
+                kons_blocks = list(ContentBlock.objects.filter(entity_id=p_kons.pk).order_by("position", "id"))
+                needs_kons_rebuild = (
+                    not kons_blocks
+                    or kons_blocks[0].block_type == "form_embed"
+                    or any(b.block_type == "figure" for b in kons_blocks)
+                    or not any("bb-consult-card" in str((b.data or {}).get("html") or "") for b in kons_blocks)
+                )
+                if needs_kons_rebuild:
+                    from edw_publisher.blocks import registry as block_registry
+                    from edw_publisher.seo.og import person_avatar_url
+                    from bluebird.models import FormDefinition
+                    from filer.models import File as _FilerFile
+
+                    consult_photo_url = ""
+                    for b in kons_blocks:
+                        if b.block_type == "figure":
+                            fid = (b.data or {}).get("file_id")
+                            if fid:
+                                f_obj = _FilerFile.objects.filter(pk=fid).first()
+                                if f_obj and f_obj.url:
+                                    consult_photo_url = f_obj.url
+                                    break
+                        elif b.block_type == "rich_text":
+                            m_img = re.search(
+                                r'class="bb-consult-photo"[^>]*src="([^"]+)"|src="([^"]*kons-[^"]+)"',
+                                str((b.data or {}).get("html") or ""),
+                            )
+                            if m_img:
+                                consult_photo_url = m_img.group(1) or m_img.group(2)
+                                break
+                    if not consult_photo_url:
+                        f_kons = _FilerFile.objects.filter(file__icontains="kons-").order_by("pk").first()
+                        if f_kons and f_kons.url:
+                            consult_photo_url = f_kons.url
+                        else:
+                            consult_photo_url = "/static/bluebird/photos/hero-sensory.webp"
+
+                    elvira_p = Person.objects.filter(slug="elvira-markovich", active=True).first()
+                    elvira_photo_url = (
+                        (person_avatar_url(elvira_p, size=240) if elvira_p else "")
+                        or (elvira_p.photo.url if (elvira_p and elvira_p.photo) else "")
+                        or "/static/bluebird/brand/default-card.svg"
+                    )
+                    elvira_profile_url = elvira_p.get_detail_url() if elvira_p else "/o-nas/komanda/"
+                    elvira_ref_attr = f' data-entity-ref="{elvira_p.pk}"' if elvira_p else ""
+
+                    kons_intro_html = (
+                        '<section class="bb-consult-card" aria-label="Как проходит первичная консультация">'
+                        '<div class="bb-consult-card__main">'
+                        '<div class="bb-consult-eyebrow">Очная навигационная встреча · бесплатно</div>'
+                        '<p class="bb-consult-lead">'
+                        "В жизни каждого родителя, который столкнулся с такими словами, как «ментальные нарушения» "
+                        "и «аутизм», наступает ступор. Что делать? Как помочь своему ребёнку? Куда идти?"
+                        "</p>"
+                        "<p>"
+                        "Если вы пришли на эту страницу, вы уже немного знаете о нас и нашей «Синей птице». "
+                        "Наша первоочередная задача — понять, как мы можем помочь в каждом конкретном случае."
+                        "</p>"
+                        "<p>"
+                        "Для этого вам необходимо прийти на личную консультацию к нашему специалисту — "
+                        f'<a href="{elvira_profile_url}"{elvira_ref_attr}><strong>Эльвире Михайловне Маркович</strong></a>. '
+                        "Она выслушает вас и даст рекомендации, которые помогут понять, куда двигаться дальше."
+                        "</p>"
+                        "<p>"
+                        "Надеемся, что каждый обратившийся к нам найдёт хоть и небольшой, но ценный островок "
+                        "уверенности, поддержки и развития. Вместе мы сможем многое!"
+                        "</p>"
+                        '<div class="bb-consult-facts">'
+                        '<div class="bb-consult-fact">'
+                        '<span class="bb-consult-fact__label">Запись по телефону</span>'
+                        '<a class="bb-consult-fact__val" href="tel:+74722371785">+7 (4722) 37-17-85</a>'
+                        '<span class="bb-consult-fact__sub">Будние дни, с 09:00 до 14:00</span>'
+                        "</div>"
+                        '<div class="bb-consult-fact">'
+                        '<span class="bb-consult-fact__label">Место встречи</span>'
+                        '<span class="bb-consult-fact__val">пр-т Б. Хмельницкого, 50</span>'
+                        '<a class="bb-consult-fact__link" href="/o-nas/kontakty/">г. Белгород · схема проезда →</a>'
+                        "</div>"
+                        "</div>"
+                        '<div class="bb-consult-actions">'
+                        '<a class="bb-btn bb-btn--accent bb-btn--sm" href="#feedback-consultation_intake">Записаться онлайн ↓</a>'
+                        '<a class="bb-btn bb-btn--outline bb-btn--sm" href="/roditelyam/marshruty-pomoshhi/">Маршруты помощи семье →</a>'
+                        "</div>"
+                        "</div>"
+                        '<aside class="bb-consult-card__aside">'
+                        '<figure class="bb-consult-figure">'
+                        f'<img class="bb-consult-photo" src="{consult_photo_url}" alt="Личная первичная консультация родителя со специалистом семейного центра Синяя птица" loading="lazy">'
+                        '<figcaption class="bb-consult-caption">Очная первичная встреча в семейном центре «Синяя птица»</figcaption>'
+                        "</figure>"
+                        '<div class="bb-consult-person">'
+                        f'<img class="bb-consult-person__avatar" src="{elvira_photo_url}" alt="Эльвира Маркович" loading="lazy">'
+                        '<div class="bb-consult-person__body">'
+                        f'<a class="bb-consult-person__name" href="{elvira_profile_url}">Эльвира Михайловна Маркович</a>'
+                        '<div class="bb-consult-person__role">Консультант семейного центра</div>'
+                        '<div class="bb-consult-person__note">Первичный приём семей, подбор маршрута помощи, коррекционных занятий и мастерских</div>'
+                        f'<a class="bb-consult-person__cta" href="{elvira_profile_url}">Профиль специалиста →</a>'
+                        "</div>"
+                        "</div>"
+                        "</aside>"
+                        "</section>"
+                    )
+
+                    ContentBlock.objects.filter(entity_id=p_kons.pk).delete()
+                    ContentBlock.objects.create(
+                        entity=p_kons,
+                        position=0,
+                        block_type="rich_text",
+                        data=block_registry.validate("rich_text", {"html": kons_intro_html}),
+                    )
+                    if FormDefinition.objects.filter(slug="consultation_intake", is_active=True).exists():
+                        ContentBlock.objects.create(
+                            entity=p_kons,
+                            position=1,
+                            block_type="form_embed",
+                            data=block_registry.validate(
+                                "form_embed",
+                                {
+                                    "form_slug": "consultation_intake",
+                                    "title": "Онлайн-запись на первичную консультацию",
+                                },
+                            ),
+                        )
+                    updated_blocks += 1
+
             _BluebirdTerm.objects.rebuild()
             try:
                 from edw.admin.modern import invalidate_edw_caches

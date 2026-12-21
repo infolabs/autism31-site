@@ -918,19 +918,19 @@ class Command(BaseCommand):
                 ],
             )
 
-        # 6. /roditelyam/konsultaciya/ — prepend Zero-PII consultation_intake form_embed if not yet present
+        # 6. /roditelyam/konsultaciya/ — append Zero-PII consultation_intake form_embed after intro blocks
         if "/roditelyam/konsultaciya/" in pages_by_path:
             kons_pg = pages_by_path["/roditelyam/konsultaciya/"]
             existing_blocks = list(ContentBlock.objects.filter(entity=kons_pg).order_by("position", "id"))
             has_form = any(b.block_type == "form_embed" for b in existing_blocks)
             if not has_form:
-                for idx, blk in enumerate(existing_blocks, start=1):
+                for idx, blk in enumerate(existing_blocks):
                     if blk.position != idx:
                         blk.position = idx
                         blk.save(update_fields=["position"])
                 ContentBlock.objects.create(
                     entity=kons_pg,
-                    position=0,
+                    position=len(existing_blocks),
                     block_type="form_embed",
                     data=block_registry.validate(
                         "form_embed",

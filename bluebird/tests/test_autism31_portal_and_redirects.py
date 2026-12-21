@@ -73,10 +73,15 @@ def test_setup_autism31_portal_ia_datamarts_a11y_and_zero_pii_form(client):
     assert 'data-qr-tab="vtb"' in help_html
     assert "data-copy-text=" in help_html
 
-    # 6. /roditelyam/konsultaciya/ embeds the Zero-PII form
+    # 6. /roditelyam/konsultaciya/ renders editorial intro + compact photo BEFORE the Zero-PII form
+    call_command("fix_portal_links_and_assets")
     kons_resp = client.get("/roditelyam/konsultaciya/")
     assert kons_resp.status_code == 200
-    assert "consultation_intake" in kons_resp.content.decode("utf-8")
+    kons_html = kons_resp.content.decode("utf-8")
+    assert "bb-consult-card" in kons_html
+    assert "bb-consult-photo" in kons_html
+    assert "consultation_intake" in kons_html
+    assert kons_html.index("bb-consult-card") < kons_html.index("feedback-consultation_intake")
 
 
 @pytest.mark.django_db

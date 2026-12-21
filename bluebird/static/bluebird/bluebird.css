@@ -6790,3 +6790,277 @@ html[data-bb-theme] .ex-data-mart-container .wrap-list-item__description>a[targe
   color: var(--bb-ink) !important;
   transform: none !important;
 }
+
+/* ==========================================================================
+   18. Primary Consultation Page (/roditelyam/konsultaciya/) & 2-Col Intake Form
+   ========================================================================== */
+.bb-consult-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) minmax(290px, 0.68fr);
+  gap: 32px;
+  align-items: start;
+  background: var(--bb-card);
+  border: 1px solid var(--bb-border);
+  border-radius: 24px;
+  padding: clamp(24px, 3.2vw, 38px);
+  box-shadow: 0 12px 30px rgba(20, 24, 52, 0.035);
+}
+
+.bb-consult-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--bb-primary);
+  margin-bottom: 12px;
+}
+
+.bb-consult-eyebrow::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--bb-accent);
+}
+
+.bb-consult-card__main p {
+  margin: 0 0 14px !important;
+  font-size: 1rem;
+  line-height: 1.62;
+  color: var(--bb-ink);
+}
+
+.bb-consult-card__main p.bb-consult-lead {
+  font-family: var(--bb-serif);
+  font-size: clamp(1.12rem, 1.45vw, 1.26rem);
+  line-height: 1.52;
+  color: var(--bb-ink);
+  padding-bottom: 14px;
+  margin-bottom: 16px !important;
+  border-bottom: 1px solid var(--bb-border);
+}
+
+.bb-consult-card__main a:not(.bb-btn):not(.bb-consult-fact__val):not(.bb-consult-fact__link) {
+  color: var(--bb-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.bb-consult-card__main a:not(.bb-btn):hover {
+  color: var(--bb-accent);
+}
+
+.bb-consult-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 20px 0 22px;
+}
+
+.bb-consult-fact {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--bb-surface);
+  border: 1px solid var(--bb-border);
+}
+
+.bb-consult-fact__label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--bb-muted);
+}
+
+.bb-consult-fact__val {
+  align-self: flex-start;
+  font-size: 1.08rem;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--bb-primary) !important;
+  text-decoration: none !important;
+  border-bottom: 0 !important;
+}
+
+a.bb-consult-fact__val:hover {
+  color: var(--bb-accent) !important;
+}
+
+.bb-consult-fact__sub {
+  font-size: 0.84rem;
+  color: var(--bb-muted);
+}
+
+.bb-consult-fact__link {
+  align-self: flex-start;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--bb-accent) !important;
+  text-decoration: none !important;
+  border-bottom: 0 !important;
+}
+
+.bb-consult-fact__link:hover {
+  text-decoration: underline !important;
+}
+
+.bb-consult-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.bb-consult-card__aside {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.bb-consult-figure {
+  margin: 0 !important;
+  padding: 0 !important;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--bb-surface);
+  border: 1px solid var(--bb-border);
+}
+
+.bb-consult-photo {
+  display: block;
+  width: 100% !important;
+  height: 224px !important;
+  max-height: 224px !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  object-fit: cover;
+  object-position: center 22%;
+}
+
+.bb-consult-caption {
+  padding: 9px 14px;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  color: var(--bb-muted);
+  border-top: 1px solid var(--bb-border);
+  background: var(--bb-surface);
+}
+
+.bb-consult-person {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 15px 16px;
+  border-radius: 18px;
+  background: var(--bb-surface);
+  border: 1px solid var(--bb-border);
+}
+
+.bb-consult-person__avatar {
+  flex: 0 0 56px;
+  width: 56px !important;
+  height: 56px !important;
+  margin: 0 !important;
+  border-radius: 14px !important;
+  object-fit: cover;
+  object-position: center 16%;
+  border: 1px solid var(--bb-border);
+  background: var(--bb-surface-alt);
+}
+
+.bb-consult-person__body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.bb-consult-person__name {
+  align-self: flex-start;
+  font-size: 0.98rem;
+  font-weight: 800;
+  line-height: 1.28;
+  color: var(--bb-ink) !important;
+  text-decoration: none !important;
+  border-bottom: 0 !important;
+}
+
+.bb-consult-person__name:hover {
+  color: var(--bb-accent) !important;
+}
+
+.bb-consult-person__role {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--bb-primary);
+}
+
+.bb-consult-person__note {
+  margin-top: 3px;
+  font-size: 0.81rem;
+  line-height: 1.42;
+  color: var(--bb-muted);
+}
+
+.bb-consult-person__cta {
+  align-self: flex-start;
+  margin-top: 5px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.81rem;
+  font-weight: 700;
+  color: var(--bb-accent) !important;
+  text-decoration: none !important;
+  border-bottom: 0 !important;
+}
+
+.bb-consult-person__cta:hover {
+  text-decoration: underline !important;
+}
+
+/* Compact 2-column grid for short inputs inside consultation_intake form */
+@media (min-width: 768px) {
+  #form-consultation_intake form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 20px;
+  }
+
+  #form-consultation_intake form>:not(.il-form-group),
+  #form-consultation_intake form>.il-form-group:has(textarea),
+  #form-consultation_intake form>.pub-form-consent,
+  #form-consultation_intake form>.pub-form-check {
+    grid-column: 1 / -1;
+  }
+}
+
+html[data-bb-theme] .bb-consult-card,
+html[data-bb-theme] .bb-consult-fact,
+html[data-bb-theme] .bb-consult-figure,
+html[data-bb-theme] .bb-consult-person {
+  border: 2px solid var(--bb-ink) !important;
+  box-shadow: none !important;
+}
+
+@media (max-width: 960px) {
+  .bb-consult-card {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .bb-consult-card__aside {
+    max-width: 460px;
+  }
+}
+
+@media (max-width: 600px) {
+  .bb-consult-facts {
+    grid-template-columns: 1fr;
+  }
+}
