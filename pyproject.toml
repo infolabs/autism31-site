@@ -1,0 +1,51 @@
+# Astral Ruff & ty static verification configuration for autism31-site (Python 3.12+, Django 6.1).
+
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+src = ["."]
+extend-exclude = [
+    "bluebird/migrations",
+    "dev",
+    "media",
+]
+
+[tool.ruff.lint]
+select = [
+    "E9",     # Syntax / AST errors
+    "F6",     # Literal / dict key / comparison bugs
+    "F7",     # Return / yield / break syntax errors
+    "F811",   # Redefinition of unused symbol / duplicate method
+    "F821",   # Undefined name (NameError)
+    "F822",   # Undefined name in __all__
+    "F823",   # UnboundLocalError
+    "B006",   # Mutable data structures for parameter defaults
+    "B007",   # Unused loop control variable
+    "B012",   # return/break/continue inside finally silencing exceptions
+    "B020",   # Loop control variable overrides iterable
+    "B023",   # Function definition inside loop does not bind loop variable
+    "B025",   # Duplicate try-except handlers
+    "B026",   # Star-arg unpacking after keyword argument
+    "RUF013", # PEP 484 prohibits implicit Optional
+]
+
+[tool.ty.environment]
+python-version = "3.12"
+extra-paths = ["."]
+
+[tool.ty.src]
+include = ["bluebird", "autism31_site"]
+exclude = ["bluebird/migrations"]
+
+# Dynamic Django ORM reverse relations (`content_blocks`, `fields`, `entityimage_set`) and `get_user_model()` in tests.
+[[tool.ty.overrides]]
+include = ["bluebird/**", "autism31_site/**"]
+[tool.ty.overrides.rules]
+import-not-found = "ignore"
+missing-attribute = "ignore"
+missing-union-attribute = "ignore"
+invalid-argument-type = "warn"
+invalid-assignment = "warn"
+not-iterable = "warn"
+not-subscriptable = "warn"
+unsupported-operator = "warn"

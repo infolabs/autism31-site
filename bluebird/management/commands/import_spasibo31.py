@@ -284,7 +284,7 @@ class Command(BaseCommand):
         return {"lead": lead_quote, "facts": facts, "stream": stream}
 
     @transaction.atomic
-    def _run_import(self, *, skip_net: bool) -> list[Person]:
+    def _run_import(self, *, skip_net: bool) -> tuple[list[Person], Page]:
         # Ensure taxonomy, LayoutTemplate 'person_story', and DataMart 'bluebird-spasibo-mothers' exist
         person_ent_term = Term.objects.filter(path__in=["entity/person_wrapper/person", "entity/person"]).first()
         pg_root, _ = Term.objects.get_or_create(
