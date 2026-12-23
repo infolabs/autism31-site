@@ -1,5 +1,16 @@
 # Astral Ruff & ty static verification configuration for autism31-site (Python 3.12+, Django 6.1).
 
+[dependency-groups]
+# PEP 735 developer & static-analysis toolchain for Astral uv / Ruff / ty.
+dev = [
+    "ruff>=0.9",
+    "ty>=0.0.1a0",
+    "django-stubs>=6.0",
+    "djangorestframework-stubs>=3.15",
+    "pytest>=8",
+    "pytest-django>=4.9",
+]
+
 [tool.ruff]
 target-version = "py312"
 line-length = 120

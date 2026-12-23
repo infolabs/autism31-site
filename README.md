@@ -34,12 +34,21 @@
   - `tests/` — интеграционные автотесты портала, витрин, `301`-редиректов, `Zero-PII` форм и пакетной `S1`-разметки (`pytest`).
 - `deploy/ope/` и `Dockerfile.ope` — многостадийная сборка фронтенда `django-edw` + Python-приложения и конфигурация `nginx` для продакшен-окружения.
 
-## Быстрый старт и проверка
+## Быстрый старт и статическая верификация (Astral `uv` + `Ruff` + `ty`)
+
+В `pyproject.toml` объявлена группа разработки PEP 735 `[dependency-groups]` `dev` и настроены правила статического анализа `[tool.ruff]` и проверки типов `[tool.ty]` (пакеты `bluebird` и `autism31_site`):
 
 ```bash
-pip install -r requirements.txt
+# Быстрое развёртывание локального окружения через Astral uv (или стандартный pip install -r requirements.txt):
+uv venv && source .venv/bin/activate
+uv pip install -r requirements.txt --group dev
+
 python manage.py migrate
 python manage.py setup_autism31_portal --skip-network
+
+# Статический контроль качества (Astral Ruff + ty) и автотесты:
+uvx ruff check --no-cache .
+ty check
 pytest
 ```
 

@@ -1,6 +1,6 @@
 # AGENTS.md — Регламент разработки и ИИ-вебмастера портала БРОО «Синяя птица» (`autism31-site`)
 
-Референсный открытый портал (`BSD-3-Clause`) Белгородской региональной общественной организации помощи детям с расстройствами аутистического спектра (РАС) и другими ментальными нарушениями и их семьям **БРОО «Синяя птица»** (`autism31.ru`), построенный на стеке **Django 6.1 + [`django-edw 0.2.0`](https://github.com/infolabs/django-edw) + [`edw-publisher 0.4.0`](https://github.com/infolabs/edw-publisher) + PostgreSQL 16 + Redis**.
+Референсный открытый портал (`BSD-3-Clause`) Белгородской региональной общественной организации помощи детям с расстройствами аутистического спектра (РАС) и другими ментальными нарушениями и их семьям **БРОО «Синяя птица»** (`autism31.ru`), построенный на стеке **Django 6.1 + [`django-edw 0.2.0`](https://github.com/infolabs/django-edw) + [`edw-publisher 0.5.0`](https://github.com/infolabs/edw-publisher) + PostgreSQL 16 + Redis**.
 
 ---
 
@@ -9,7 +9,7 @@
 При управлении страницами, новостями, отчётами, карточками специалистов, историями родителей, меню или формами портала через MCP-сервер (`mcp__autism31__*` / `edw_mcp.server` с расширением `edw_publisher.mcp_ext`):
 
 1. **Проверка политики публикации и дизайн-системы на старте**:
-   - Вызовите `publisher_get_mcp_policy` для проверки текущего режима (`draft_only` или `allow_publish`), активного ролевого профиля (`webmaster` = 39 инструментов, `full` = 48 инструментов) и состояния локального `System-One` ONNX pull-воркера (`Laya-EDW-S1`).
+   - Вызовите `publisher_get_mcp_policy` для проверки текущего режима (`draft_only` или `allow_publish`), активного ролевого профиля (`webmaster` = 40 инструментов, `full` = 48 инструментов: `14 edw_*` + `34 publisher_*`) и состояния локального `System-One` ONNX pull-воркера (`Laya-EDW-S1`).
    - Вызовите `publisher_get_design_system` (или прочитайте ресурс `publisher://design-system/catalog`) для получения схем всех **24 типизированных блоков `ContentBlock`** и разрешённых CSS-токенов темы `bluebird-ui`.
    - Для проверки фактов, реквизитов, прошлых проектов, отчётов и специалистов используйте гибридный RAG-поиск **`publisher_knowledge_search`** (`FTS + Qwen3-Embedding ONNX + RRF`) вместо чтения всех страниц подряд.
 2. **Точечная хирургия блоков вместо перезаписи массивов**:
@@ -48,4 +48,4 @@
 
 - **Доступность ГОСТ Р 52872 и сенсорно-бережный UX**: любые новые UI-компоненты в `bluebird/static/bluebird/bluebird.css` и `site.js` обязаны поддерживать масштабирование шрифта `data-bb-scale="85|100|125|150"`, высококонтрастные схемы `data-bb-theme="bw|wb|blue"` и сенсорный режим **«Спокойный тон»** (`html[data-bb-calm="1"]` и `prefers-reduced-motion: reduce` — мгновенное отключение анимаций и плавной прокрутки).
 - **Сохранность исторических ссылок (`LegacyRedirect`)**: не удаляйте маршруты `301`-редиректов старого WordPress-сайта, `spasibo31.ru` и канонического редиректа `www.autism31.ru → autism31.ru` в `bluebird/middleware.py`.
-- **Тесты и изоляция кэша**: перед коммитом прогоняйте `pytest bluebird/tests/test_autism31_portal_and_redirects.py` (`settings.py` автоматически изолирует `pytest` на `LocMemCache`, не затрагивая Redis-кэш деревьев терминов `django-edw`).
+- **Статический анализ (Astral `uv` + `Ruff` + `ty`), тесты и изоляция кэша**: перед коммитом проверяйте код через `uvx ruff check --no-cache .` и `uvx --with "django-stubs>=6.0" --with djangorestframework-stubs ty check` (конфигурация `[tool.ruff]`, `[tool.ty]` и PEP 735 `[dependency-groups]` `dev` в `pyproject.toml`), а также прогоняйте `pytest bluebird/tests/test_autism31_portal_and_redirects.py` (`settings.py` автоматически изолирует `pytest` на `LocMemCache`, не затрагивая Redis-кэш деревьев терминов `django-edw`).
