@@ -7,37 +7,32 @@
 {% block content %}
 <section class="mk-page-header">
   <div class="container">
-    <nav aria-label="Хлебные крошки">
+    <nav class="bb-breadcrumbs-nav" aria-label="Навигационная цепочка">
       <ol class="mk-breadcrumbs">
-        <li>
-          <a class="mk-breadcrumbs__home" href="/" title="На главную">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <li class="mk-breadcrumbs__item mk-breadcrumbs__item--home">
+          <a href="/" title="На главную">
+            <svg class="mk-breadcrumbs__home-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M3 10.5L12 3l9 7.5"></path>
-              <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"></path>
+              <path d="M5 9.5V20h14V9.5"></path>
             </svg>
             <span>Главная</span>
           </a>
         </li>
-        <li class="mk-breadcrumbs__sep" aria-hidden="true">/</li>
         {% if query %}
-          <li>
-            <a href="/search/">Поиск по материалам</a>
+          <li class="mk-breadcrumbs__item">
+            <a href="/search/"><span>Поиск по материалам</span></a>
           </li>
-          <li class="mk-breadcrumbs__sep" aria-hidden="true">/</li>
-          <li>
-            <span aria-current="page">«{{ query|truncatechars:48 }}»</span>
+          <li class="mk-breadcrumbs__item is-current" aria-current="page">
+            <span>«{{ query|truncatechars:48 }}»</span>
           </li>
         {% else %}
-          <li>
-            <span aria-current="page">Поиск по материалам</span>
+          <li class="mk-breadcrumbs__item is-current" aria-current="page">
+            <span>Поиск по материалам</span>
           </li>
         {% endif %}
       </ol>
     </nav>
-    <div class="bb-eyebrow bb-eyebrow--inner">
-      <span class="bb-eyebrow__dot" aria-hidden="true"></span>
-      <span>База знаний · БРОО «Синяя&nbsp;птица»</span>
-    </div>
+    <div class="bb-eyebrow bb-eyebrow--inner">База знаний · БРОО «Синяя&nbsp;птица»</div>
     <h1 class="mk-page-header__title">{{ "Поиск по материалам «Синей птицы»"|accent_quotes }}</h1>
     <p class="mk-page-header__lead">
       Гибридный смысловой поиск по маршрутам помощи семье, консультациям, инклюзивным мастерским, проектам, отчётам и специалистам центра

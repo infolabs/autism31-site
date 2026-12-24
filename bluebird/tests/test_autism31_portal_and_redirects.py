@@ -418,6 +418,10 @@ def test_search_modal_and_search_page_render_bluebird_example_queries(client):
     assert search_resp.status_code == 200
     search_html = search_resp.content.decode("utf-8")
     assert "Поиск по материалам" in search_html
+    assert 'class="bb-breadcrumbs-nav"' in search_html
+    assert 'class="mk-breadcrumbs__item is-current"' in search_html
+    assert "bb-eyebrow__dot" not in search_html
+    assert "mk-breadcrumbs__sep" not in search_html
     assert 'class="bb-title-accent"' in search_html
     assert "Маршруты помощи и ПМПК" in search_html
     assert "электронный документооборот ОСК" not in search_html

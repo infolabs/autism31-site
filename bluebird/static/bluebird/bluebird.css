@@ -1827,7 +1827,8 @@ html[data-bb-theme="blue"] .bb-help-band a:not(.bb-btn) {
   z-index: 1;
 }
 
-.bb-breadcrumbs-nav {
+.bb-breadcrumbs-nav,
+.mk-page-header nav:has(> .mk-breadcrumbs) {
   margin: 0 0 18px;
 }
 
