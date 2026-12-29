@@ -22,7 +22,7 @@
    - опциональный гибридный поиск (`FTS + Qwen3-Embedding-0.6B ONNX`) с группировкой по разделам, пагинацией и проверенными фактами портала (`GEO / Answer Capsule`).
 4. **100 % сохранение исторических ссылок (`BaseLegacyRedirect`) и защита обращений семей (`Zero-PII`, 152-ФЗ)**:
    - таблица `301`-редиректов со всех исторических URL `autism31.ru`, `/?p=<id>`, PDF-документов `/wp-content/uploads/...` и выведенного из эксплуатации домена `spasibo31.ru`;
-   - форма записи на первичную консультацию (`/roditelyam/konsultaciya/`) защищена WebCrypto SHA-256 Micro-PoW, работает в режиме `purge_after_delivery=True` и полностью закрыта от чтения MCP-агентами; раздача файлов защищена шлюзом `X-Accel-Redirect` (`bluebird/media_gate.py`).
+   - форма записи на первичную консультацию (`/roditelyam/konsultaciya/`) защищена WebCrypto SHA-256 Micro-PoW, работает в режиме `purge_after_delivery=True` и полностью закрыта от чтения MCP-агентами; раздача файлов защищена шлюзом `X-Accel-Redirect` (`bluebird/media_gate.py`) с поддержкой подписанной `HttpOnly` cookie `edw_preview_access` (`Cache-Control: private, no-store`) для мобильной приёмки черновиков в мессенджере MAX без входа в `/admin/`, потоковой Zero-Base64 загрузки медиа и видео до `50 МБ` через `publisher_attach_media(source_path=...)` (`client_max_body_size 60m`) и централизованной генерации брендированных `1200×630` карточек Open Graph (`SiteSettings` + `photo_overlay`) для `1 600+` публикаций и `30` опорных разделов.
 
 ## Структура репозитория
 
@@ -48,7 +48,7 @@ python manage.py setup_autism31_portal --skip-network
 
 # Статический контроль качества (Astral Ruff + ty) и автотесты:
 uvx ruff check --no-cache .
-ty check
+uvx ty check
 pytest
 ```
 
