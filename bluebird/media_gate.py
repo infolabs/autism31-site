@@ -12,6 +12,7 @@ from django.db.models import TextField
 from django.db.models.functions import Cast
 from django.http import Http404, HttpResponse
 from edw_publisher.models import live_q
+from edw_publisher.preview_access import is_preview_authorized_media
 from filer.models import File as FilerFile
 
 from bluebird.models import (
@@ -175,12 +176,12 @@ def ope_media_gate(request, relpath: str):
         raise Http404
 
     is_staff = bool(getattr(request, "user", None) and request.user.is_authenticated and request.user.is_staff)
-    if not is_staff and not _is_public_live_asset(clean_rel):
+    is_public = _is_public_live_asset(clean_rel)
+    if not is_public and not (is_staff or is_preview_authorized_media(request, clean_rel)):
         raise Http404
 
     resp = HttpResponse(status=200)
     del resp["Content-Type"]
     resp["X-Accel-Redirect"] = "/_internal_media/" + quote(clean_rel, safe="/")
-    if is_staff and not _is_public_live_asset(clean_rel):
-        resp["Cache-Control"] = "private, no-store"
+    resp["Cache-Control"] = "public, max-age=604800" if is_public else "private, no-store"
     return resp
