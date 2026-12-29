@@ -42,7 +42,7 @@ select = [
 
 [tool.ty.environment]
 python-version = "3.12"
-extra-paths = ["."]
+extra-paths = [".", "../edw-publisher/src", "../django-edw/backend"]
 
 [tool.ty.src]
 include = ["bluebird", "autism31_site"]
@@ -55,6 +55,7 @@ include = ["bluebird/**", "autism31_site/**"]
 import-not-found = "ignore"
 missing-attribute = "ignore"
 missing-union-attribute = "ignore"
+incompatible-attribute-override = "ignore"
 invalid-argument-type = "warn"
 invalid-assignment = "warn"
 not-iterable = "warn"

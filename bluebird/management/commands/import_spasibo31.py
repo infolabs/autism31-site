@@ -357,8 +357,8 @@ class Command(BaseCommand):
             # Extract first narrative paragraph for short_bio / geo_summary
             first_para = ""
             for btype, bpayload in parsed["stream"]:
-                if btype == "rich_text":
-                    first_para = _clean_text(bpayload["html"])[:320]
+                if btype == "rich_text" and isinstance(bpayload, dict):
+                    first_para = _clean_text(str(bpayload.get("html") or ""))[:320]
                     break
             if not first_para:
                 first_para = f"{item['name']} — героиня документального спецпроекта БРОО «Синяя птица» «Спасибо за тебя». {quote}"
@@ -399,23 +399,26 @@ class Command(BaseCommand):
             if (
                 stream
                 and stream[0][0] == "image"
+                and isinstance(stream[0][1], dict)
                 and not (stream[0][1].get("caption") or "").strip()
             ):
                 stream = stream[1:]
             for skind, spayload in stream:
+                if not isinstance(spayload, dict):
+                    continue
                 if skind == "rich_text":
                     ContentBlock.objects.create(
                         entity=person,
                         position=pos,
                         block_type="rich_text",
-                        data=block_registry.validate("rich_text", {"html": spayload["html"]}),
+                        data=block_registry.validate("rich_text", {"html": str(spayload.get("html") or "")}),
                     )
                     pos += 1
                 elif skind == "image":
                     fid = self._download_filer_image(
                         folder,
-                        spayload["orig_url"],
-                        spayload["fallback_url"],
+                        str(spayload.get("orig_url") or ""),
+                        str(spayload.get("fallback_url") or ""),
                         f"{item['name']} — фото проекта",
                         skip_net,
                     )

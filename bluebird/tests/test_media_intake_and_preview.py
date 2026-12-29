@@ -3,14 +3,12 @@ from __future__ import annotations
 
 import base64
 import hashlib
-import io
 from urllib.parse import urlparse
 
 import pytest
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client
-from PIL import Image
 
 from bluebird.models import ContentBlock, Page, Person, Publication, SiteSettings, Term
 from edw.models.entity import EntityModel
