@@ -1053,6 +1053,107 @@ def test_prelaunch_audit_remediation_p0_p1_p2(client, monkeypatch):
     assert '<div class="table-responsive"><table class="bb-req-table">' not in kontakty_html
 
 
+@pytest.mark.django_db
+def test_bluebird_branding_and_1200x630_og_covers_for_pages_and_publications(client):
+    import io
+    from pathlib import Path
+    from django.conf import settings
+    from django.contrib.auth import get_user_model
+    from django.contrib.sites.models import Site
+    from django.utils import timezone
+    from filer.models import Image as FilerImage
+    from PIL import Image
+    from bluebird.models import EntityImage, Publication, SiteSettings
+
+    call_command("setup_autism31_portal", "--skip-network")
+    Site.objects.update_or_create(pk=1, defaults={"domain": "autism31.infolabs.ru", "name": "БРОО «Синяя птица»"})
+
+    buf = io.BytesIO()
+    Image.new("RGB", (1280, 720), (32, 44, 156)).save(buf, format="PNG")
+    png_bytes = buf.getvalue()
+
+    wm_img = FilerImage.objects.create(
+        original_filename="wm-bb.png",
+        file=ContentFile(png_bytes, name="wm-bb.png"),
+    )
+    fav_file = FilerFile.objects.create(
+        original_filename="fav-bb.svg",
+        file=ContentFile(b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"></svg>', name="fav-bb.svg"),
+    )
+    ss, _ = SiteSettings.objects.update_or_create(
+        pk=1,
+        defaults={
+            "site_name": "БРОО «Синяя птица»",
+            "site_url": "https://autism31.infolabs.ru",
+            "favicon": fav_file,
+            "og_watermark": wm_img,
+            "og_style": "photo_overlay",
+            "og_page_cards_enabled": True,
+        },
+    )
+    assert ss.pk == 1
+
+    # 1. Anchor Pages (/, /proekty/, /help/) emit 1200x630 branded JPEG cards and pass ope_media_gate
+    for p_path in ("/", "/proekty/", "/help/"):
+        pg = Page.objects.get(path=p_path)
+        resp = client.get(p_path)
+        assert resp.status_code == 200
+        html = resp.content.decode("utf-8")
+        pg.refresh_from_db()
+        assert pg.og_image_path.startswith(f"/media/og_covers/page_{pg.pk}_")
+        assert pg.og_image_path.endswith(".jpg")
+        assert f'property="og:image" content="https://autism31.infolabs.ru{pg.og_image_path}"' in html
+        assert 'property="og:image:width" content="1200"' in html
+        assert 'property="og:image:height" content="630"' in html
+        assert 'name="twitter:card" content="summary_large_image"' in html
+        assert fav_file.url in html
+
+        disk_card = Path(settings.MEDIA_ROOT) / pg.og_image_path.removeprefix("/media/")
+        assert disk_card.is_file()
+        with Image.open(disk_card) as im:
+            assert im.size == (1200, 630)
+
+        gate_resp = client.get(pg.og_image_path, HTTP_X_OPE_MEDIA_GATE="1")
+        assert gate_resp.status_code == 200
+        assert gate_resp["X-Accel-Redirect"].startswith("/_internal_media/og_covers/page_")
+
+    # 2. Publication generates 1200x630 photo_overlay JPEG while preserving clean photo in JSON-LD
+    cover_img = FilerImage.objects.create(
+        original_filename="award-2025.png",
+        file=ContentFile(png_bytes, name="award-2025.png"),
+    )
+    pub = Publication.objects.create(
+        title="«Золотой стандарт» публичного годового отчёта",
+        lead="Награда конкурса годовых отчётов НКО.",
+        section_path="/news/",
+        status="published",
+        published_at=timezone.now(),
+        active=True,
+    )
+    EntityImage.objects.create(entity=pub, image=cover_img, order=0)
+
+    pub_resp = client.get(pub.get_detail_url())
+    assert pub_resp.status_code == 200
+    pub_html = pub_resp.content.decode("utf-8")
+    pub.refresh_from_db()
+    assert pub.og_image_path.startswith(f"/media/og_covers/pub_{pub.pk}_")
+    assert pub.og_image_path.endswith(".jpg")
+    assert f'property="og:image" content="https://autism31.infolabs.ru{pub.og_image_path}"' in pub_html
+    assert cover_img.url in pub_html
+
+    assert client.get(pub.og_image_path, HTTP_X_OPE_MEDIA_GATE="1").status_code == 200
+    assert client.get(fav_file.url, HTTP_X_OPE_MEDIA_GATE="1").status_code == 200
+
+    # 3. /admin/sites/site/1/change/ shows shortcut link to SiteSettings
+    User = get_user_model()
+    admin_user = User.objects.create_superuser("bb_og_admin", "og@autism31.ru", "pass-bb-12345")
+    client.force_login(admin_user)
+    site_resp = client.get("/admin/sites/site/1/change/")
+    assert site_resp.status_code == 200
+    assert "/admin/bluebird/sitesettings/" in site_resp.content.decode("utf-8")
+
+
+
 
 
 

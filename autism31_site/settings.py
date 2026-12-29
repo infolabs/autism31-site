@@ -271,10 +271,20 @@ EDW_PUBLISHER = {
     "ALLOW_DB_TEMPLATES": _env_bool("ALLOW_DB_TEMPLATES", True),
     "ARTICLE_TYPE": "Article",
     "MCP_PUBLISH_POLICY": os.environ.get("MCP_PUBLISH_POLICY", "draft_only"),
+    "OG_IMAGE": {
+        "enabled": True,
+        "style": "photo_overlay",
+        "page_cards_enabled": True,
+        "brand_label": "БРОО «Синяя птица»",
+        "default_preset": "dark",
+        "watermark_static": "bluebird/brand/og-watermark-white.png",
+        "default_image": "bluebird/brand/default-card.svg",
+    },
     "DESIGN_SYSTEM": {
         "theme_name": "bluebird-ui",
         "tokens": {
             "brand_primary": "#202C9C",
+            "brand_eyes": "#9EC0FF",
             "brand_accent": "#DA4117",
             "surface_warm": "#F7F4F2",
             "surface_card": "#FFFFFF",

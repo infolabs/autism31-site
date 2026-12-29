@@ -2,8 +2,14 @@
 {% load static publisher_tags %}
 
 {% block extra_head %}
+{% site_branding as bb_site_brand %}
+{% if bb_site_brand.favicon_url %}
+<link rel="icon" href="{{ bb_site_brand.favicon_url }}"{% if bb_site_brand.favicon_mime %} type="{{ bb_site_brand.favicon_mime }}"{% endif %}>
+<link rel="shortcut icon" href="/media/favicon.ico" type="image/x-icon">
+{% else %}
 <link rel="icon" href="{% static 'bluebird/brand/favicon-bluebird.svg' %}?v=2" type="image/svg+xml">
 <link rel="shortcut icon" href="{% static 'bluebird/brand/favicon-bluebird.svg' %}?v=2" type="image/svg+xml">
+{% endif %}
 <script>
   (function () {
     try {
@@ -53,7 +59,11 @@
 
 <header class="bb-header">
   <div class="container bb-header__main">
+    {% site_branding as bb_site_brand %}
     <a class="bb-brand" href="/" aria-label="{{ ngo_org_short }} — на главную">
+      {% if bb_site_brand.logo_url %}
+      <img class="bb-brand__logo" src="{{ bb_site_brand.logo_url }}" alt="{{ ngo_org_short }}">
+      {% else %}
       <svg class="bb-brand__logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540.02 194.89" role="img"
         aria-label="{{ ngo_org_short }}">
         <path class="bb-logo__bird"
@@ -77,6 +87,7 @@
             d="M496.55,102.47h9.58l33.16,77.78h-10.95l-10.32-24.21h-33.37l-10.42,24.21h-10.74l33.05-77.78ZM514.13,146.78l-12.74-31.68-12.95,31.68h25.68Z" />
         </g>
       </svg>
+      {% endif %}
     </a>
 
     <nav class="bb-nav" data-bb-nav aria-label="Основная навигация">
