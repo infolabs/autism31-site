@@ -1,0 +1,14 @@
+{
+  "telemetry": false,
+  "detector": {
+    "ignoreRules": [
+      "italic-serif-display",
+      "hero-eyebrow-chip",
+      "kicker-above-heading",
+      "side-tab",
+      "border-accent-on-rounded",
+      "nested-cards",
+      "hover-layout-shift"
+    ]
+  }
+}

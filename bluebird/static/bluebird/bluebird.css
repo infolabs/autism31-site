@@ -1473,7 +1473,7 @@ html[data-bb-theme] .bb-manifesto::after {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  opacity: 0.78;
+  opacity: 0.94;
   margin-bottom: 16px;
 }
 
@@ -1664,10 +1664,9 @@ html[data-bb-calm="1"]:not([data-bb-theme]) .bb-pillar__num {
 
 .bb-pillar__meta {
   margin: 0 0 26px;
-  font-size: 0.9rem;
+  font-size: 0.94rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.01em;
   color: var(--bb-primary);
 }
 
@@ -2195,6 +2194,7 @@ html[data-bb-theme] .bb-meta-icon {
 .rich-text p,
 .blk-text p {
   margin: 0 0 1.1em;
+  max-width: 74ch;
 }
 
 .rich-text a,
@@ -2479,7 +2479,7 @@ html[data-bb-theme] .edw-lightbox__thumb.is-active {
 .blk-faq__item>div {
   padding-top: 12px;
   color: var(--bb-muted);
-  max-width: 880px;
+  max-width: 74ch;
 }
 
 .blk-faq__item>div a,
@@ -2719,6 +2719,13 @@ html[data-bb-theme] .edw-lightbox__thumb.is-active {
   outline: none;
   border-color: var(--bb-primary);
   background: var(--bb-card);
+}
+
+.il-form-control::placeholder,
+.il-feedback-card input::placeholder,
+.il-feedback-card textarea::placeholder {
+  color: #59606E;
+  opacity: 1;
 }
 
 .il-btn-submit,
