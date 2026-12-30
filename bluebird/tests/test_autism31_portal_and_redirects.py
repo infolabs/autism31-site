@@ -413,6 +413,8 @@ def test_search_modal_and_search_page_render_bluebird_example_queries(client):
     assert "Примеры поисковых запросов" in help_html
     assert 'data-kb-example="маршруты помощи и ПМПК"' in help_html
     assert 'data-kb-example="первичная консультация для семьи"' in help_html
+    assert 'aria-label="Главная страница"' in help_html
+    assert "<span>Главная</span>" not in help_html
 
     search_resp = client.get("/search/")
     assert search_resp.status_code == 200
@@ -420,6 +422,8 @@ def test_search_modal_and_search_page_render_bluebird_example_queries(client):
     assert "Поиск по материалам" in search_html
     assert 'class="bb-breadcrumbs-nav"' in search_html
     assert 'class="mk-breadcrumbs__item is-current"' in search_html
+    assert 'aria-label="Главная страница"' in search_html
+    assert "<span>Главная</span>" not in search_html
     assert "bb-eyebrow__dot" not in search_html
     assert "mk-breadcrumbs__sep" not in search_html
     assert 'class="bb-title-accent"' in search_html

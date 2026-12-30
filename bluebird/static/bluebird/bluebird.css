@@ -1834,7 +1834,7 @@ html[data-bb-theme="blue"] .bb-help-band a:not(.bb-btn) {
 .mk-breadcrumbs {
   list-style: none;
   margin: 0;
-  padding: 6px 14px;
+  padding: 6px 14px 6px 12px;
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1853,6 +1853,10 @@ html[data-bb-theme="blue"] .bb-help-band a:not(.bb-btn) {
   display: inline-flex;
   align-items: center;
   min-width: 0;
+}
+
+.mk-breadcrumbs__item--home a {
+  line-height: 1;
 }
 
 .mk-breadcrumbs__item+.mk-breadcrumbs__item::before {
@@ -1877,6 +1881,7 @@ html[data-bb-theme="blue"] .bb-help-band a:not(.bb-btn) {
 }
 
 .mk-breadcrumbs__home-icon {
+  display: block;
   flex: 0 0 auto;
   transform: translateY(-0.5px);
 }
