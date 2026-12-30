@@ -30,6 +30,7 @@ RUN pip install -r /tmp/requirements.txt
 COPY django-edw/backend /opt/django-edw/backend
 COPY django-edw/mcp /opt/django-edw/mcp
 COPY --from=edw-frontend /build/django-edw/backend/edw/static/edw/js/bundle.js /opt/django-edw/backend/edw/static/edw/js/bundle.js
+COPY --from=edw-frontend /build/django-edw/backend/edw/static/edw/css/edw.min.css /opt/django-edw/backend/edw/static/edw/css/edw.min.css
 COPY edw-publisher/src /opt/edw-publisher/src
 COPY autism31-site /opt/app
 

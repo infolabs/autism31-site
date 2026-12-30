@@ -2785,6 +2785,17 @@ html[data-bb-theme] .edw-lightbox__thumb.is-active {
   padding: 0 !important;
 }
 
+.ex-data-mart-container {
+  --edw-accent: var(--bb-primary);
+  --edw-accent-hover: var(--bb-accent);
+  --edw-accent-soft: var(--bb-surface-alt);
+  --edw-sidebar-bg: var(--bb-card);
+  --edw-sidebar-border: var(--bb-border);
+  --edw-text: var(--bb-ink);
+  --edw-text-muted: var(--bb-muted);
+  --edw-row-hover: var(--bb-surface);
+}
+
 .ex-data-mart-container .ex-datamart__col--small.sidebar-filter {
   flex: 0 0 290px;
   max-width: 290px;
@@ -2793,7 +2804,8 @@ html[data-bb-theme] .edw-lightbox__thumb.is-active {
   margin-bottom: 24px;
 }
 
-.ex-data-mart-container .ex-datamart__col--big.main-col {
+.ex-data-mart-container .ex-datamart__col--big.main-col,
+.ex-data-mart-container .ex-datamart__col--full.main-col {
   flex: 1 1 0%;
   min-width: 0 !important;
   max-width: none !important;
@@ -2820,7 +2832,8 @@ html[data-bb-theme] .edw-lightbox__thumb.is-active {
 @media (max-width: 991.98px) {
 
   .ex-data-mart-container .ex-datamart__col--small.sidebar-filter,
-  .ex-data-mart-container .ex-datamart__col--big.main-col {
+  .ex-data-mart-container .ex-datamart__col--big.main-col,
+  .ex-data-mart-container .ex-datamart__col--full.main-col {
     flex: 0 0 100% !important;
     max-width: 100% !important;
     width: 100% !important;
@@ -2978,17 +2991,25 @@ html[data-bb-theme] .edw-lightbox__thumb.is-active {
   display: block;
 }
 
-.ex-data-mart-container .ex-dropdown .ex-dropdown-menu>li>a {
+.ex-data-mart-container .ex-dropdown .ex-dropdown-menu>li>a,
+.ex-data-mart-container .ex-dropdown .ex-dropdown-menu>li>.ex-dropdown-opt {
   display: block;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 0;
   padding: 8px 12px;
   border-radius: 10px;
   font-size: 0.88rem;
   font-weight: 600;
   color: var(--bb-ink);
+  cursor: pointer;
 }
 
 .ex-data-mart-container .ex-dropdown .ex-dropdown-menu>li.active>a,
-.ex-data-mart-container .ex-dropdown .ex-dropdown-menu>li>a:hover {
+.ex-data-mart-container .ex-dropdown .ex-dropdown-menu>li.active>.ex-dropdown-opt,
+.ex-data-mart-container .ex-dropdown .ex-dropdown-menu>li>a:hover,
+.ex-data-mart-container .ex-dropdown .ex-dropdown-menu>li>.ex-dropdown-opt:hover {
   background: var(--bb-surface) !important;
   color: var(--bb-accent) !important;
 }
@@ -3075,10 +3096,18 @@ html[data-bb-theme] .edw-lightbox__thumb.is-active {
 html[data-bb-theme] .ex-data-mart-container input,
 html[data-bb-theme] .ex-data-mart-container select,
 html[data-bb-theme] .ex-data-mart-container .dm-date-preset:not(.is-active),
-html[data-bb-theme] .ex-data-mart-container .dm-date-year-chip:not(.is-active) {
+html[data-bb-theme] .ex-data-mart-container .dm-date-year-chip:not(.is-active),
+html[data-bb-theme] .ex-data-mart-container .dm-term-info-btn,
+html[data-bb-theme] .ex-data-mart-container .dm-facet-excl-btn,
+html[data-bb-theme] .ex-data-mart-container .dm-facet-clear {
   background: var(--bb-card) !important;
   color: var(--bb-ink) !important;
   border-color: var(--bb-border) !important;
+}
+
+html[data-bb-theme] .ex-data-mart-container .dm-caret,
+html[data-bb-theme] .ex-data-mart-container .dm-branch-toggle {
+  color: var(--bb-muted) !important;
 }
 
 .ex-data-mart-container .maincol-top .ex-statistic {

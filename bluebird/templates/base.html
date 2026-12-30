@@ -27,8 +27,9 @@
     } catch (e) { }
   })();
 </script>
+<link rel="stylesheet" href="{% static 'edw/css/edw.min.css' %}?v=1" data-edw-stylesheet>
 <link rel="stylesheet" href="{% static 'lib/font-awesome/css/font-awesome.min.css' %}">
-<link rel="stylesheet" href="{% static 'bluebird/bluebird.css' %}?v=60">
+<link rel="stylesheet" href="{% static 'bluebird/bluebird.css' %}?v=61">
 {% endblock %}
 
 {% block header %}
@@ -303,5 +304,5 @@
 {% block scripts %}
 <script src="{% static 'edw_publisher/forms.js' %}?v=3" defer></script>
 <script src="{% static 'edw_publisher/gallery.js' %}?v=1" defer></script>
-<script src="{% static 'bluebird/site.js' %}?v=15" defer></script>
+<script src="{% static 'bluebird/site.js' %}?v=16" defer></script>
 {% endblock %}
