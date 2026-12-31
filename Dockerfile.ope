@@ -27,6 +27,12 @@ ENV SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
 COPY autism31-site/requirements.txt /tmp/requirements.txt
 RUN pip install -r /tmp/requirements.txt
 
+COPY django-edw/rust/edw-core-rs /tmp/edw-core-rs
+RUN if ls /tmp/edw-core-rs/dist/edw_accel-*.whl >/dev/null 2>&1; then \
+      pip install --no-index --find-links=/tmp/edw-core-rs/dist edw-accel || true; \
+    fi \
+ && rm -rf /tmp/edw-core-rs
+
 COPY django-edw/backend /opt/django-edw/backend
 COPY django-edw/mcp /opt/django-edw/mcp
 COPY --from=edw-frontend /build/django-edw/backend/edw/static/edw/js/bundle.js /opt/django-edw/backend/edw/static/edw/js/bundle.js
