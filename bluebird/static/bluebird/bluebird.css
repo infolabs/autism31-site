@@ -3926,21 +3926,22 @@ html[data-bb-calm="1"] .ex-data-mart-container .ex-data-mart:not(.ex-catalog-gri
 .ex-data-mart-container .entities.list-items .ex-pub-list-date {
   display: inline-flex;
   align-items: center;
-  font-size: 0.79rem;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--bb-muted);
-  margin-right: 2px;
+  font-variant-numeric: tabular-nums;
 }
 
 .ex-data-mart-container .entities.list-items .ex-pub-list-rubric {
   display: inline-flex;
   align-items: center;
-  padding: 2px 10px;
+  padding: 2px 9px;
   border-radius: 999px;
   background: var(--bb-primary-soft);
   color: var(--bb-primary);
-  font-size: 0.75rem;
-  font-weight: 600;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
   line-height: 1.35;
 }
 
@@ -4014,8 +4015,7 @@ html[data-bb-calm="1"] .ex-data-mart-container .ex-data-mart:not(.ex-catalog-gri
 }
 
 .ex-data-mart-container .entities.list-items .ex-person-tags,
-.ex-data-mart-container .entities.list-items .ex-tags,
-.ex-data-mart-container .entities.list-items .ex-ribbons {
+.ex-data-mart-container .entities.list-items .ex-tags {
   display: flex !important;
   flex-wrap: wrap !important;
   gap: 6px !important;
@@ -4025,8 +4025,7 @@ html[data-bb-calm="1"] .ex-data-mart-container .ex-data-mart:not(.ex-catalog-gri
 }
 
 .ex-data-mart-container .entities.list-items .ex-person-tag,
-.ex-data-mart-container .entities.list-items .ex-tags>li,
-.ex-data-mart-container .entities.list-items .ex-ribbons .ex-ribbon {
+.ex-data-mart-container .entities.list-items .ex-tags>li {
   display: inline-flex !important;
   align-items: center;
   list-style: none !important;
@@ -4038,12 +4037,6 @@ html[data-bb-calm="1"] .ex-data-mart-container .ex-data-mart:not(.ex-catalog-gri
   font-size: 0.76rem;
   font-weight: 600;
   line-height: 1.35;
-}
-
-.ex-data-mart-container .entities.list-items .ex-ribbons>li {
-  list-style: none !important;
-  margin: 0 !important;
-  padding: 0 !important;
 }
 
 .ex-data-mart-container .entities.list-items .ex-person-cta--list {
@@ -4102,12 +4095,22 @@ html[data-bb-theme] .ex-data-mart-container .entities.list-items>.list-item:focu
 html[data-bb-theme] .ex-data-mart-container .entities.list-items .ex-pub-list-rubric,
 html[data-bb-theme] .ex-data-mart-container .entities.list-items .ex-person-tag,
 html[data-bb-theme] .ex-data-mart-container .entities.list-items .ex-tags>li,
-html[data-bb-theme] .ex-data-mart-container .entities.list-items .ex-ribbons .ex-ribbon,
 html[data-bb-theme] .ex-data-mart-container .entities.list-items .ex-attrs>li,
 html[data-bb-theme] .ex-data-mart-container .entities.list-items .ex-person-exp-inline {
   background: var(--bb-surface-alt);
   color: var(--bb-ink);
   border: 1px solid var(--bb-ink);
+}
+
+html[data-bb-theme] .ex-data-mart-container .ex-ribbons .ex-ribbon {
+  background: var(--bb-surface-alt) !important;
+  color: var(--bb-ink) !important;
+  border: 1.5px solid var(--bb-ink) !important;
+  box-shadow: none !important;
+}
+
+html[data-bb-theme] .ex-data-mart-container .ex-ribbons .ex-ribbon::after {
+  border-color: var(--bb-ink) var(--bb-ink) transparent transparent !important;
 }
 
 @media (max-width: 639.98px) {
