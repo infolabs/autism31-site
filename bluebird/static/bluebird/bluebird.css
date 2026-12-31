@@ -1574,6 +1574,7 @@ html[data-bb-calm="1"]:not([data-bb-theme]) .bb-pillar__num {
 }
 
 .ex-data-mart.ex-dm-teaser .main-col__top,
+.ex-data-mart.ex-dm-teaser .dm-date-filter,
 .ex-data-mart.ex-dm-teaser .dm-date-filter--toolbar,
 .ex-data-mart.ex-dm-teaser .ex-catalog-pagination,
 .ex-data-mart.ex-dm-teaser .ex-paginator {
@@ -2862,7 +2863,70 @@ html[data-bb-theme] .edw-lightbox__thumb.is-active {
   font-weight: 700;
 }
 
-/* v0.2 Temporal Toolbar */
+/* v0.2 Temporal Filter (Sidebar above Rubricator & Full-Width Toolbar) */
+.ex-data-mart-container .dm-sidebar .dm-date-filter {
+  border-bottom: 1px solid var(--bb-border) !important;
+  padding-bottom: 14px !important;
+  margin-bottom: 14px !important;
+}
+
+.ex-data-mart-container .dm-sidebar .dm-date-preset {
+  height: 30px;
+  border-radius: 9px;
+  border: 1px solid var(--bb-border);
+  background: var(--bb-card);
+  color: var(--bb-ink);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.ex-data-mart-container .dm-sidebar .dm-date-year-chip,
+.ex-data-mart-container .dm-sidebar .dm-date-year-more {
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: 1px solid var(--bb-border);
+  background: var(--bb-surface);
+  color: var(--bb-ink);
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.ex-data-mart-container .dm-date-preset:hover:not(.is-active),
+.ex-data-mart-container .dm-date-year-chip:hover:not(.is-active),
+.ex-data-mart-container .dm-date-year-more:hover {
+  border-color: var(--bb-primary);
+  color: var(--bb-primary);
+}
+
+.ex-data-mart-container .dm-sidebar .dm-date-inputs {
+  min-width: 0;
+}
+
+.ex-data-mart-container .dm-sidebar .dm-date-field {
+  min-width: 0;
+}
+
+.ex-data-mart-container .dm-sidebar .dm-date-field input[type="date"] {
+  width: 100%;
+  min-width: 0;
+  height: 34px;
+  padding: 0 7px;
+  border-radius: 9px;
+  border: 1px solid var(--bb-border);
+  background: var(--bb-surface);
+  color: var(--bb-ink);
+  font-size: 0.78rem;
+  box-sizing: border-box;
+}
+
+.ex-data-mart-container .dm-sidebar .dm-date-field input[type="date"]:focus {
+  background: var(--bb-card);
+  border-color: var(--bb-primary);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--bb-primary-soft);
+}
+
 .ex-data-mart-container .dm-date-filter--toolbar {
   background: var(--bb-card);
   border: 1px solid var(--bb-border);

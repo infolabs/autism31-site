@@ -61,6 +61,7 @@ class Command(BaseCommand):
             report_2025 = self._upsert_annual_report_2025()
             classified_74, monthly_added = self._classify_untagged_own_archive()
             geo_upgraded = self._enrich_hub_pages_geo()
+            self._place_temporal_filter_above_sidebar_tree()
             tables_fixed = self._fix_mobile_fixed_width_tables()
             alts_filled = self._fill_missing_image_alts()
 
@@ -84,6 +85,15 @@ class Command(BaseCommand):
                 f"GEO разделов={geo_upgraded}, адаптивных таблиц={tables_fixed}, alt заполнено={alts_filled}."
             )
         )
+
+    def _place_temporal_filter_above_sidebar_tree(self) -> None:
+        """Place v0.2 temporal filter ('Период публикаций') above the sidebar rubricator when show_tree is active."""
+        for blk in ContentBlock.objects.filter(block_type="datamart_embed"):
+            d = dict(blk.data or {})
+            if d.get("show_tree") and d.get("date_filter") == "toolbar":
+                d["date_filter"] = "sidebar"
+                blk.data = d
+                blk.save(update_fields=["data"])
 
     def _retire_duplicate_donation_terms_page(self) -> None:
         """P0-02: Unpublish unfilled Leyka template /otchety/usloviya-pozhertvovanij/ and redirect 301 -> /otchety/oferta/."""

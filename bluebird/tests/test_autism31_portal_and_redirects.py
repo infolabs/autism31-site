@@ -83,6 +83,12 @@ def test_setup_autism31_portal_ia_datamarts_a11y_and_zero_pii_form(client):
     assert "consultation_intake" in kons_html
     assert kons_html.index("bb-consult-card") < kons_html.index("feedback-consultation_intake")
 
+    # 7. /news/ places v0.2 temporal filter ('Период публикаций') in sidebar above the rubricator
+    news_resp = client.get("/news/")
+    assert news_resp.status_code == 200
+    news_html = news_resp.content.decode("utf-8")
+    assert "&quot;data-date-filter&quot;: &quot;sidebar&quot;" in news_html or '"data-date-filter": "sidebar"' in news_html
+
 
 @pytest.mark.django_db
 def test_legacy_redirect_matrix_trailing_slash_wp_query_and_pdf_files(client):

@@ -889,7 +889,7 @@ class Command(BaseCommand):
                 ],
             )
 
-        # 5. /news/ (with v0.2 temporal toolbar + origin facet separating Bluebird news from archive digest)
+        # 5. /news/ (with v0.2 sidebar temporal filter above origin/genre rubricator)
         if "/news/" in pages_by_path:
             _set_blocks(
                 pages_by_path["/news/"],
@@ -903,7 +903,7 @@ class Command(BaseCommand):
                             "view": "tile",
                             "template_name": "data_mart",
                             "show_tree": True,
-                            "date_filter": "toolbar",
+                            "date_filter": "sidebar",
                             "date_label": "Период публикаций",
                         },
                     ),
