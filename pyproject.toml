@@ -42,7 +42,7 @@ select = [
 
 [tool.ty.environment]
 python-version = "3.12"
-extra-paths = [".", "../edw-publisher/src", "../django-edw/backend"]
+extra-paths = [".", "../edw-publisher/src", "../edw-intelligence/src", "../django-edw/backend"]
 
 [tool.ty.src]
 include = ["bluebird", "autism31_site"]

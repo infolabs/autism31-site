@@ -11,13 +11,16 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 def _secret(name: str, default: str = "") -> str:
     path = os.environ.get(f"{name}_FILE")
     if path and os.path.exists(path):
-        return Path(path).read_text().strip()
+        return Path(path).read_text(encoding="utf-8").strip()
     val = os.environ.get(name, "")
     if val:
         return val
+    ope_file = Path("/run/secrets/autism31") / name.lower()
+    if ope_file.is_file():
+        return ope_file.read_text(encoding="utf-8").strip()
     local_file = BASE_DIR / "dev" / "secrets" / name.lower()
     if local_file.is_file():
-        return local_file.read_text().strip()
+        return local_file.read_text(encoding="utf-8").strip()
     return default
 
 
@@ -92,6 +95,7 @@ INSTALLED_APPS = [
     "bluebird.apps.BluebirdConfig",
     "edw",
     "edw_publisher",
+    "edw_intelligence",
 ]
 
 MIDDLEWARE = [
@@ -230,8 +234,9 @@ EDW_AI = {
     "job_model": "bluebird.AIJob",
     "trace_model": "bluebird.AIDecisionTrace",
     "artifact_model": "bluebird.AIModelArtifact",
-    "decision_chain": [c for c in os.environ.get("AI_CHAIN", "pull_worker,stub").split(",") if c],
-    "laya_url": os.environ.get("LAYA_URL", "http://127.0.0.1:8911"),
+    "decision_chain": [c for c in os.environ.get("AI_CHAIN", "laya_http,pull_worker,stub").split(",") if c],
+    "laya_url": os.environ.get("LAYA_URL", "http://s1-infolabs-ope:8916"),
+    "laya_model": os.environ.get("LAYA_MODEL", "s1-v0.6.0"),
     "jev_enabled": False,
     "tag_roots": ["publication-origin", "publication-genre", "help-direction"],
     "person_tag_roots": ["person-group", "person-competency"],
@@ -332,10 +337,21 @@ EDW_PUBLISHER = {
 YOOKASSA_ENABLED = _env_bool("YOOKASSA_ENABLED", False)
 YOOKASSA_SHOP_ID = os.environ.get("YOOKASSA_SHOP_ID", "").strip()
 
+EDW_INTELLIGENCE = {
+    "NODE_SLUG": os.environ.get("INTEL_NODE_SLUG", "autism31"),
+    "BUS_ENABLED": _env_bool("INTEL_BUS_ENABLED", bool(_secret("INTEL_MATRIX_ACCESS_TOKEN"))),
+    "MATRIX_HOMESERVER_URL": os.environ.get("INTEL_MATRIX_HOMESERVER_URL", "https://mrx.infolabs.ru:18443"),
+    "MATRIX_USER_ID": _secret("INTEL_MATRIX_USER_ID"),
+    "MATRIX_ACCESS_TOKEN": _secret("INTEL_MATRIX_ACCESS_TOKEN"),
+    "MATRIX_ROOM_ID": _secret("INTEL_MATRIX_ROOM_ID"),
+    "MATRIX_GOVERNOR_MXIDS": _secret("INTEL_MATRIX_GOVERNOR_MXIDS"),
+    "MCP_ASSIGNMENT_POLICY": os.environ.get("INTEL_MCP_POLICY", "draft_only"),
+}
+
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
     "handlers": {"console": {"class": "logging.StreamHandler"}},
     "root": {"handlers": ["console"], "level": "WARNING"},
-    "loggers": {"edw_publisher": {"level": "INFO"}},
+    "loggers": {"edw_publisher": {"level": "INFO"}, "edw_intelligence": {"level": "INFO"}},
 }

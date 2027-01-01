@@ -38,6 +38,7 @@ COPY django-edw/mcp /opt/django-edw/mcp
 COPY --from=edw-frontend /build/django-edw/backend/edw/static/edw/js/bundle.js /opt/django-edw/backend/edw/static/edw/js/bundle.js
 COPY --from=edw-frontend /build/django-edw/backend/edw/static/edw/css/edw.min.css /opt/django-edw/backend/edw/static/edw/css/edw.min.css
 COPY edw-publisher/src /opt/edw-publisher/src
+COPY edw-intelligence/src /opt/edw-intelligence/src
 COPY autism31-site /opt/app
 
 RUN chmod +x /opt/app/deploy/ope/entrypoint.sh \
@@ -45,6 +46,6 @@ RUN chmod +x /opt/app/deploy/ope/entrypoint.sh \
  && chown -R appuser:appuser /opt/app /app
 
 WORKDIR /opt/app
-ENV PYTHONPATH=/opt/app:/opt/edw-publisher/src:/opt/django-edw/backend:/opt/django-edw/mcp
+ENV PYTHONPATH=/opt/app:/opt/edw-intelligence/src:/opt/edw-publisher/src:/opt/django-edw/backend:/opt/django-edw/mcp
 
 ENTRYPOINT ["/opt/app/deploy/ope/entrypoint.sh"]
