@@ -348,10 +348,48 @@ EDW_INTELLIGENCE = {
     "MCP_ASSIGNMENT_POLICY": os.environ.get("INTEL_MCP_POLICY", "draft_only"),
 }
 
+_INTEL_LOG_HANDLERS = ["console"]
+_INTEL_LOG_DIR = Path(os.environ.get("INTEL_LOG_DIR", str(Path(MEDIA_ROOT) / ".logs")))
+_INTEL_LOG_FILE: Path | None = None
+try:
+    _INTEL_LOG_DIR.mkdir(parents=True, exist_ok=True)
+    _cand_log = _INTEL_LOG_DIR / "edw_intelligence.log"
+    with open(_cand_log, "a", encoding="utf-8"):
+        pass
+    _INTEL_LOG_FILE = _cand_log
+    _INTEL_LOG_HANDLERS.append("intel_file")
+except OSError:
+    _INTEL_LOG_FILE = None
+
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
-    "handlers": {"console": {"class": "logging.StreamHandler"}},
+    "formatters": {
+        "edw_structured": {
+            "format": "%(asctime)s %(levelname)s [%(name)s] %(message)s",
+            "datefmt": "%Y-%m-%d %H:%M:%S",
+        },
+    },
+    "handlers": {
+        "console": {"class": "logging.StreamHandler", "formatter": "edw_structured"},
+        **(
+            {
+                "intel_file": {
+                    "class": "logging.handlers.RotatingFileHandler",
+                    "filename": str(_INTEL_LOG_FILE),
+                    "maxBytes": 5 * 1024 * 1024,
+                    "backupCount": 5,
+                    "encoding": "utf-8",
+                    "formatter": "edw_structured",
+                }
+            }
+            if _INTEL_LOG_FILE is not None
+            else {}
+        ),
+    },
     "root": {"handlers": ["console"], "level": "WARNING"},
-    "loggers": {"edw_publisher": {"level": "INFO"}, "edw_intelligence": {"level": "INFO"}},
+    "loggers": {
+        "edw_publisher": {"handlers": _INTEL_LOG_HANDLERS, "level": "INFO", "propagate": False},
+        "edw_intelligence": {"handlers": _INTEL_LOG_HANDLERS, "level": "INFO", "propagate": False},
+    },
 }
